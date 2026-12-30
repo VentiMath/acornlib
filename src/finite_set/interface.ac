@@ -1037,3 +1037,23 @@ theorem finite_set_sum_disjoint_union[T, A: AddCommMonoid](a: FiniteSet[T], b: F
 theorem finite_set_sum_scalar_mul[T, S: Semiring](c: S, s: FiniteSet[T], f: T -> S) {
     c * finite_set_sum(s, f) = finite_set_sum(s, mul_fn(c, f))
 }
+
+/// If the input list has no repeated elements, the subset enumerator has no repeated finite subsets.
+theorem list_subsets_unique[A](items: List[A]) {
+    items.is_unique implies list_subsets[A](items).is_unique
+}
+
+/// The powerset of a finite set, represented through a duplicate-free list of its elements.
+let finite_powerset[T](s: FiniteSet[T]) -> result: FiniteSet[FiniteSet[T]] satisfy {
+    exists(items: List[T]) {
+        fs_from_list(items) = s and items.is_unique and
+        result = finite_powerset_from_list[T](items)
+    }
+}
+
+/// The finite powerset contains exactly the finite subsets of its base set.
+theorem finite_powerset_exact[T](s: FiniteSet[T]) {
+    forall(t: FiniteSet[T]) {
+        finite_powerset[T](s).contains(t) = t.subset_eq(s)
+    }
+}

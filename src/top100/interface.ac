@@ -2,7 +2,10 @@ from complex import Complex
 from polynomial import Polynomial, polynomial_eval
 from comm_ring import CommRing, binomial_term
 from finite_group import FiniteGroup, FiniteSubgroup
-from finite_set import FiniteSet, finite_powerset_from_list, fs_intersection, fs_union
+from finite_set import FiniteSet, finite_powerset_from_list, fs_intersection, fs_union, finite_set_sum
+from data.finite.finite_set_card import fs_card
+from data.finite.finite_family import fs_indexed_union
+from data.finite.inclusion_exclusion import nonempty_subsets, union_intersection_term
 from data.basic.functions import is_bijection_fn, is_injective_fn, is_surjective_fn
 from geometry import Point2, heron_linear_product
 from int import Int
@@ -557,4 +560,13 @@ theorem top100_096_inclusion_exclusion[T](s: FiniteSet[T], t: FiniteSet[T],
     t.cardinality_is(n_t) and
     fs_intersection[T](s, t).cardinality_is(n_inter)
     implies fs_union[T](s, t).cardinality_is(n_s + n_t - n_inter)
+}
+
+/// Freek Top 100 #96. For any finite family, add the cardinalities of odd
+/// intersections and subtract those of even intersections. Only nonempty
+/// subsets of indices contribute. Distinct indices may carry equal sets.
+/// Lean counterpart: Finset.inclusion_exclusion_card_biUnion.
+theorem top100_096_inclusion_exclusion_general[I, T](s: FiniteSet[I], f: I -> FiniteSet[T]) {
+    Int.from_nat(fs_card(fs_indexed_union(f, s))) =
+        finite_set_sum(nonempty_subsets(s), union_intersection_term(f))
 }

@@ -1,0 +1,102 @@
+from finite_set import FiniteSet, fs_from_list, fs_insert, finite_powerset, finite_powerset_exact,
+    finite_powerset_from_list, finite_powerset_from_list_exact, list_subsets, list_subsets_unique, insert_into_subset,
+    finite_set_sum, finite_set_sum_eq_list_sum
+from data.finite.finite_set_induction import finite_set_has_unique_list
+from data.finite.finite_set_membership import fs_from_list_contains_eq, finite_set_eq_of_contains_eq
+from data.finite.finite_set_from_list_structure import fs_from_list_nil, fs_from_list_cons
+from data.basic.functions import compose
+from list import List, sum, map, sum_add, map_add, map_map, map_singleton,
+    cons_unique_of_tail_unique_not_contains
+from algebra.add_comm_monoid import AddCommMonoid
+
+/// Listing all subsets represents the powerset of the set of list entries.
+theorem finite_powerset_of_list[I](items: List[I]) {
+    finite_powerset(fs_from_list(items)) = fs_from_list(list_subsets(items))
+} by {
+    finite_powerset_exact(fs_from_list(items))
+    finite_powerset_from_list_exact(items)
+    forall(t: FiniteSet[I]) {
+        finite_powerset(fs_from_list(items)).contains(t) = t.subset_eq(fs_from_list(items))
+        finite_powerset_from_list(items).contains(t) = t.subset_eq(fs_from_list(items))
+        fs_from_list(list_subsets(items)).contains(t) = t.subset_eq(fs_from_list(items))
+    }
+    finite_set_eq_of_contains_eq(finite_powerset(fs_from_list(items)), fs_from_list(list_subsets(items)))
+}
+
+/// A sum over all subsets can be evaluated by enumerating a duplicate-free index list.
+theorem powerset_sum_of_list[I, A: AddCommMonoid](items: List[I], g: FiniteSet[I] -> A) {
+    items.is_unique implies
+        finite_set_sum(finite_powerset(fs_from_list(items)), g) = sum(map(list_subsets(items), g))
+} by {
+    if items.is_unique {
+        list_subsets_unique(items)
+        list_subsets(items).is_unique
+        finite_set_sum_eq_list_sum(list_subsets(items), g)
+        finite_set_sum(fs_from_list(list_subsets(items)), g) = sum(map(list_subsets(items), g))
+        finite_powerset_of_list(items)
+    }
+}
+
+/// The empty set has just one subset.
+theorem powerset_sum_empty[I, A: AddCommMonoid](g: FiniteSet[I] -> A) {
+    finite_set_sum(finite_powerset(FiniteSet.empty[I]), g) = g(FiniteSet.empty[I])
+} by {
+    fs_from_list_nil[I]
+    List.nil[I].is_unique
+    powerset_sum_of_list(List.nil[I], g)
+    finite_set_sum(finite_powerset(FiniteSet.empty[I]), g) = sum(map(list_subsets(List.nil[I]), g))
+    list_subsets(List.nil[I]) = List.singleton(FiniteSet.empty[I])
+    map_singleton(g, FiniteSet.empty[I])
+    map(list_subsets(List.nil[I]), g) = List.singleton(g(FiniteSet.empty[I]))
+    List.singleton(g(FiniteSet.empty[I])) = List.cons(g(FiniteSet.empty[I]), List.nil[A])
+    sum(List.nil[A]) = A.0
+    sum(List.singleton(g(FiniteSet.empty[I]))) = g(FiniteSet.empty[I]) + A.0
+    g(FiniteSet.empty[I]) + A.0 = g(FiniteSet.empty[I])
+    sum(List.singleton(g(FiniteSet.empty[I]))) = g(FiniteSet.empty[I])
+    finite_set_sum(finite_powerset(FiniteSet.empty[I]), g) = g(FiniteSet.empty[I])
+}
+
+/// Split the enumeration into subsets avoiding the new index and subsets containing it.
+theorem subset_list_sum_cons[I, A: AddCommMonoid](items: List[I], i: I, g: FiniteSet[I] -> A) {
+    sum(map(list_subsets(List.cons(i, items)), g)) =
+        sum(map(list_subsets(items), g)) + sum(map(list_subsets(items), compose(g, insert_into_subset(i))))
+} by {
+    list_subsets(List.cons(i, items)) = list_subsets(items) + map(list_subsets(items), insert_into_subset(i))
+    map_add(list_subsets(items), map(list_subsets(items), insert_into_subset(i)), g)
+    map(list_subsets(List.cons(i, items)), g) = map(list_subsets(items), g) +
+        map(map(list_subsets(items), insert_into_subset(i)), g)
+    map_map(list_subsets(items), insert_into_subset(i), g)
+    map(map(list_subsets(items), insert_into_subset(i)), g) =
+        map(list_subsets(items), compose(g, insert_into_subset(i)))
+    sum_add(map(list_subsets(items), g), map(list_subsets(items), compose(g, insert_into_subset(i))))
+}
+
+/// Split a sum over a powerset according to whether each subset contains the new index.
+theorem powerset_sum_insert[I, A: AddCommMonoid](s: FiniteSet[I], i: I, g: FiniteSet[I] -> A) {
+    not s.contains(i) implies
+        finite_set_sum(finite_powerset(fs_insert(s, i)), g) =
+        finite_set_sum(finite_powerset(s), g) + finite_set_sum(finite_powerset(s), compose(g, insert_into_subset(i)))
+} by {
+    if not s.contains(i) {
+        finite_set_has_unique_list(s)
+        let items: List[I] satisfy { fs_from_list(items) = s and items.is_unique }
+        fs_from_list_contains_eq(items, i)
+        not items.contains(i)
+        cons_unique_of_tail_unique_not_contains(i, items)
+        List.cons(i, items).is_unique
+        fs_from_list_cons(i, items)
+        fs_from_list(List.cons(i, items)) = fs_insert(s, i)
+        powerset_sum_of_list(List.cons(i, items), g)
+        finite_set_sum(finite_powerset(fs_insert(s, i)), g) = sum(map(list_subsets(List.cons(i, items)), g))
+        powerset_sum_of_list(items, g)
+        finite_set_sum(finite_powerset(s), g) = sum(map(list_subsets(items), g))
+        powerset_sum_of_list(items, compose(g, insert_into_subset(i)))
+        finite_set_sum(finite_powerset(s), compose(g, insert_into_subset(i))) =
+            sum(map(list_subsets(items), compose(g, insert_into_subset(i))))
+        subset_list_sum_cons(items, i, g)
+        sum(map(list_subsets(List.cons(i, items)), g)) =
+            sum(map(list_subsets(items), g)) + sum(map(list_subsets(items), compose(g, insert_into_subset(i))))
+        finite_set_sum(finite_powerset(fs_insert(s, i)), g) =
+            finite_set_sum(finite_powerset(s), g) + finite_set_sum(finite_powerset(s), compose(g, insert_into_subset(i)))
+    }
+}
