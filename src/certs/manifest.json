@@ -421,6 +421,8 @@
     "probability/probability_laws.ac": "cfb8423db334c5eb2f8a25f7575972f7fdc492facb49d2c3510fb3ed43ead29b",
     "product_affine_map.ac": "bc580295b4ab81b5889907f5964bbf509821308c0d00f00fd673c8cdbb2bc1f0",
     "product_affine_span.ac": "8ccd113b23a29f55e2ae70bb636e121eb774cb68398754d21e5310134638b021",
+    "pythagorean_parity.ac": "53b15e46edadcadfa0cf55b8a9439608b70498b3a658af7667243915239b806b",
+    "pythagorean_triples.ac": "c91338d03c5d06b34fe26978372a4f6a934597ad79f086d3f0bdfb928e4cfc3d",
     "reduced_residue_reflection.ac": "d71002bf8116df757a0d963ef57faf5ebd633bbd3678b2194ec5b964c931fbc1",
     "reduced_residue_sum.ac": "63be64cc986016109dc16ca39172599671d6b5225284dc65452b5fc0be113496",
     "residue_class_crt.ac": "7903485825721cf243ea871c6262c5074a6913c892f8229f4662e9afacc01d05",
@@ -547,7 +549,7 @@
     "real": "cb35ddb616b3a622a7f6e338ce7ba7b797c5d94074c3cd2be58d8c4cb752742c",
     "semiring": "dc54b951669d380b048f3908d8c7e82fd16ed8cfa9534441827786ae764746e6",
     "sum_type": "76c7060f010e1a0fc1896c1407a92be3a6d37df28bbcfebc10f8a42062d84a6d",
-    "top100": "4d59484b07258da0c8ecaf2f219b7630b60e7a61ef0cca9c03ac8aa1e4758f27",
+    "top100": "337711a4c08ab178dbdec31bd92bf60b3f6c7cbf362d5cc802cd60831959eb22",
     "zmod": "0e437179af3023e23884a2a73601f440ee6827036dcd2f4022bc95f564b92918"
   }
 }

@@ -863,11 +863,10 @@ theorem sqrt_three_irrational(p: Nat, q: Nat) {
 // Fermat's descent: the equation x⁴ + y⁴ = z² has no solution in nonzero
 // natural numbers.  This is the classical proof that no right triangle has
 // square area, the n = 4 case of Fermat's Last Theorem.  The standard descent
-// starts from x⁴ + y⁴ = z², reuses the Pythagorean-triple parameterization
-// (diophantine.ac, Section 1) in primitive form on the Pythagorean triple
-// (x², y², z), and combines it with the two-squares descent step of
-// Section 6 to produce a strictly smaller solution; the library does not yet
-// assemble that combination, so the statement is recorded here without proof.
+// starts by reducing (x², y², z) to a primitive triple. See
+// src/pythagorean_triples.ac for the integer classification and
+// src/pythagorean_parity.ac for the common factor of the generated legs.
+// The construction of a strictly smaller solution remains to be proved.
 //
 // theorem fermat_descent_fourth_power {
 //     forall(x: Nat, y: Nat, z: Nat) {

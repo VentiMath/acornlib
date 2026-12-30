@@ -1,0 +1,569 @@
+/// Euclid's formula for all integer Pythagorean triples.
+///
+/// The inverse construction uses the half-angle slope y / (z + x).
+/// Factoring (z + x)(z - x) = y² keeps the argument over the integers.
+from int import Int, abs, is_prime, cofactor, euclids_lemma, euclids_lemma_prime,
+    mul_cancel_left, mul_cancel_right, times_two, mul_assoc, mul_comm,
+    mul_distrib_left, mul_distrib_right, mul_sub_distrib_left, mul_sub_distrib_right,
+    add_comm_4, add_assoc, sub_imp_add, sub_add_left, mul_zero_imp_factor_zero,
+    mul_neg_left, mul_neg_right, neg_neg
+from nat import Nat, has_prime_divisor, divides_lte, lt_imp_lte_suc, lte_antisymm
+
+numerals Int
+
+/// Regroup a product of two pairs by columns.
+theorem int_mul_interchange(a: Int, b: Int, c: Int, d: Int) {
+    (a * b) * (c * d) = (a * c) * (b * d)
+} by {
+    (a * b) * (c * d) = ((a * b) * c) * d
+    (a * b) * c = a * (b * c)
+    a * (b * c) = a * (c * b)
+    a * (c * b) = (a * c) * b
+    ((a * c) * b) * d = (a * c) * (b * d)
+}
+
+/// The sum and difference of two integers multiply to the difference of squares.
+theorem int_sum_mul_diff(a: Int, b: Int) {
+    (a + b) * (a - b) = a * a - b * b
+} by {
+    (a + b) * (a - b) = (a + b) * a - (a + b) * b
+    (a + b) * a = a * a + b * a
+    (a + b) * b = a * b + b * b
+    a * b = b * a
+    a * b + b * b = b * b + b * a
+    (a * a + b * a) - (b * b + b * a) = a * a - b * b
+}
+
+/// Pythagoras expressed as the equality of two products.
+theorem pythagorean_factorization(x: Int, y: Int, z: Int) {
+    (x * x + y * y = z * z) = ((z + x) * (z - x) = y * y)
+} by {
+    int_sum_mul_diff(z, x)
+    if x * x + y * y = z * z {
+        z * z = y * y + x * x
+        z * z - x * x = y * y
+        (z + x) * (z - x) = y * y
+    }
+    if (z + x) * (z - x) = y * y {
+        z * z - x * x = y * y
+        sub_imp_add(z * z, x * x, y * y)
+        x * x + y * y = z * z
+    }
+}
+
+/// Recover an integer from its sum and difference with a second integer.
+theorem int_sum_diff_twice(a: Int, b: Int) {
+    (a + b) + (a - b) = 2 * a and (a + b) - (a - b) = 2 * b
+} by {
+    b + (a - b) = a
+    (a + b) + (a - b) = a + (b + (a - b))
+    (a + b) = (b + (a - b)) + b
+    (b + (a - b)) + b = (b + b) + (a - b)
+    ((b + b) + (a - b)) - (a - b) = b + b
+    times_two(a)
+    times_two(b)
+    (a + b) + (a - b) = 2 * a
+    (a + b) - (a - b) = 2 * b
+}
+
+/// Euclid's formula satisfies the Pythagorean identity for all integers.
+theorem pythag_param_identity(m: Int, n: Int) {
+    (m * m - n * n) * (m * m - n * n) + (2 * m * n) * (2 * m * n) =
+        (m * m + n * n) * (m * m + n * n)
+} by {
+    let x = m * m - n * n
+    let y = 2 * m * n
+    let z = m * m + n * n
+    int_sum_diff_twice(m * m, n * n)
+    z + x = 2 * (m * m)
+    z - x = 2 * (n * n)
+    y = 2 * (m * n)
+    int_mul_interchange(2, m * n, 2, m * n)
+    y * y = (2 * 2) * ((m * n) * (m * n))
+    int_mul_interchange(m, n, m, n)
+    (m * n) * (m * n) = (m * m) * (n * n)
+    int_mul_interchange(2, m * m, 2, n * n)
+    (z + x) * (z - x) = (2 * 2) * ((m * m) * (n * n))
+    (z + x) * (z - x) = y * y
+    pythagorean_factorization(x, y, z)
+    x * x + y * y = z * z
+}
+
+/// If a relatively prime pair satisfies m t = n s, then s and t are
+/// the same integer multiple of m and n, respectively.
+theorem coprime_proportion(m: Int, n: Int, s: Int, t: Int) {
+    m != 0 and m.gcd(n) = 1 and m * t = n * s implies
+        exists(h: Int) { s = h * m and t = h * n }
+} by {
+    t * m = n * s
+    m.divides(n * s)
+    euclids_lemma(m, n, s)
+    m.divides(s)
+    let h: Int satisfy { h * m = s }
+    m * t = n * (h * m)
+    n * (h * m) = (n * h) * m
+    (n * h) * m = m * (h * n)
+    m * t = m * (h * n)
+    mul_cancel_left(m, t, h * n)
+    t = h * n
+    exists(k: Int) { s = k * m and t = k * n }
+}
+
+/// For a = z + x and b = z − x, cancellation gives mb = ny.
+/// Since y = gn and m, n are coprime, Euclid's lemma twice gives m ∣ g.
+theorem half_angle_scale(a: Int, b: Int, y: Int, m: Int, n: Int, g: Int) {
+    a != 0 and a * b = y * y and a = m * g and y = n * g and m.gcd(n) = 1
+    implies exists(h: Int) {
+        a = h * (m * m) and b = h * (n * n) and y = h * (m * n)
+    }
+} by {
+    m * g != 0
+    if m = 0 {
+        m * g = 0
+        false
+    }
+    if g = 0 {
+        m * g = 0
+        false
+    }
+    m * (b * g) = m * (g * b)
+    n * (y * g) = n * (g * y)
+    (m * b) * g = (m * g) * b
+    (n * y) * g = (n * g) * y
+    (m * b) * g = (n * y) * g
+    mul_cancel_right(g, m * b, n * y)
+    m * b = n * y
+    m * b = n * (n * g)
+    coprime_proportion(m, n, n * g, b)
+    let r: Int satisfy { n * g = r * m and b = r * n }
+    m * r = n * g
+    coprime_proportion(m, n, g, r)
+    let h: Int satisfy { g = h * m and r = h * n }
+    a = (h * m) * m
+    a = h * (m * m)
+    b = (h * n) * n
+    b = h * (n * n)
+    y = (h * m) * n
+    y = h * (m * n)
+    exists(k: Int) { a = k * (m * m) and b = k * (n * n) and y = k * (m * n) }
+}
+
+/// Two is prime in the integers. A prime divisor of two is at least two.
+theorem pythag_two_prime {
+    is_prime(Int.2)
+} by {
+    Nat.1 < Nat.2
+    has_prime_divisor(Nat.2)
+    let p: Nat satisfy { p.is_prime and p.divides(Nat.2) }
+    Nat.1 < p
+    lt_imp_lte_suc(Nat.1, p)
+    Nat.2 <= p
+    divides_lte(p, Nat.2)
+    Nat.2 != Nat.0
+    p <= Nat.2
+    p = Nat.2
+    Nat.2.is_prime
+    abs(2) = Nat.2
+}
+
+/// Reducing the fraction y / (z + x) recovers coprime integer legs m and n
+/// of the half-angle triangle, including the scale of all three products.
+theorem pythagorean_half_angle(x: Int, y: Int, z: Int) {
+    x * x + y * y = z * z and z + x != 0 implies exists(m: Int, n: Int, h: Int) {
+        m != 0 and m.gcd(n) = 1 and m * y = n * (z + x) and
+        z + x = h * (m * m) and z - x = h * (n * n) and y = h * (m * n)
+    }
+} by {
+    let a = z + x
+    let g = a.gcd(y)
+    g != 0
+    g.divides(a)
+    g.divides(y)
+    let m: Int satisfy { m * g = a }
+    let n: Int satisfy { n * g = y }
+    a.gcd(y) != 0
+    m * a.gcd(y) = a
+    n * a.gcd(y) = y
+    cofactor(a, y, m, n)
+    m.gcd(n) = 1
+    if m = 0 {
+        m * g = 0
+        a = 0
+        false
+    }
+    m * y = (m * n) * g
+    n * a = (n * m) * g
+    m * y = n * a
+    pythagorean_factorization(x, y, z)
+    a * (z - x) = y * y
+    half_angle_scale(a, z - x, y, m, n, g)
+    let h: Int satisfy {
+        a = h * (m * m) and z - x = h * (n * n) and y = h * (m * n)
+    }
+    m != 0
+    m * y = n * (z + x)
+    z + x = h * (m * m)
+    z - x = h * (n * n)
+    y = h * (m * n)
+    exists(u: Int, v: Int, k: Int) {
+        u != 0 and u.gcd(v) = 1 and u * y = v * (z + x) and
+        z + x = k * (u * u) and z - x = k * (v * v) and y = k * (u * v)
+    }
+}
+
+/// The double-angle formulas after clearing the denominator.
+theorem pythagorean_double_angle(x: Int, y: Int, z: Int, m: Int, n: Int, h: Int) {
+    z + x = h * (m * m) and z - x = h * (n * n) and y = h * (m * n)
+    implies 2 * x = h * (m * m - n * n) and 2 * y = h * (2 * m * n) and
+        2 * z = h * (m * m + n * n)
+} by {
+    int_sum_diff_twice(z, x)
+    2 * x = (z + x) - (z - x)
+    2 * z = (z + x) + (z - x)
+    h * (m * m - n * n) = h * (m * m) - h * (n * n)
+    h * (m * m + n * n) = h * (m * m) + h * (n * n)
+    2 * x = h * (m * m - n * n)
+    2 * z = h * (m * m + n * n)
+    2 * y = (2 * h) * (m * n)
+    (2 * h) * (m * n) = h * (2 * (m * n))
+    2 * (m * n) = 2 * m * n
+    2 * y = h * (2 * m * n)
+}
+
+/// Division by two in an equality of products.
+theorem half_cancel(a: Int, b: Int) {
+    2 * a = 2 * b implies a = b
+} by {
+    Nat.2 != Nat.0
+    Int.2 = Int.from_nat(Nat.2)
+    Int.0 = Int.from_nat(Nat.0)
+    Int.2 != Int.0
+    mul_cancel_left(2, a, b)
+}
+
+/// When m² − n² is even, the half-sum and half-difference are integers.
+theorem half_angle_rotate(m: Int, n: Int) {
+    2.divides(m * m - n * n) implies exists(p: Int, q: Int) {
+        m = p + q and n = p - q
+    }
+} by {
+    int_sum_mul_diff(m, n)
+    2.divides((m + n) * (m - n))
+    pythag_two_prime
+    euclids_lemma_prime(2, m + n, m - n)
+    2.divides(m + n) or 2.divides(m - n)
+    if 2.divides(m - n) {
+        let r: Int satisfy { r * 2 = m - n }
+        int_sum_diff_twice(m, n)
+        (m + n) - (m - n) = 2 * n
+        (m - n) + 2 * n = m + n
+        (r + n) * 2 = r * 2 + n * 2
+        (r + n) * 2 = m + n
+        2.divides(m + n)
+    }
+    2.divides(m + n)
+    let p: Int satisfy { p * 2 = m + n }
+    let q = m - p
+    p + q = m
+    p * 2 = 2 * p
+    times_two(p)
+    p + p = m + n
+    (p + q) + n = p + p
+    p + (q + n) = p + p
+    q + n = p
+    n + q = p
+    (n + q) - q = n
+    p - q = n
+    exists(u: Int, v: Int) { m = u + v and n = u - v }
+}
+
+/// Replacing m and n by their half-sum and half-difference exchanges
+/// the legs of Euclid's triangle and halves all three coordinates.
+theorem half_angle_exchange(p: Int, q: Int, m: Int, n: Int) {
+    m = p + q and n = p - q implies
+        m * m - n * n = 2 * (2 * p * q) and m * n = p * p - q * q and
+        m * m + n * n = 2 * (p * p + q * q)
+} by {
+    int_sum_mul_diff(p, q)
+    m * n = p * p - q * q
+    int_sum_diff_twice(p, q)
+    m + n = 2 * p
+    m - n = 2 * q
+    int_sum_mul_diff(m, n)
+    m * m - n * n = (2 * p) * (2 * q)
+    (2 * p) * (2 * q) = ((2 * p) * 2) * q
+    ((2 * p) * 2) * q = (2 * (2 * p)) * q
+    (2 * (2 * p)) * q = 2 * (2 * p * q)
+    m * m - n * n = 2 * (2 * p * q)
+    m * m + n * n = (p + q) * m + (p - q) * n
+    (p + q) * m = p * m + q * m
+    (p - q) * n = p * n + -(q * n)
+    (p * m + q * m) + (p * n + -(q * n)) = (p * m + p * n) + (q * m + -(q * n))
+    p * m + p * n = p * (m + n)
+    q * m + -(q * n) = q * (m - n)
+    m * m + n * n = p * (2 * p) + q * (2 * q)
+    p * (2 * p) = (2 * p) * p
+    q * (2 * q) = (2 * q) * q
+    (2 * p) * p = 2 * (p * p)
+    (2 * q) * q = 2 * (q * q)
+    2 * (p * p + q * q) = 2 * (p * p) + 2 * (q * q)
+}
+
+/// When the slope scale is even, dividing it by two gives the usual multiplier.
+theorem half_angle_even_scale(t: Int, h: Int, a: Int, k: Int) {
+    2 * t = h * a and h = k * 2 implies t = k * a
+} by {
+    k * 2 = 2 * k
+    h * a = (2 * k) * a
+    (2 * k) * a = 2 * (k * a)
+    2 * t = 2 * (k * a)
+    half_cancel(t, k * a)
+}
+
+/// Otherwise the factor of two is in the coordinate.
+theorem half_angle_even_coordinate(t: Int, h: Int, a: Int) {
+    2 * t = h * (2 * a) implies t = h * a
+} by {
+    h * (2 * a) = (h * 2) * a
+    (h * 2) * a = (2 * h) * a
+    (2 * h) * a = 2 * (h * a)
+    2 * t = 2 * (h * a)
+    half_cancel(t, h * a)
+}
+
+/// An integer multiple of Euclid's triple with the legs in the given order.
+/// A negative multiplier allows a negative third coordinate.
+define euclid_triple(x: Int, y: Int, z: Int) -> Bool {
+    exists(k: Int, m: Int, n: Int) {
+        x = k * (m * m - n * n) and y = k * (2 * m * n) and z = k * (m * m + n * n)
+    }
+}
+
+/// Witnesses for a scaled Euclidean triple.
+theorem euclid_triple_intro(x: Int, y: Int, z: Int, k: Int, m: Int, n: Int) {
+    x = k * (m * m - n * n) and y = k * (2 * m * n) and z = k * (m * m + n * n)
+    implies euclid_triple(x, y, z)
+} by {
+    exists(t: Int, p: Int, q: Int) {
+        x = t * (p * p - q * q) and y = t * (2 * p * q) and z = t * (p * p + q * q)
+    }
+}
+
+/// The scale h either supplies a factor of two or forces m² − n² to be
+/// even. In the latter case the complementary angle exchanges the legs.
+theorem half_angle_reconstruction(x: Int, y: Int, z: Int, m: Int, n: Int, h: Int) {
+    z + x = h * (m * m) and z - x = h * (n * n) and y = h * (m * n)
+    implies euclid_triple(x, y, z) or euclid_triple(y, x, z)
+} by {
+    pythagorean_double_angle(x, y, z, m, n, h)
+    2 * x = h * (m * m - n * n)
+    2 * y = h * (2 * m * n)
+    2 * z = h * (m * m + n * n)
+    if 2.divides(h) {
+        let k: Int satisfy { k * 2 = h }
+        half_angle_even_scale(x, h, m * m - n * n, k)
+        x = k * (m * m - n * n)
+        half_angle_even_scale(y, h, 2 * m * n, k)
+        y = k * (2 * m * n)
+        half_angle_even_scale(z, h, m * m + n * n, k)
+        z = k * (m * m + n * n)
+        euclid_triple_intro(x, y, z, k, m, n)
+        euclid_triple(x, y, z)
+    } else {
+        x * 2 = h * (m * m - n * n)
+        2.divides(h * (m * m - n * n))
+        pythag_two_prime
+        euclids_lemma_prime(2, h, m * m - n * n)
+        2.divides(m * m - n * n)
+        half_angle_rotate(m, n)
+        let (p: Int, q: Int) satisfy { m = p + q and n = p - q }
+        half_angle_exchange(p, q, m, n)
+        m * n = p * p - q * q
+        m * m - n * n = 2 * (2 * p * q)
+        m * m + n * n = 2 * (p * p + q * q)
+        y = h * (p * p - q * q)
+        2 * x = h * (2 * (2 * p * q))
+        half_angle_even_coordinate(x, h, 2 * p * q)
+        x = h * (2 * p * q)
+        2 * z = h * (2 * (p * p + q * q))
+        half_angle_even_coordinate(z, h, p * p + q * q)
+        z = h * (p * p + q * q)
+        euclid_triple_intro(y, x, z, h, p, q)
+        euclid_triple(y, x, z)
+    }
+}
+
+/// All integer solutions, including those for which the slope is undefined.
+/// If z + x vanishes, y is zero and the parameters (0, 1) suffice.
+theorem pythagorean_reconstruction(x: Int, y: Int, z: Int) {
+    x * x + y * y = z * z implies euclid_triple(x, y, z) or euclid_triple(y, x, z)
+} by {
+    if z + x = 0 {
+        pythagorean_factorization(x, y, z)
+        (z + x) * (z - x) = y * y
+        0 * (z - x) = 0
+        (z + x) * (z - x) = 0
+        y * y = 0
+        mul_zero_imp_factor_zero(y, y)
+        y = 0
+        x + z = 0
+        x = -z
+        0 * 0 - 1 * 1 = -1
+        z * -1 = -(z * 1)
+        z * -1 = -z
+        x = z * (0 * 0 - 1 * 1)
+        2 * 0 * 1 = 0
+        z * (2 * 0 * 1) = 0
+        y = z * (2 * 0 * 1)
+        z = z * (0 * 0 + 1 * 1)
+        euclid_triple_intro(x, y, z, z, 0, 1)
+        euclid_triple(x, y, z)
+    } else {
+        pythagorean_half_angle(x, y, z)
+        let (m: Int, n: Int, h: Int) satisfy {
+            m != 0 and m.gcd(n) = 1 and m * y = n * (z + x) and
+            z + x = h * (m * m) and z - x = h * (n * n) and y = h * (m * n)
+        }
+        half_angle_reconstruction(x, y, z, m, n, h)
+        euclid_triple(x, y, z) or euclid_triple(y, x, z)
+    }
+}
+
+/// Scaling preserves the Pythagorean identity over the integers.
+theorem pythagorean_scale(x: Int, y: Int, z: Int, k: Int) {
+    x * x + y * y = z * z implies
+        (k * x) * (k * x) + (k * y) * (k * y) = (k * z) * (k * z)
+} by {
+    int_mul_interchange(k, x, k, x)
+    int_mul_interchange(k, y, k, y)
+    int_mul_interchange(k, z, k, z)
+    (k * x) * (k * x) = (k * k) * (x * x)
+    (k * y) * (k * y) = (k * k) * (y * y)
+    (k * z) * (k * z) = (k * k) * (z * z)
+    (k * k) * (x * x + y * y) = (k * k) * (x * x) + (k * k) * (y * y)
+}
+
+/// Every scaled triple satisfies the equation.
+theorem euclid_triple_pythagorean(x: Int, y: Int, z: Int) {
+    euclid_triple(x, y, z) implies x * x + y * y = z * z
+} by {
+    let (k: Int, m: Int, n: Int) satisfy {
+        x = k * (m * m - n * n) and y = k * (2 * m * n) and z = k * (m * m + n * n)
+    }
+    pythag_param_identity(m, n)
+    pythagorean_scale(m * m - n * n, 2 * m * n, m * m + n * n, k)
+    x * x + y * y = z * z
+}
+
+/// The sum of two squares is invariant under exchange of the summands.
+theorem leg_squares(x: Int, y: Int, a: Int, b: Int) {
+    ((x = a and y = b) or (x = b and y = a)) implies
+        x * x + y * y = a * a + b * b
+} by {
+    if x = a and y = b {
+        x * x + y * y = a * a + b * b
+    } else {
+        x = b
+        y = a
+        x * x + y * y = b * b + a * a
+        b * b + a * a = a * a + b * b
+        x * x + y * y = a * a + b * b
+    }
+}
+
+/// The sign of the third coordinate does not affect the equation.
+theorem pythagorean_signed_formula(x: Int, y: Int, z: Int, k: Int, m: Int, n: Int) {
+    ((x = k * (m * m - n * n) and y = k * (2 * m * n)) or
+     (x = k * (2 * m * n) and y = k * (m * m - n * n))) and
+    (z = k * (m * m + n * n) or z = -k * (m * m + n * n)) implies
+    x * x + y * y = z * z
+} by {
+    let c = k * (m * m + n * n)
+    (x = k * (m * m - n * n) and y = k * (2 * m * n)) or
+        (x = k * (2 * m * n) and y = k * (m * m - n * n))
+    let a = k * (m * m - n * n)
+    let b = k * (2 * m * n)
+    leg_squares(x, y, k * (m * m - n * n), k * (2 * m * n))
+    x * x + y * y = (k * (m * m - n * n)) * (k * (m * m - n * n)) +
+        (k * (2 * m * n)) * (k * (2 * m * n))
+    x * x + y * y = a * a + b * b
+    euclid_triple_intro(a, b, c, k, m, n)
+    euclid_triple(a, b, c)
+    euclid_triple_pythagorean(a, b, c)
+    a * a + b * b = c * c
+    x * x + y * y = c * c
+    -k * (m * m + n * n) = -c
+    z = c or z = -c
+    -c * -c = -(c * -c)
+    c * -c = -(c * c)
+    -c * -c = c * c
+    if z = -c {
+        z * z = -c * -c
+        z * z = c * c
+    }
+    z * z = c * c
+}
+
+/// Euclid's formula with either order of the legs and either sign of z.
+define has_pythagorean_parameters(x: Int, y: Int, z: Int) -> Bool {
+    exists(k: Int, m: Int, n: Int) {
+        ((x = k * (m * m - n * n) and y = k * (2 * m * n)) or
+         (x = k * (2 * m * n) and y = k * (m * m - n * n))) and
+        (z = k * (m * m + n * n) or z = -k * (m * m + n * n))
+    }
+}
+
+/// Each ordering of Euclid's legs gives witnesses for the signed formula.
+theorem euclid_triple_parameters(x: Int, y: Int, z: Int) {
+    euclid_triple(x, y, z) implies
+        has_pythagorean_parameters(x, y, z) and has_pythagorean_parameters(y, x, z)
+} by {
+    let (k: Int, m: Int, n: Int) satisfy {
+        x = k * (m * m - n * n) and y = k * (2 * m * n) and z = k * (m * m + n * n)
+    }
+    has_pythagorean_parameters(x, y, z) = exists(a: Int, b: Int, c: Int) {
+        ((x = a * (b * b - c * c) and y = a * (2 * b * c)) or
+         (x = a * (2 * b * c) and y = a * (b * b - c * c))) and
+        (z = a * (b * b + c * c) or z = -a * (b * b + c * c))
+    }
+    exists(a: Int, b: Int, c: Int) {
+        ((x = a * (b * b - c * c) and y = a * (2 * b * c)) or
+         (x = a * (2 * b * c) and y = a * (b * b - c * c))) and
+        (z = a * (b * b + c * c) or z = -a * (b * b + c * c))
+    }
+    has_pythagorean_parameters(x, y, z)
+    has_pythagorean_parameters(y, x, z) = exists(a: Int, b: Int, c: Int) {
+        ((y = a * (b * b - c * c) and x = a * (2 * b * c)) or
+         (y = a * (2 * b * c) and x = a * (b * b - c * c))) and
+        (z = a * (b * b + c * c) or z = -a * (b * b + c * c))
+    }
+    exists(a: Int, b: Int, c: Int) {
+        ((y = a * (b * b - c * c) and x = a * (2 * b * c)) or
+         (y = a * (2 * b * c) and x = a * (b * b - c * c))) and
+        (z = a * (b * b + c * c) or z = -a * (b * b + c * c))
+    }
+    has_pythagorean_parameters(y, x, z)
+}
+
+/// Classification of all integer Pythagorean triples, including zero legs.
+/// Lean counterpart: PythagoreanTriple.classification.
+theorem pythagorean_triple_classification(x: Int, y: Int, z: Int) {
+    (x * x + y * y = z * z) = has_pythagorean_parameters(x, y, z)
+} by {
+    if x * x + y * y = z * z {
+        pythagorean_reconstruction(x, y, z)
+        euclid_triple(x, y, z) or euclid_triple(y, x, z)
+        euclid_triple_parameters(x, y, z)
+        euclid_triple_parameters(y, x, z)
+        has_pythagorean_parameters(x, y, z)
+    }
+    if has_pythagorean_parameters(x, y, z) {
+        let (k: Int, m: Int, n: Int) satisfy {
+            ((x = k * (m * m - n * n) and y = k * (2 * m * n)) or
+             (x = k * (2 * m * n) and y = k * (m * m - n * n))) and
+            (z = k * (m * m + n * n) or z = -k * (m * m + n * n))
+        }
+        pythagorean_signed_formula(x, y, z, k, m, n)
+        x * x + y * y = z * z
+    }
+}
