@@ -1,0 +1,22 @@
+from int import Int
+from pythagorean_triples import has_pythagorean_parameters, pythagorean_triple_classification
+
+/// Freek Top 100 #23. The integer solutions of x² + y² = z² are precisely
+/// the multiples of (m² − n², 2mn, m² + n²), allowing either leg order
+/// and either sign of the third coordinate. Zero coordinates are allowed.
+/// Lean counterpart: PythagoreanTriple.classification.
+theorem top100_023_pythagorean_triples(x: Int, y: Int, z: Int) {
+    (x * x + y * y = z * z) = exists(k: Int, m: Int, n: Int) {
+        ((x = k * (m * m - n * n) and y = k * (Int.2 * m * n)) or
+         (x = k * (Int.2 * m * n) and y = k * (m * m - n * n))) and
+        (z = k * (m * m + n * n) or z = -k * (m * m + n * n))
+    }
+} by {
+    pythagorean_triple_classification(x, y, z)
+    (x * x + y * y = z * z) = has_pythagorean_parameters(x, y, z)
+    has_pythagorean_parameters(x, y, z) = exists(k: Int, m: Int, n: Int) {
+        ((x = k * (m * m - n * n) and y = k * (Int.2 * m * n)) or
+         (x = k * (Int.2 * m * n) and y = k * (m * m - n * n))) and
+        (z = k * (m * m + n * n) or z = -k * (m * m + n * n))
+    }
+}

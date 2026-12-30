@@ -1,0 +1,123 @@
+{"goal":"abs(a).divides(abs(1))","p":[]}
+{"goal":"abs(1) = Nat.1","p":[{"c":"abs(Int.from_nat(Nat.1)) != Nat.1"},{"c":"function(x0: Nat, x1: Int) { Int.from_nat(x0) != x1 or abs(x1) = x0 }(Nat.1, Int.from_nat(Nat.1))"}]}
+{"goal":"abs(a).divides(Nat.1)","p":[]}
+{"goal":"exists(k0: Nat) { abs(a) * k0 = Nat.1 }","p":[{"c":"function(x0: Nat, x1: Nat) { exists(k0: Nat) { x0 * k0 = x1 } = x0.divides(x1) }(abs(a), Nat.1)"}]}
+{"goal":"unit_abs_of_divides_one","p":[]}
+{"goal":"abs(a.gcd(b)) = Nat.1","p":[]}
+{"goal":"a.gcd(b) = Int.from_nat(abs(a).gcd(abs(b)))","p":[{"c":"function(x0: Int, x1: Int) { Int.from_nat(abs(x0).gcd(abs(x1))) = x0.gcd(x1) }(a, b)"}]}
+{"goal":"abs(a.gcd(b)) = abs(a).gcd(abs(b))","p":[{"c":"function(x0: Nat, x1: Int) { Int.from_nat(x0) != x1 or abs(x1) = x0 }(abs(a).gcd(abs(b)), a.gcd(b))"}]}
+{"goal":"abs(a).gcd(abs(b)) = Nat.1","p":[]}
+{"goal":"gcd_one_of_divides_one","p":[]}
+{"goal":"exists(k0: Int) { k0 * d = a * a - b * b }","p":[{"c":"d.divides(a * a - b * b) and d.divides(a)"},{"r":"br","c":"d.divides(a * a - b * b)","f":[0],"k":"pos_and_left","i":0},{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(d, a * a - b * b)"}]}
+{"goal":"exists(k0: Int) { k0 * d = a }","p":[{"c":"d.divides(a * a - b * b) and d.divides(a)"},{"r":"br","c":"d.divides(a)","f":[0],"k":"pos_and_right","i":0},{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(d, a)"}]}
+{"goal":"a * v * d = a * (v * d)","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 * x1 * x2 = x0 * (x1 * x2) }(a, v, d)"}]}
+{"goal":"(a * v - u) * d = a * v * d - u * d","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 * x1 - x2 * x1 = (x0 - x2) * x1 }(a * v, d, u)"}]}
+{"goal":"(a * v - u) * d = a * a - (a * a - b * b)","p":[]}
+{"goal":"b * b + (a * a - b * b) = a * a","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 - x1 != x2 or x1 + x2 = x0 }(a * a, b * b, a * a - b * b)"}]}
+{"goal":"a * a - (a * a - b * b) = b * b","p":[{"c":"function(x0: Int, x1: Int) { x0 + x1 - x1 = x0 }(b * b, a * a - b * b)"}]}
+{"goal":"(a * v - u) * d = b * b","p":[]}
+{"goal":"difference_square_divisor","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(d, b * b)"},{"c":"not d.divides(b * b) or exists(k0: Int) { k0 * d = b * b }"},{"c":"not exists(k0: Int) { k0 * d = b * b } or d.divides(b * b)"},{"r":"br","c":"(forall(x0: Int) { b * b != x0 * d or d.divides(b * b) })","f":[2],"k":"neg_exists","i":0},{"r":"fact","c":"not d.divides(b * b)"},{"r":"eq","c":"(forall(x0: Int) { b * b != x0 * d })","f":[4,3]},{"c":"not exists(k0: Int) { k0 * d = b * b }"},{"r":"inst","c":"function(x0: Int) { b * b != x0 * d }(a * v - u)","f":[5]}]}
+{"goal":"d.divides(a)","p":[{"c":"not g.gcd(a).divides(a)"},{"c":"function(x0: Int, x1: Int) { x0.gcd(x1).divides(x1) }(g, a)"}]}
+{"goal":"d.divides(g)","p":[{"c":"not g.gcd(a).divides(g)"},{"c":"function(x0: Int, x1: Int) { x0.gcd(x1).divides(x0) }(g, a)"}]}
+{"goal":"d.divides(a * a - b * b)","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"a.gcd(b) = 1 and g.divides(a * a - b * b)"},{"r":"br","c":"g.divides(a * a - b * b)","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"d.divides(b * b)","p":[]}
+{"goal":"e.divides(d)","p":[{"c":"not d.gcd(b).divides(d)"},{"c":"function(x0: Int, x1: Int) { x0.gcd(x1).divides(x0) }(d, b)"}]}
+{"goal":"e.divides(b)","p":[{"c":"not d.gcd(b).divides(b)"},{"c":"function(x0: Int, x1: Int) { x0.gcd(x1).divides(x1) }(d, b)"}]}
+{"goal":"e.divides(a)","p":[]}
+{"goal":"e.divides(a.gcd(b))","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { not x0.divides(x1) or not x0.divides(x2) or x0.divides(x1.gcd(x2)) }(e, a, b)"}]}
+{"goal":"d.gcd(b).divides(1)","p":[{"c":"d.gcd(b) = e"},{"c":"e.divides(a.gcd(b))"},{"c":"not d.gcd(b).divides(1)"},{"c":"a.gcd(b) = 1 and g.divides(a * a - b * b)"},{"r":"br","c":"a.gcd(b) = 1","f":[3],"k":"pos_and_left","i":0}]}
+{"goal":"d.gcd(b) = 1","p":[]}
+{"goal":"d.divides(b)","p":[]}
+{"goal":"d.divides(a.gcd(b))","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { not x0.divides(x1) or not x0.divides(x2) or x0.divides(x1.gcd(x2)) }(d, a, b)"}]}
+{"goal":"g.gcd(a).divides(1)","p":[{"c":"g.gcd(a) = d"},{"c":"d.divides(a.gcd(b))"},{"c":"not g.gcd(a).divides(1)"},{"c":"a.gcd(b) = 1 and g.divides(a * a - b * b)"},{"r":"br","c":"a.gcd(b) = 1","f":[3],"k":"pos_and_left","i":0}]}
+{"goal":"difference_square_coprime","p":[]}
+{"goal":"d.gcd(m) = 1","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"m.gcd(n) = 1 and d.divides(m * m - n * n) and d.divides(2 * m * n)"},{"r":"br","c":"m.gcd(n) = 1 and d.divides(m * m - n * n)","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"d.divides(m * m - n * n)","f":[2],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[2]}]}
+{"goal":"exists(k0: Int) { k0 * d = m * m - n * n }","p":[{"c":"m.gcd(n) = 1 and d.divides(m * m - n * n) and d.divides(2 * m * n)"},{"r":"br","c":"m.gcd(n) = 1 and d.divides(m * m - n * n)","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"d.divides(m * m - n * n)","f":[1],"k":"pos_and_right","i":0},{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(d, m * m - n * n)"}]}
+{"goal":"-u * d = -(m * m - n * n)","p":[{"c":"function(x0: Int, x1: Int) { -x0 * x1 = -(x0 * x1) }(u, d)"}]}
+{"goal":"-u * d = n * n - m * m","p":[{"c":"function(x0: Int, x1: Int) { -(x0 - x1) = x1 - x0 }(m * m, n * n)"}]}
+{"goal":"d.divides(n * n - m * m)","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(d, n * n - m * m)"},{"c":"not d.divides(n * n - m * m) or exists(k0: Int) { k0 * d = n * n - m * m }"},{"c":"not exists(k0: Int) { k0 * d = n * n - m * m } or d.divides(n * n - m * m)"},{"r":"br","c":"(forall(x0: Int) { n * n - m * m != x0 * d or d.divides(n * n - m * m) })","f":[2],"k":"neg_exists","i":0},{"r":"fact","c":"not d.divides(n * n - m * m)"},{"r":"eq","c":"(forall(x0: Int) { n * n - m * m != x0 * d })","f":[4,3]},{"c":"not exists(k0: Int) { k0 * d = n * n - m * m }"},{"r":"inst","c":"function(x0: Int) { n * n - m * m != x0 * d }(-u)","f":[5]}]}
+{"goal":"n.gcd(m) = 1","p":[{"c":"m.gcd(n) = 1 and d.divides(m * m - n * n) and d.divides(2 * m * n)"},{"r":"br","c":"m.gcd(n) = 1 and d.divides(m * m - n * n)","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"m.gcd(n) = 1","f":[1],"k":"pos_and_left","i":0},{"c":"function(x0: Int, x1: Int) { x0.gcd(x1) = x1.gcd(x0) }(n, m)"}]}
+{"goal":"d.gcd(n) = 1","p":[]}
+{"goal":"2 * m * n = n * (2 * m)","p":[{"c":"function(x0: Int, x1: Int) { x0 * x1 = x1 * x0 }(n, 2 * m)"}]}
+{"goal":"d.divides(n * (2 * m))","p":[{"c":"n * (2 * m) = 2 * m * n"},{"c":"not d.divides(n * (2 * m))"},{"c":"m.gcd(n) = 1 and d.divides(m * m - n * n) and d.divides(2 * m * n)"},{"r":"br","c":"d.divides(2 * m * n)","f":[2],"k":"pos_and_right","i":0}]}
+{"goal":"d.divides(2 * m)","p":[]}
+{"goal":"d.divides(m * 2)","p":[{"c":"function(x0: Int, x1: Int) { x0 * x1 = x1 * x0 }(m, 2)"}]}
+{"goal":"euclid_common_divisor","p":[]}
+{"goal":"d.divides(a)","p":[{"c":"not a.gcd(b).divides(a)"},{"c":"function(x0: Int, x1: Int) { x0.gcd(x1).divides(x0) }(a, b)"}]}
+{"goal":"d.divides(b)","p":[{"c":"not a.gcd(b).divides(b)"},{"c":"function(x0: Int, x1: Int) { x0.gcd(x1).divides(x1) }(a, b)"}]}
+{"goal":"d.divides(m * m - n * n)","p":[]}
+{"goal":"d.divides(2 * m * n)","p":[]}
+{"goal":"d.divides(2)","p":[]}
+{"goal":"2.divides(a)","p":[]}
+{"goal":"m * n * 2 = 2 * (m * n)","p":[{"c":"function(x0: Int, x1: Int) { x0 * x1 = x1 * x0 }(m * n, 2)"}]}
+{"goal":"m * n * 2 = b","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 * x1 * x2 = x0 * (x1 * x2) }(2, m, n)"}]}
+{"goal":"2.divides(b)","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, b)"},{"c":"not 2.divides(b) or exists(k0: Int) { k0 * 2 = b }"},{"c":"not exists(k0: Int) { k0 * 2 = b } or 2.divides(b)"},{"r":"br","c":"(forall(x0: Int) { x0 * 2 != b or 2.divides(b) })","f":[2],"k":"neg_exists","i":0},{"r":"fact","c":"not 2.divides(b)"},{"r":"eq","c":"(forall(x0: Int) { x0 * 2 != b })","f":[4,3]},{"c":"not exists(k0: Int) { k0 * 2 = b }"},{"r":"inst","c":"function(x0: Int) { x0 * 2 != b }(m * n)","f":[5]}]}
+{"goal":"2.divides(d)","p":[{"c":"not 2.divides(a.gcd(b))"},{"c":"function(x0: Int, x1: Int, x2: Int) { not x0.divides(x1) or not x0.divides(x2) or x0.divides(x1.gcd(x2)) }(2, a, b)"}]}
+{"goal":"abs(d).divides(abs(2))","p":[{"c":"function(x0: Int, x1: Int) { not x0.divides(x1) or abs(x0).divides(abs(x1)) }(d, 2)"}]}
+{"goal":"abs(2).divides(abs(d))","p":[{"c":"function(x0: Int, x1: Int) { not x0.divides(x1) or abs(x0).divides(abs(x1)) }(2, d)"}]}
+{"goal":"abs(d) = abs(2)","p":[]}
+{"goal":"d = Int.from_nat(abs(a).gcd(abs(b)))","p":[{"c":"function(x0: Int, x1: Int) { Int.from_nat(abs(x0).gcd(abs(x1))) = x0.gcd(x1) }(a, b)"}]}
+{"goal":"abs(d) = abs(a).gcd(abs(b))","p":[{"c":"function(x0: Nat, x1: Int) { Int.from_nat(x0) != x1 or abs(x1) = x0 }(abs(a).gcd(abs(b)), d)"}]}
+{"goal":"abs(2) = Nat.2","p":[{"c":"abs(Int.from_nat(Nat.2)) != Nat.2"},{"c":"function(x0: Nat, x1: Int) { Int.from_nat(x0) != x1 or abs(x1) = x0 }(Nat.2, Int.from_nat(Nat.2))"}]}
+{"goal":"d = 2","p":[]}
+{"goal":"(m * m - n * n).gcd(2 * m * n) = 2","p":[]}
+{"goal":"not 2.divides(a)","p":[]}
+{"goal":"2.gcd(a) = 1","p":[]}
+{"goal":"d.divides(2.gcd(a))","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { not x0.divides(x1) or not x0.divides(x2) or x0.divides(x1.gcd(x2)) }(d, 2, a)"}]}
+{"goal":"a.gcd(b).divides(1)","p":[]}
+{"goal":"d = 1","p":[]}
+{"goal":"(m * m - n * n).gcd(2 * m * n) = 1","p":[]}
+{"goal":"euclid_leg_gcd","p":[{"c":"not 2.divides(m * m - n * n) and (m * m - n * n).gcd(2 * m * n) != 1 or (2.divides(m * m - n * n) and (m * m - n * n).gcd(2 * m * n) != 2)"},{"r":"br","c":"(m * m - n * n).gcd(2 * m * n) != 2 or (not 2.divides(m * m - n * n) and (m * m - n * n).gcd(2 * m * n) != 1)","f":[0],"k":"pos_and_right","i":1},{"r":"br","c":"not 2.divides(m * m - n * n) and (m * m - n * n).gcd(2 * m * n) != 1 or 2.divides(m * m - n * n)","f":[0],"k":"pos_and_left","i":1},{"r":"br","c":"(m * m - n * n).gcd(2 * m * n) != 1 or (2.divides(m * m - n * n) and (m * m - n * n).gcd(2 * m * n) != 2)","f":[0],"k":"pos_and_right","i":0},{"r":"br","c":"(m * m - n * n).gcd(2 * m * n) != 1 or (m * m - n * n).gcd(2 * m * n) != 2","f":[3],"k":"pos_and_right","i":1},{"r":"br","c":"(m * m - n * n).gcd(2 * m * n) != 1 or 2.divides(m * m - n * n)","f":[3],"k":"pos_and_left","i":1},{"r":"br","c":"not 2.divides(m * m - n * n) or (2.divides(m * m - n * n) and (m * m - n * n).gcd(2 * m * n) != 2)","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"(m * m - n * n).gcd(2 * m * n) != 2 or not 2.divides(m * m - n * n)","f":[6],"k":"pos_and_right","i":1}]}
+{"goal":"abs(2) = Nat.2","p":[{"c":"abs(Int.from_nat(Nat.2)) != Nat.2"},{"c":"function(x0: Nat, x1: Int) { Int.from_nat(x0) != x1 or abs(x1) = x0 }(Nat.2, Int.from_nat(Nat.2))"}]}
+{"goal":"not Nat.2.divides(abs(a))","p":[]}
+{"goal":"Nat.2.divides(abs(a).suc)","p":[{"c":"Nat.2.divides(abs(a).suc) != Nat.2.divides(abs(a))"},{"r":"br","c":"Nat.2.divides(abs(a).suc) or Nat.2.divides(abs(a))","f":[0],"k":"bool_neq_l_or_r","i":0}]}
+{"goal":"abs(a).suc = abs(a) + Nat.1","p":[{"c":"function(x0: Nat) { x0 + Nat.1 = x0.suc }(abs(a))"}]}
+{"goal":"b + 1 = Int.from_nat(abs(a).suc)","p":[]}
+{"goal":"2.divides(b + 1)","p":[]}
+{"goal":"a = b or a = -b","p":[{"c":"a != b and -b != a"},{"r":"br","c":"-b != a","f":[0],"k":"pos_and_right","i":0},{"r":"br","c":"b != a","f":[0],"k":"pos_and_left","i":0}]}
+{"goal":"a + 1 = b + 1","p":[]}
+{"goal":"2.divides(a + 1)","p":[]}
+{"goal":"a = -b","p":[]}
+{"goal":"exists(k0: Int) { k0 * 2 = b + 1 }","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, b + 1)"}]}
+{"goal":"(1 - k) * 2 = 2 - (b + 1)","p":[{"c":"function(x0: Int) { 1 * x0 = x0 }(2)"},{"c":"function(x0: Int, x1: Int, x2: Int) { x0 * x1 - x2 * x1 = (x0 - x2) * x1 }(1, 2, k)"}]}
+{"goal":"2 = 1 + 1","p":[]}
+{"goal":"1 + 1 - (b + 1) = 1 - b","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 + x1 - (x2 + x1) = x0 - x2 }(1, 1, b)"}]}
+{"goal":"1 - b = -b + 1","p":[{"c":"function(x0: Int, x1: Int) { x0 + x1 = x1 + x0 }(1, -b)"},{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0, x1: T0) { x0 + -x1 = x0 - x1 }[Int](1, b)"}]}
+{"goal":"(1 - k) * 2 = a + 1","p":[]}
+{"goal":"2.divides(a + 1)","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, a + 1)"},{"c":"not 2.divides(a + 1) or exists(k0: Int) { a + 1 = k0 * 2 }"},{"c":"not exists(k0: Int) { a + 1 = k0 * 2 } or 2.divides(a + 1)"},{"r":"br","c":"(forall(x0: Int) { a + 1 != x0 * 2 or 2.divides(a + 1) })","f":[2],"k":"neg_exists","i":0},{"r":"fact","c":"not 2.divides(a + 1)"},{"r":"eq","c":"(forall(x0: Int) { a + 1 != x0 * 2 })","f":[4,3]},{"c":"not exists(k0: Int) { a + 1 = k0 * 2 }"},{"r":"inst","c":"function(x0: Int) { a + 1 != x0 * 2 }(1 - k)","f":[5]}]}
+{"goal":"odd_int_succ_even","p":[]}
+{"goal":"exists(k0: Int) { k0 * 2 = m + 1 }","p":[{"c":"not 2.divides(m) and not 2.divides(n)"},{"r":"br","c":"not 2.divides(m)","f":[0],"k":"pos_and_left","i":0},{"c":"2.divides(m + 1) or 2.divides(m)"},{"c":"2.divides(m + 1)"},{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, m + 1)"}]}
+{"goal":"exists(k0: Int) { k0 * 2 = n + 1 }","p":[{"c":"not 2.divides(m) and not 2.divides(n)"},{"r":"br","c":"not 2.divides(n)","f":[0],"k":"pos_and_right","i":0},{"c":"2.divides(n + 1) or 2.divides(n)"},{"c":"2.divides(n + 1)"},{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, n + 1)"}]}
+{"goal":"(u - v) * 2 = u * 2 - v * 2","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 * x1 - x2 * x1 = (x0 - x2) * x1 }(u, 2, v)"}]}
+{"goal":"m + 1 - (n + 1) = m - n","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 + x1 - (x2 + x1) = x0 - x2 }(m, 1, n)"}]}
+{"goal":"(u - v) * 2 = m - n","p":[]}
+{"goal":"(m + n) * (u - v) * 2 = (m + n) * ((u - v) * 2)","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 * x1 * x2 = x0 * (x1 * x2) }(m + n, u - v, 2)"}]}
+{"goal":"(m + n) * (u - v) * 2 = m * m - n * n","p":[]}
+{"goal":"odd_parameters_even_leg","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, m * m - n * n)"},{"c":"not 2.divides(m * m - n * n) or exists(k0: Int) { k0 * 2 = m * m - n * n }"},{"c":"not exists(k0: Int) { k0 * 2 = m * m - n * n } or 2.divides(m * m - n * n)"},{"r":"br","c":"(forall(x0: Int) { m * m - n * n != x0 * 2 or 2.divides(m * m - n * n) })","f":[2],"k":"neg_exists","i":0},{"r":"fact","c":"not 2.divides(m * m - n * n)"},{"r":"eq","c":"(forall(x0: Int) { m * m - n * n != x0 * 2 })","f":[4,3]},{"c":"not exists(k0: Int) { k0 * 2 = m * m - n * n }"},{"r":"inst","c":"function(x0: Int) { m * m - n * n != x0 * 2 }((m + n) * (u - v))","f":[5]}]}
+{"goal":"exists(k0: Int, k1: Int) { m = k0 + k1 and n = k0 - k1 }","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"m.gcd(n) = 1 and 2.divides(m * m - n * n)"},{"r":"br","c":"2.divides(m * m - n * n)","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"m + n = 2 * p","p":[{"c":"2 * p != m + n"},{"c":"p + q = m and p - q = n"},{"r":"br","c":"p + q = m","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"p - q = n","f":[1],"k":"pos_and_right","i":0},{"c":"2 * p = p + q + (p - q) and 2 * q = p + q - (p - q)"},{"r":"br","c":"p + q + (p - q) = 2 * p","f":[4],"k":"pos_and_left","i":0}]}
+{"goal":"p * 2 = m + n","p":[{"c":"function(x0: Int, x1: Int) { x0 * x1 = x1 * x0 }(p, 2)"}]}
+{"goal":"exists(k0: Int) { k0 * 2 = m }","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, m)"}]}
+{"goal":"(p - u) * 2 = p * 2 - u * 2","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 * x1 - x2 * x1 = (x0 - x2) * x1 }(p, 2, u)"}]}
+{"goal":"m + n - m = n","p":[{"c":"function(x0: Int, x1: Int) { x0 + x1 - x1 = x0 }(n, m)"},{"c":"function(x0: Int, x1: Int) { x0 + x1 = x1 + x0 }(m, n)"}]}
+{"goal":"(p - u) * 2 = n","p":[]}
+{"goal":"2.divides(n)","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, n)"},{"c":"not 2.divides(n) or exists(k0: Int) { k0 * 2 = n }"},{"c":"not exists(k0: Int) { k0 * 2 = n } or 2.divides(n)"},{"r":"br","c":"(forall(x0: Int) { x0 * 2 != n or 2.divides(n) })","f":[2],"k":"neg_exists","i":0},{"r":"fact","c":"not 2.divides(n)"},{"r":"eq","c":"(forall(x0: Int) { x0 * 2 != n })","f":[4,3]},{"c":"not exists(k0: Int) { k0 * 2 = n }"},{"r":"inst","c":"function(x0: Int) { x0 * 2 != n }(p - u)","f":[5]}]}
+{"goal":"exists(k0: Int) { k0 * 2 = n }","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, n)"}]}
+{"goal":"(p - v) * 2 = p * 2 - v * 2","p":[{"c":"function(x0: Int, x1: Int, x2: Int) { x0 * x1 - x2 * x1 = (x0 - x2) * x1 }(p, 2, v)"}]}
+{"goal":"m + n - n = m","p":[{"c":"function(x0: Int, x1: Int) { x0 + x1 - x1 = x0 }(m, n)"}]}
+{"goal":"(p - v) * 2 = m","p":[]}
+{"goal":"2.divides(m)","p":[{"c":"function(x0: Int, x1: Int) { exists(k0: Int) { k0 * x0 = x1 } = x0.divides(x1) }(2, m)"},{"c":"not 2.divides(m) or exists(k0: Int) { k0 * 2 = m }"},{"c":"not exists(k0: Int) { k0 * 2 = m } or 2.divides(m)"},{"r":"br","c":"(forall(x0: Int) { x0 * 2 != m or 2.divides(m) })","f":[2],"k":"neg_exists","i":0},{"r":"fact","c":"not 2.divides(m)"},{"r":"eq","c":"(forall(x0: Int) { x0 * 2 != m })","f":[4,3]},{"c":"not exists(k0: Int) { k0 * 2 = m }"},{"r":"inst","c":"function(x0: Int) { x0 * 2 != m }(p - v)","f":[5]}]}
+{"goal":"2.divides(m.gcd(n))","p":[{"c":"not 2.divides(m) or 2.divides(n)"},{"c":"2.divides(m) and 2.divides(n)"},{"r":"br","c":"2.divides(n)","f":[1],"k":"pos_and_right","i":0},{"c":"not 2.divides(n) or 2.divides(m)"},{"c":"2.divides(m)"},{"c":"function(x0: Int, x1: Int, x2: Int) { not x0.divides(x1) or not x0.divides(x2) or x0.divides(x1.gcd(x2)) }(2, m, n)"}]}
+{"goal":"2.divides(1)","p":[{"c":"2.divides(m.gcd(n))"},{"c":"not 2.divides(1)"},{"c":"m.gcd(n) = 1 and 2.divides(m * m - n * n)"},{"r":"br","c":"m.gcd(n) = 1","f":[2],"k":"pos_and_left","i":0}]}
+{"goal":"abs(2).divides(abs(1))","p":[{"c":"function(x0: Int, x1: Int) { not x0.divides(x1) or abs(x0).divides(abs(x1)) }(2, 1)"}]}
+{"goal":"Nat.2.divides(Nat.1)","p":[{"c":"function[T0](x0: T0) { lib(data.basic.functions).identity_fn[T0](x0) = x0 }[Nat](Nat.1.suc)"},{"r":"inst","c":"function[T0](x0: T0) { lib(data.basic.functions).identity_fn[T0](x0) = x0 }[(Nat, Nat) -> Bool](Nat.divides)","f":[0]},{"c":"function[T0, T1](x0: (T0, T1) -> Bool, x1: T0, x2: T1) { lib(data.basic.relation_basic).relation_compose[T0, T0, T1](lib(data.basic.relation_basic).eq_relation[T0], x0, x1, x2) = x0(x1, x2) }[Nat, Nat](Nat.divides, abs(2), abs(1))"},{"c":"not abs(2).divides(abs(1)) or lib(data.basic.relation_basic).relation_compose(lib(data.basic.relation_basic).eq_relation[Nat], Nat.divides, abs(2), abs(1))"},{"c":"not lib(data.basic.relation_basic).relation_compose(lib(data.basic.relation_basic).eq_relation[Nat], Nat.divides, abs(2), abs(1)) or abs(2).divides(abs(1))"},{"r":"inst","c":"function[T0, T1](x0: (T0, T1) -> Bool, x1: T0, x2: T1) { lib(data.basic.relation_basic).relation_compose[T0, T0, T1](lib(data.basic.relation_basic).eq_relation[T0], x0, x1, x2) = x0(x1, x2) }[Nat, Nat](lib(data.basic.functions).identity_fn[(Nat, Nat) -> Bool](Nat.divides), Nat.2, Nat.1)","f":[2]},{"c":"not lib(data.basic.functions).identity_fn[(Nat, Nat) -> Bool](Nat.divides, Nat.2, Nat.1) or lib(data.basic.relation_basic).relation_compose(lib(data.basic.relation_basic).eq_relation[Nat], lib(data.basic.functions).identity_fn[(Nat, Nat) -> Bool](Nat.divides), Nat.2, Nat.1)"},{"c":"not lib(data.basic.relation_basic).relation_compose(lib(data.basic.relation_basic).eq_relation[Nat], lib(data.basic.functions).identity_fn[(Nat, Nat) -> Bool](Nat.divides), Nat.2, Nat.1) or lib(data.basic.functions).identity_fn[(Nat, Nat) -> Bool](Nat.divides, Nat.2, Nat.1)"},{"c":"function(x0: Nat) { abs(Int.from_nat(x0)) = x0 }(Nat.1)"},{"r":"inst","c":"function(x0: Nat) { abs(Int.from_nat(x0)) = x0 }(lib(data.basic.functions).identity_fn(Nat.2))","f":[8]}]}
+{"goal":"exists(k0: Nat) { Nat.2 * k0 = Nat.1 }","p":[{"c":"function(x0: Nat, x1: Nat) { exists(k0: Nat) { x0 * k0 = x1 } = x0.divides(x1) }(Nat.2, Nat.1)"}]}
+{"goal":"Nat.2 = Nat.1","p":[{"c":"function(x0: Nat, x1: Nat) { x0 * x1 != Nat.1 or Nat.1 = x0 }(Nat.2, k)"}]}
+{"goal":"false","p":[{"c":"function(x0: Nat) { x0.suc != x0 }(Nat.2)"}]}
+{"goal":"even_leg_odd_parameters","p":[{"c":"not 2.divides(n) or not 2.divides(m) or false = true"},{"r":"br","c":"not 2.divides(n) or not 2.divides(m)","f":[0],"k":"false_lit","i":2}]}
+{"goal":"2.divides(m * m - n * n)","p":[{"c":"m.gcd(n) = 1 and not 2.divides(m) and not 2.divides(n)"},{"r":"br","c":"not 2.divides(n)","f":[0],"k":"pos_and_right","i":0},{"r":"br","c":"m.gcd(n) = 1 and not 2.divides(m)","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"not 2.divides(m)","f":[2],"k":"pos_and_right","i":0}]}
+{"goal":"(m * m - n * n).gcd(2 * m * n) = 2","p":[{"c":"m.gcd(n) != 1 or (m * m - n * n).gcd(2 * m * n) = 1 or 2.divides(m * m - n * n)"},{"c":"m.gcd(n) != 1 or (not 2.divides(m * m - n * n) or (m * m - n * n).gcd(2 * m * n) = 2 and (2.divides(m * m - n * n) or (m * m - n * n).gcd(2 * m * n) = 1))"},{"r":"br","c":"not (not 2.divides(m * m - n * n) and (m * m - n * n).gcd(2 * m * n) != 1) or m.gcd(n) != 1","f":[1],"k":"pos_and_right","i":1},{"r":"br","c":"not (2.divides(m * m - n * n) and (m * m - n * n).gcd(2 * m * n) != 2) or m.gcd(n) != 1","f":[1],"k":"pos_and_left","i":1},{"r":"br","c":"not 2.divides(m * m - n * n) or m.gcd(n) != 1 or (m * m - n * n).gcd(2 * m * n) = 2","f":[3],"k":"neg_and","i":0},{"c":"m.gcd(n) = 1 and not 2.divides(m) and not 2.divides(n)"},{"r":"br","c":"not 2.divides(n)","f":[5],"k":"pos_and_right","i":0},{"r":"br","c":"m.gcd(n) = 1 and not 2.divides(m)","f":[5],"k":"pos_and_left","i":0},{"r":"br","c":"not 2.divides(m)","f":[7],"k":"pos_and_right","i":0},{"r":"br","c":"m.gcd(n) = 1","f":[7],"k":"pos_and_left","i":0}]}
+{"goal":"pythagorean_odd_parameters","p":[]}
+{"goal":"not 2.divides(m * m - n * n)","p":[{"c":"m.gcd(n) = 1 and (2.divides(m) or 2.divides(n))"},{"r":"br","c":"not (not 2.divides(m) and not 2.divides(n))","f":[0],"k":"pos_and_right","i":0},{"r":"br","c":"2.divides(n) or 2.divides(m)","f":[1],"k":"neg_and","i":0},{"r":"br","c":"m.gcd(n) = 1","f":[0],"k":"pos_and_left","i":0}]}
+{"goal":"(m * m - n * n).gcd(2 * m * n) = 1","p":[{"c":"Int.from_nat(Nat.1) = 1"},{"c":"m.gcd(n) = 1 and (2.divides(m) or 2.divides(n))"},{"r":"br","c":"m.gcd(n) = 1","f":[1],"k":"pos_and_left","i":0},{"c":"m.gcd(n) != 1 or (not 2.divides(m * m - n * n) or (m * m - n * n).gcd(2 * m * n) = 2 and (2.divides(m * m - n * n) or (m * m - n * n).gcd(2 * m * n) = 1))"},{"r":"br","c":"not (not 2.divides(m * m - n * n) and (m * m - n * n).gcd(2 * m * n) != 1) or m.gcd(n) != 1","f":[3],"k":"pos_and_right","i":1},{"r":"br","c":"m.gcd(n) != 1 or (m * m - n * n).gcd(2 * m * n) = 1 or 2.divides(m * m - n * n)","f":[4],"k":"neg_and","i":0}]}
+{"goal":"pythagorean_opposite_parity","p":[]}

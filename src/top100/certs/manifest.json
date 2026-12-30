@@ -1,5 +1,5 @@
 {
-  "interface": "4d59484b07258da0c8ecaf2f219b7630b60e7a61ef0cca9c03ac8aa1e4758f27",
+  "interface": "337711a4c08ab178dbdec31bd92bf60b3f6c7cbf362d5cc802cd60831959eb22",
   "implementation": {
     "theorem_001_sqrt2_irrational.ac": "054ce7cd6a2d9fa3826381746ca453e52832fd9a4f7a61b14f94033ca55622a3",
     "theorem_002_fundamental_theorem_of_algebra.ac": "1adaec2f7c399dba3d2ef5a6c9a913e873fab0c6ac24be5ee9dcfbd9c5ff8eed",
@@ -7,6 +7,7 @@
     "theorem_004_pythagorean_theorem.ac": "cefd65411c85d2682a23dd64c99a9e7e2e5cd3ef50cb93ed279dc2c83fdf8922",
     "theorem_010_euler_fermat_generalization.ac": "8e411f63e0f57e22ca6f095bb67a4e69f49471c145cc98b8e897ad86b7cdf849",
     "theorem_011_infinitude_of_primes.ac": "adc0da2059c5556f362c745a299b84d354f83f9019cc689600461187881ba1f1",
+    "theorem_023_pythagorean_triples.ac": "6994ebeeb166af8440ba7ae6528d0b7fca293ceb83aa03e1dee90e9a40d148b8",
     "theorem_025_schroeder_bernstein.ac": "e3b014945ff61ff101e72f4d8d883ed4cf8222357f3a405d9272d246ae079c9d",
     "theorem_025_schroeder_bernstein_corollaries.ac": "0cde228ce08872e259750b9e41c575505b066c728f868b9be3be762f7b9277dd",
     "theorem_030_the_ballot_problem.ac": "1949a2bdceaf2efa9b603a92fa851965b1b9c37536998e7022c3baa7311f4f82",
@@ -131,6 +132,7 @@
     "pair": "5d8a56bcae3be03ea05b4f18948179473d00bbafb9f60cef824ff8d67c54d796",
     "polynomial": "4414a6320030cc5afc7bb92bb0deab5c8d42167e2a477251d566cef7c3d93dd1",
     "prelude": "cd5ef3f397c817757ba949e5ffe3b2310dd1354e9b75a550fdb01ab0565cd5b9",
+    "pythagorean_triples": "c91338d03c5d06b34fe26978372a4f6a934597ad79f086d3f0bdfb928e4cfc3d",
     "rat": "b8f3edaad1bcb45fb42104c5ac468c20f0d0c62893507a32fa0faa8c7d824d05",
     "real": "cb35ddb616b3a622a7f6e338ce7ba7b797c5d94074c3cd2be58d8c4cb752742c",
     "semiring": "dc54b951669d380b048f3908d8c7e82fd16ed8cfa9534441827786ae764746e6",

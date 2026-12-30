@@ -1,0 +1,248 @@
+/// The common factor in Euclid's formula for a reduced half-angle slope.
+from int import Int, abs, div_imp_div_abs, div_abs_imp_div, euclids_lemma, gcd_of_prime,
+    gcd_div_left, gcd_div_right, divides_gcd, gcd_comm, mul_comm, mul_assoc,
+    mul_sub_distrib_right, div_trans, neg_or_pos, add_from_nat, div_from_nat,
+    sub_add_cancel_right, mul_neg_left, sub_anticomm, abs_from_nat
+from nat import Nat, mul_to_one, divides_symm, two_divides_suc_iff, add_one_right
+from pythagorean_triples import pythag_two_prime, int_sum_mul_diff,
+    half_angle_rotate, int_sum_diff_twice
+
+numerals Int
+
+/// A divisor of one has absolute value one.
+theorem unit_abs_of_divides_one(a: Int) {
+    a.divides(1) implies abs(a) = Nat.1
+} by {
+    div_imp_div_abs(a, 1)
+    abs(a).divides(abs(1))
+    abs(1) = Nat.1
+    abs(a).divides(Nat.1)
+    let k: Nat satisfy { abs(a) * k = Nat.1 }
+    mul_to_one(abs(a), k)
+}
+
+/// A greatest common divisor dividing one is one.
+theorem gcd_one_of_divides_one(a: Int, b: Int) {
+    a.gcd(b).divides(1) implies a.gcd(b) = 1
+} by {
+    unit_abs_of_divides_one(a.gcd(b))
+    abs(a.gcd(b)) = Nat.1
+    a.gcd(b) = Int.from_nat(abs(a).gcd(abs(b)))
+    abs(a.gcd(b)) = abs(a).gcd(abs(b))
+    abs(a).gcd(abs(b)) = Nat.1
+}
+
+/// A common divisor of the difference of squares and one parameter divides
+/// the square of the other parameter.
+theorem difference_square_divisor(a: Int, b: Int, d: Int) {
+    d.divides(a * a - b * b) and d.divides(a) implies d.divides(b * b)
+} by {
+    let u: Int satisfy { u * d = a * a - b * b }
+    let v: Int satisfy { v * d = a }
+    (a * v) * d = a * (v * d)
+    (a * v - u) * d = (a * v) * d - u * d
+    (a * v - u) * d = a * a - (a * a - b * b)
+    b * b + (a * a - b * b) = a * a
+    a * a - (a * a - b * b) = b * b
+    (a * v - u) * d = b * b
+}
+
+/// For coprime parameters, the difference of squares is coprime to either.
+theorem difference_square_coprime(a: Int, b: Int, g: Int) {
+    a.gcd(b) = 1 and g.divides(a * a - b * b) implies g.gcd(a) = 1
+} by {
+    let d = g.gcd(a)
+    d.divides(a)
+    d.divides(g)
+    div_trans(d, g, a * a - b * b)
+    d.divides(a * a - b * b)
+    difference_square_divisor(a, b, d)
+    d.divides(b * b)
+    let e = d.gcd(b)
+    e.divides(d)
+    e.divides(b)
+    div_trans(e, d, a)
+    e.divides(a)
+    e.divides(a.gcd(b))
+    d.gcd(b).divides(1)
+    gcd_one_of_divides_one(d, b)
+    d.gcd(b) = 1
+    euclids_lemma(d, b, b)
+    d.divides(b)
+    d.divides(a.gcd(b))
+    g.gcd(a).divides(1)
+    gcd_one_of_divides_one(g, a)
+}
+
+/// No common divisor of the two generated legs can exceed two in magnitude.
+theorem euclid_common_divisor(m: Int, n: Int, d: Int) {
+    m.gcd(n) = 1 and d.divides(m * m - n * n) and d.divides(2 * m * n)
+    implies d.divides(2)
+} by {
+    difference_square_coprime(m, n, d)
+    d.gcd(m) = 1
+    let u: Int satisfy { u * d = m * m - n * n }
+    -u * d = -(m * m - n * n)
+    -u * d = n * n - m * m
+    d.divides(n * n - m * m)
+    n.gcd(m) = 1
+    difference_square_coprime(n, m, d)
+    d.gcd(n) = 1
+    2 * m * n = n * (2 * m)
+    d.divides(n * (2 * m))
+    euclids_lemma(d, n, 2 * m)
+    d.divides(2 * m)
+    d.divides(m * 2)
+    euclids_lemma(d, m, 2)
+}
+
+/// For coprime parameters the common factor is determined by the parity
+/// of the first leg.
+theorem euclid_leg_gcd(m: Int, n: Int) {
+    m.gcd(n) = 1 implies
+        ((2.divides(m * m - n * n) implies (m * m - n * n).gcd(2 * m * n) = 2) and
+         (not 2.divides(m * m - n * n) implies (m * m - n * n).gcd(2 * m * n) = 1))
+} by {
+    let a = m * m - n * n
+    let b = 2 * m * n
+    let d = a.gcd(b)
+    d.divides(a)
+    d.divides(b)
+    d.divides(m * m - n * n)
+    d.divides(2 * m * n)
+    euclid_common_divisor(m, n, d)
+    d.divides(2)
+    if 2.divides(m * m - n * n) {
+        2.divides(a)
+        (m * n) * 2 = 2 * (m * n)
+        (m * n) * 2 = b
+        2.divides(b)
+        2.divides(d)
+        abs(d).divides(abs(2))
+        abs(2).divides(abs(d))
+        divides_symm(abs(d), abs(2))
+        abs(d) = abs(2)
+        d = Int.from_nat(abs(a).gcd(abs(b)))
+        abs(d) = abs(a).gcd(abs(b))
+        abs(2) = Nat.2
+        d = 2
+        (m * m - n * n).gcd(2 * m * n) = 2
+    }
+    if not 2.divides(m * m - n * n) {
+        not 2.divides(a)
+        pythag_two_prime
+        gcd_of_prime(2, a)
+        2.gcd(a) = 1
+        d.divides(2.gcd(a))
+        a.gcd(b).divides(1)
+        gcd_one_of_divides_one(a, b)
+        d = 1
+        (m * m - n * n).gcd(2 * m * n) = 1
+    }
+}
+
+/// Adding one to an odd integer gives an even integer, for either sign.
+theorem odd_int_succ_even(a: Int) {
+    not 2.divides(a) implies 2.divides(a + 1)
+} by {
+    div_abs_imp_div(2, a)
+    abs(2) = Nat.2
+    not Nat.2.divides(abs(a))
+    two_divides_suc_iff(abs(a))
+    Nat.2.divides(abs(a).suc)
+    abs(a).suc = abs(a) + Nat.1
+    div_from_nat(Nat.2, abs(a).suc)
+    let b = Int.from_nat(abs(a))
+    add_from_nat(abs(a), Nat.1)
+    b + 1 = Int.from_nat(abs(a).suc)
+    2.divides(b + 1)
+    neg_or_pos(a)
+    a = b or a = -b
+    if a = b {
+        a + 1 = b + 1
+        2.divides(a + 1)
+    } else {
+        a = -b
+        let k: Int satisfy { k * 2 = b + 1 }
+        (1 - k) * 2 = 2 - (b + 1)
+        2 = 1 + 1
+        (1 + 1) - (b + 1) = 1 - b
+        1 - b = -b + 1
+        (1 - k) * 2 = a + 1
+        2.divides(a + 1)
+    }
+}
+
+/// Two odd parameters give an even difference of squares.
+theorem odd_parameters_even_leg(m: Int, n: Int) {
+    not 2.divides(m) and not 2.divides(n) implies 2.divides(m * m - n * n)
+} by {
+    odd_int_succ_even(m)
+    odd_int_succ_even(n)
+    let u: Int satisfy { u * 2 = m + 1 }
+    let v: Int satisfy { v * 2 = n + 1 }
+    (u - v) * 2 = u * 2 - v * 2
+    (m + 1) - (n + 1) = m - n
+    (u - v) * 2 = m - n
+    ((m + n) * (u - v)) * 2 = (m + n) * ((u - v) * 2)
+    int_sum_mul_diff(m, n)
+    ((m + n) * (u - v)) * 2 = m * m - n * n
+}
+
+/// When m and n are coprime, an even difference of squares forces both odd.
+theorem even_leg_odd_parameters(m: Int, n: Int) {
+    m.gcd(n) = 1 and 2.divides(m * m - n * n) implies
+        not 2.divides(m) and not 2.divides(n)
+} by {
+    half_angle_rotate(m, n)
+    let (p: Int, q: Int) satisfy { m = p + q and n = p - q }
+    int_sum_diff_twice(p, q)
+    m + n = 2 * p
+    p * 2 = m + n
+    if 2.divides(m) {
+        let u: Int satisfy { u * 2 = m }
+        (p - u) * 2 = p * 2 - u * 2
+        (m + n) - m = n
+        (p - u) * 2 = n
+        2.divides(n)
+    }
+    if 2.divides(n) {
+        let v: Int satisfy { v * 2 = n }
+        (p - v) * 2 = p * 2 - v * 2
+        (m + n) - n = m
+        (p - v) * 2 = m
+        2.divides(m)
+    }
+    if 2.divides(m) and 2.divides(n) {
+        2.divides(m.gcd(n))
+        2.divides(1)
+        abs(2).divides(abs(1))
+        Nat.2.divides(Nat.1)
+        let k: Nat satisfy { Nat.2 * k = Nat.1 }
+        Nat.2 = Nat.1
+        false
+    }
+}
+
+/// Two coprime odd parameters give twice a primitive triple.
+theorem pythagorean_odd_parameters(m: Int, n: Int) {
+    m.gcd(n) = 1 and not 2.divides(m) and not 2.divides(n) implies
+        (m * m - n * n).gcd(2 * m * n) = 2
+} by {
+    odd_parameters_even_leg(m, n)
+    2.divides(m * m - n * n)
+    euclid_leg_gcd(m, n)
+    (m * m - n * n).gcd(2 * m * n) = 2
+}
+
+/// Coprime parameters of opposite parity give a primitive triple directly.
+/// Coprimality excludes the case in which both parameters are even.
+theorem pythagorean_opposite_parity(m: Int, n: Int) {
+    m.gcd(n) = 1 and (2.divides(m) or 2.divides(n)) implies
+        (m * m - n * n).gcd(2 * m * n) = 1
+} by {
+    even_leg_odd_parameters(m, n)
+    not 2.divides(m * m - n * n)
+    euclid_leg_gcd(m, n)
+    (m * m - n * n).gcd(2 * m * n) = 1
+}
