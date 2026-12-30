@@ -16,7 +16,7 @@ from number_theory import congr_mod_refl
 from number_theory import coprime_one_left
 from number_theory import all_prime
 from number_theory import gcd_step_n
-from number_theory import count_coprime_to
+from number_theory import count_coprime_to, is_perfect
 from pair import Pair
 from rat import Rat
 from real import Real
@@ -146,6 +146,15 @@ theorem top100_069_greatest_common_divisor_algorithm(a: Nat, b: Nat) {
             d.divides(a) and d.divides(b) implies d.divides(a.gcd(b))
         }
     }
+}
+
+/// Freek Top 100 #70. The positive even perfect numbers are exactly
+/// the numbers 2^(p−1)(2^p−1) with p and 2^p−1 prime.
+theorem top100_070_even_perfect_numbers(n: Nat) {
+    (Nat.0 < n and Nat.2.divides(n) and is_perfect(n)) = (exists(p: Nat) {
+        Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+        n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+    })
 }
 
 /// Freek Top 100 #71: Lagrange's theorem for finite groups.

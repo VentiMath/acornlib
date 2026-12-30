@@ -3597,3 +3597,14 @@ theorem euclid_construction(p: Nat) {
     (Nat.2.pow(p) - Nat.1).is_prime implies
         is_perfect(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1))
 }
+
+/// The prime exponent in the Euclid–Euler representation of a positive
+/// even perfect number, and zero for all other natural numbers.
+let even_perfect_exponent(n: Nat) -> p: Nat satisfy {
+    if Nat.0 < n and Nat.2.divides(n) and is_perfect(n) {
+        Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+        n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+    } else {
+        p = Nat.0
+    }
+}
