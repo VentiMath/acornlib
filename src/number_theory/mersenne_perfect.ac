@@ -11,9 +11,8 @@
 //       `2^(p-1) (2^p - 1)` is a perfect number (via the multiplicativity of
 //       `sigma` on the coprime factors `2^(p-1)` and `2^p - 1`).
 //
-// The converse direction of (d) — Euler's theorem that every even perfect
-// number has this form — is stated at the end of the file with a proof
-// sketch, but not formalised.
+// Euler's converse for positive even perfect numbers is proved in
+// euclid_euler.ac by isolating the sum of the proper divisors of the odd part.
 
 from nat import Nat
 from nat import divides_trans, divides_mul, divides_sub, add_sub,
@@ -2013,29 +2012,3 @@ theorem euclid_construction(p: Nat) {
         is_perfect(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1))
     }
 }
-
-// ---------------------------------------------------------------------------
-// (e) The Euclid-Euler theorem.
-// ---------------------------------------------------------------------------
-//
-// A natural number `n` is perfect exactly when it has the form
-// `2^(p-1)(2^p - 1)` with `2^p - 1` prime (and then `p` is prime by (a)).
-// The reverse direction is Euclid's construction (d).  The forward
-// direction is Euler's theorem: if `n` is even and perfect, write
-// `n = 2^(k-1) m` with `m` odd (`k >= 2`); multiplicativity of `sigma` on
-// the coprime factors `2^(k-1)` and `m` gives
-// `(2^k - 1) sigma(m) = 2^k m`.  Since `2^k - 1` is coprime to `2^k`, it
-// divides `m`, say `m = (2^k - 1) r`.  Substituting and cancelling shows
-// `sigma(m) = 2^k r`; as `r` is a proper divisor of `m` with
-// `sigma(m) >= m + r`, equality forces `r = 1`, so `m = 2^k - 1` and
-// `sigma(m) = m + 1`, which means `m` is prime.  This direction is left as
-// future work (the multiplicativity of `sigma` is
-// `nat_sigma_mul_coprime`).
-//
-// theorem euclid_euler_iff(n: Nat) {
-//     is_perfect(n) and Nat.2.divides(n) implies
-//         exists(p: Nat) {
-//             (Nat.2.pow(p) - Nat.1).is_prime and
-//             n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
-//         }
-// }

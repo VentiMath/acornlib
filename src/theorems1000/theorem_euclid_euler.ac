@@ -1,5 +1,6 @@
 from nat import Nat, sub_pos, pow_one, pow_add, divides_self, divides_mul, mul_two_left,
     add_sub, lte_trans
+from top100 import top100_070_even_perfect_numbers
 from number_theory.interface import divisor_sum_fn, nat_sigma, is_perfect, euclid_construction,
     divisor_list
 from list import sum, map, map_identity
@@ -7,7 +8,7 @@ from data.basic.functions import identity_fn
 
 numerals Nat
 
-// The Euclid-Euler theorem: a natural number `n` is an even perfect number
+// The Euclid-Euler theorem: a positive integer `n` is an even perfect number
 // if and only if it is of the form
 //     n = 2^(p-1) (2^p - 1),
 // where `p` is prime and `2^p - 1` is prime (a Mersenne prime).  The
@@ -21,7 +22,7 @@ numerals Nat
 //     divisor_sum_fn(identity_fn[Nat])(n) = n + n,
 // because the sum of all divisors is `2 n` precisely when the sum of the
 // proper divisors is `n`.  Evenness is `Nat.2.divides(n)`.  A Mersenne
-// prime is a prime `p` for which `2^p - 1` is prime.
+// prime is a prime of the form `2^p - 1`.
 //
 // Proof sketch (reverse, Euclid): if `q = 2^p - 1` is prime, the divisors
 // of `2^(p-1) q` are exactly `2^i` and `2^i q` for `0 <= i < p`, and they
@@ -32,18 +33,10 @@ numerals Nat
 // and adds the evenness of `2^(p-1) (2^p - 1)` (the factor `2^(p-1)` is
 // divisible by `2` because `p >= 2`).
 //
-// Proof sketch (forward, Euler): if `n` is even and perfect, write
-// `n = 2^(k-1) m` with `m` odd (`k >= 2`).  Multiplicativity of the
-// divisor-sum function on coprime factors gives
-// `(2^k - 1) sigma(m) = 2^k m`; since `2^k - 1` is coprime to `2^k`, it
-// divides `m`, say `m = (2^k - 1) r`.  Substituting and cancelling shows
-// `sigma(m) = 2^k r`, and since `r` is a proper divisor of `m` with
-// `sigma(m) >= m + r`, equality forces `r = 1`, so `m = 2^k - 1` and
-// `sigma(m) = m + 1`, which means `m` is prime.  This direction needs the
-// multiplicativity of the divisor-sum function on coprime factors, proved
-// as `nat_sigma_multiplicative` in `number_theory/dirichlet.ac`, together
-// with the even-odd decomposition of `n`; it is recorded below without
-// proof, while the reverse direction is proved here.
+// For Euler's direction, write n = 2^k m with m odd, and let r be the sum
+// of the proper divisors of m. Multiplicativity gives (2^(k+1) - 1) r = m.
+// Thus r is itself a proper divisor. Since 1 also occurs in the sum, r = 1,
+// and m is prime. See number_theory/euclid_euler.ac.
 
 /// Euclid's direction of the Euclid-Euler theorem: if `p` is prime and
 /// `2^p - 1` is prime, then `2^(p-1) (2^p - 1)` is an even perfect number.
@@ -112,16 +105,31 @@ theorem theorems1000_euler_euclid(p: Nat) {
     }
 }
 
-// The Euler direction of the Euclid-Euler theorem: an even perfect number
-// is of the form `2^(p-1) (2^p - 1)` with `p` and `2^p - 1` prime.  The
-// proof needs the even-odd decomposition of `n` together with the
-// multiplicativity of the divisor-sum function on coprime factors and the
-// descent argument sketched above; it is recorded here without proof.
-//
-// theorem theorems1000_euclid_euler(n: Nat) {
-//     Nat.2.divides(n) and divisor_sum_fn(identity_fn[Nat])(n) = n + n
-//         implies exists(p: Nat) {
-//             Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
-//             n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
-//         }
-// }
+/// Euler's direction in divisor-sum form. The positivity hypothesis
+/// excludes zero, which has an empty divisor list and divisor sum zero.
+theorem theorems1000_euclid_euler(n: Nat) {
+    Nat.0 < n and Nat.2.divides(n) and divisor_sum_fn(identity_fn[Nat])(n) = n + n
+    implies exists(p: Nat) {
+        Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+        n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+    }
+} by {
+    if Nat.0 < n and Nat.2.divides(n) and divisor_sum_fn(identity_fn[Nat])(n) = n + n {
+        map_identity(divisor_list(n))
+        map(divisor_list(n), identity_fn[Nat]) = divisor_list(n)
+        divisor_sum_fn(identity_fn[Nat])(n) = sum(map(divisor_list(n), identity_fn[Nat]))
+        nat_sigma(n) = sum(divisor_list(n))
+        nat_sigma(n) = n + n
+        mul_two_left(n)
+        Nat.2 * n = n + n
+        nat_sigma(n) = Nat.2 * n
+        is_perfect(n) = (nat_sigma(n) = Nat.2 * n)
+        is_perfect(n)
+        Nat.0 < n and Nat.2.divides(n) and is_perfect(n)
+        top100_070_even_perfect_numbers(n)
+        exists(p: Nat) {
+            Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+            n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+        }
+    }
+}

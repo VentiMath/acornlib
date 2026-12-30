@@ -1,5 +1,5 @@
 {
-  "interface": "f8331969f26733d4c5e8f18e59eac93c532a11bba61afa1cb82db5212e8bb777",
+  "interface": "59972358f7634f80747b304cec42c8c585239b7a34e2b537637f6be8de43d45e",
   "implementation": {
     "theorem_001_sqrt2_irrational.ac": "054ce7cd6a2d9fa3826381746ca453e52832fd9a4f7a61b14f94033ca55622a3",
     "theorem_002_fundamental_theorem_of_algebra.ac": "1adaec2f7c399dba3d2ef5a6c9a913e873fab0c6ac24be5ee9dcfbd9c5ff8eed",
@@ -25,6 +25,7 @@
     "theorem_066_geometric_series.ac": "4acce066ec4e7061a135c0c97c93966d66b3f176632560cc5a8f3c6e60e8103f",
     "theorem_068_arithmetic_series.ac": "db69f94f38f12c7f7f7e654615f9e9d4cf4edd4bf40728b0b1a500338a345917",
     "theorem_069_greatest_common_divisor_algorithm.ac": "dc1e6929089ca3e59d207d564bde28737dcad2ca9b52a608402286c031f5d9e1",
+    "theorem_070_even_perfect_numbers.ac": "fada1064ea1baaa22773d532a5a74e7bc6b25a99074de61eca0701f31f27f2e3",
     "theorem_071_order_of_a_subgroup.ac": "cfd4c0ad9df4c4efcb2112590e432e1509fc1ad37f4336223173c416498f3d0f",
     "theorem_074_mathematical_induction.ac": "1ee14bd2b1dec35494098a6476cb10897e60e4271b1f7dfdc106f392813d7c4c",
     "theorem_078_cauchy_schwarz.ac": "c18fb65930f31d4fbdc82e9ec1cf2445cba2d08b1efcc9cf126642cb961a4d9f",
@@ -95,7 +96,7 @@
     "list": "d57afa7cf95680e26cee2a39fc183d9f26a43d006aa0a4c7166e160358be4001",
     "lte": "d50ad9f658e8ac3ae9d504ec97537ad6a975e8af879ed71747de765ba9619855",
     "nat": "86ceefc6c77ce7ecc268284e1bb7675096f274e4f58118e343ba0e60058d8cd7",
-    "number_theory": "56524ec8d54d46fcc5968f4b70144cc3aec717e54946e22b6859bd8014e11563",
+    "number_theory": "94faabcaf019b1009658853fcd0f3af4739e80ddc59c224987be7c2cefe3b757",
     "order": "cacdafa44a2da4b2ccef9e43ad4914424207769200313b4f01565e7365caad37",
     "order_bounds": "55a331233f0e4f8b538c12e4289b2f39299988fa72757b496bbd8bff73ac6317",
     "order_cases": "9178ae47bd8b66a5fc3b3aba0a5b2be4c74a8e6a03251f3715cf77703e2eb747",

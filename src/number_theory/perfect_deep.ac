@@ -1,6 +1,6 @@
 // Perfect numbers, deepened: the third and fourth perfect numbers (496 and
-// 8128), the abundant/deficient classification, and the shape of the
-// Euclid-Euler theorem.
+// 8128), the abundant/deficient classification, and examples of
+// the Euclid-Euler theorem.
 //
 // The classical facts proved here are:
 //
@@ -12,8 +12,8 @@
 //       (sigma(8) = 15 < 16);
 //   (d) every multiple of a perfect number is abundant; the general statement
 //       is recorded at the end, and the instance 2 * 6 = 12 is proved here;
-//   (e) the Euclid-Euler theorem (the converse direction is future work) is
-//       stated as a comment.
+//   (e) the classification of positive even perfect numbers is proved in
+//       euclid_euler.ac.
 //
 // Definitions of `is_abundant` and `is_deficient` live here; `is_perfect`
 // is defined in perfect_numbers.ac.
@@ -1331,30 +1331,3 @@ theorem two_mul_six_eq_twelve {
     nat_mul_2_6
     Nat.2 * Nat.6 = Nat.12
 }
-
-// ---------------------------------------------------------------------------
-// (e) The Euclid-Euler theorem.
-// ---------------------------------------------------------------------------
-//
-// A natural number `n` is perfect exactly when it has the form
-// `2^(p-1) (2^p - 1)` with `2^p - 1` prime (and then `p` is prime by
-// mersenne_prime_imp_prime in mersenne_perfect.ac).  The "if" direction is
-// Euclid's construction, proved in mersenne_perfect.ac as
-// `euclid_construction` and instantiated here at `p = 5` and `p = 7`.
-// The "only if" direction is Euler's theorem: if `n` is even and perfect,
-// write `n = 2^(k-1) m` with `m` odd (`k >= 2`); multiplicativity of `sigma`
-// on the coprime factors `2^(k-1)` and `m` gives
-// `(2^k - 1) sigma(m) = 2^k m`.  Since `2^k - 1` is coprime to `2^k`, it
-// divides `m`, say `m = (2^k - 1) r`; substituting and cancelling shows
-// `sigma(m) = 2^k r`.  As `r` is a proper divisor of `m` with
-// `sigma(m) >= m + r`, equality forces `r = 1`, so `m = 2^k - 1` and
-// `sigma(m) = m + 1`, which means `m` is prime.  This direction is left as
-// future work (see the sketch at the end of mersenne_perfect.ac).
-//
-// theorem euclid_euler(n: Nat) {
-//     is_perfect(n) and Nat.2.divides(n) implies
-//         exists(p: Nat) {
-//             (Nat.2.pow(p) - Nat.1).is_prime and
-//             n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
-//         }
-// }

@@ -1,0 +1,91 @@
+from nat import Nat, divides_mul, exp_ne_zero, pow_add, pow_one,
+    pos_of_ne_zero, sub_pos, zero_or_suc
+from number_theory import even_perfect_exponent, euclid_construction, is_perfect, mul_ne_zero
+
+/// The prime exponent specified by Euler's converse reconstructs the original number.
+theorem even_perfect_representation(n: Nat) {
+    Nat.0 < n and Nat.2.divides(n) and is_perfect(n) implies exists(p: Nat) {
+        Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+        n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+    }
+} by {
+    if Nat.0 < n and Nat.2.divides(n) and is_perfect(n) {
+        Nat.1 < even_perfect_exponent(n) and even_perfect_exponent(n).is_prime and
+            (Nat.2.pow(even_perfect_exponent(n)) - Nat.1).is_prime and
+            n = Nat.2.pow(even_perfect_exponent(n) - Nat.1) * (Nat.2.pow(even_perfect_exponent(n)) - Nat.1)
+        exists(p: Nat) {
+            Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+            n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+        }
+    }
+}
+
+/// Euclid's construction from a Mersenne prime gives a positive even perfect number.
+theorem mersenne_product_perfect(p: Nat) {
+    Nat.1 < p and (Nat.2.pow(p) - Nat.1).is_prime implies
+        Nat.0 < Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1) and
+        Nat.2.divides(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)) and
+        is_perfect(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1))
+} by {
+    if Nat.1 < p and (Nat.2.pow(p) - Nat.1).is_prime {
+        Nat.1 < Nat.2.pow(p) - Nat.1
+        Nat.2.pow(p) - Nat.1 != Nat.0
+        Nat.2 != Nat.0
+        exp_ne_zero(Nat.2, p - Nat.1)
+        Nat.2.pow(p - Nat.1) != Nat.0
+        mul_ne_zero(Nat.2.pow(p - Nat.1), Nat.2.pow(p) - Nat.1)
+        Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1) != Nat.0
+        pos_of_ne_zero(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1))
+        Nat.0 < Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+        sub_pos(p, Nat.1)
+        Nat.0 < p - Nat.1
+        p - Nat.1 != Nat.0
+        zero_or_suc(p - Nat.1)
+        let j: Nat satisfy { p - Nat.1 = j.suc }
+        Nat.1 + j = j.suc
+        pow_one(Nat.2)
+        Nat.2.pow(Nat.1) = Nat.2
+        pow_add(Nat.2, Nat.1, j)
+        Nat.2.pow(Nat.1) * Nat.2.pow(j) = Nat.2.pow(Nat.1 + j)
+        Nat.2 * Nat.2.pow(j) = Nat.2.pow(p - Nat.1)
+        Nat.2.divides(Nat.2.pow(p - Nat.1))
+        divides_mul(Nat.2.pow(p - Nat.1), Nat.2.pow(p) - Nat.1, Nat.2)
+        Nat.2.divides(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1))
+        euclid_construction(p)
+        is_perfect(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1))
+        Nat.0 < Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1) and
+            Nat.2.divides(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)) and
+            is_perfect(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1))
+    }
+}
+
+/// Freek Top 100 #70. The positive even perfect numbers are exactly
+/// the numbers 2^(p−1)(2^p−1) with p and 2^p−1 prime.
+theorem top100_070_even_perfect_numbers(n: Nat) {
+    (Nat.0 < n and Nat.2.divides(n) and is_perfect(n)) = (exists(p: Nat) {
+        Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+        n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+    })
+} by {
+    if Nat.0 < n and Nat.2.divides(n) and is_perfect(n) {
+        even_perfect_representation(n)
+        exists(p: Nat) {
+            Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+            n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+        }
+    }
+    if exists(p: Nat) {
+        Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+        n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+    } {
+        let p: Nat satisfy {
+            Nat.1 < p and p.is_prime and (Nat.2.pow(p) - Nat.1).is_prime and
+            n = Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)
+        }
+        mersenne_product_perfect(p)
+        Nat.0 < Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1) and
+            Nat.2.divides(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1)) and
+            is_perfect(Nat.2.pow(p - Nat.1) * (Nat.2.pow(p) - Nat.1))
+        Nat.0 < n and Nat.2.divides(n) and is_perfect(n)
+    }
+}

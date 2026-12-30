@@ -1,5 +1,5 @@
 {
-  "interface": "56524ec8d54d46fcc5968f4b70144cc3aec717e54946e22b6859bd8014e11563",
+  "interface": "94faabcaf019b1009658853fcd0f3af4739e80ddc59c224987be7c2cefe3b757",
   "implementation": {
     "analytic_nt.ac": "17abd1713d11f711c8f6c547c454840ebda8453a9562666f9c2eb015a9640b49",
     "applications.ac": "feb8faac2e49462a283abd3d2fb883cadb6a48f7d0f66b6cfdc15ef09e34905b",
@@ -43,6 +43,7 @@
     "divisor_identities.ac": "89dd75a3105ec69356ed3e0279c7c39ef29886f5a6b7a2793a5f5173f8fb94a0",
     "divisor_sum.ac": "50ebcf5c62f4ea2a0c2d408e5c1f0c75faa5ae78dd70fd115da5cbdaea1aa57f",
     "divisor_sum_deep.ac": "5d77cd609dc00c52665b2a3722837ed16f44c7d190459fbc0b82af5683563a9a",
+    "euclid_euler.ac": "0e622b35c9e9b62144162ceb339ef28f8f9e326f7ef0a048a0cb5526b891f74d",
     "euler_products.ac": "38c4fad8020bba4688d4686ee1479610c95fe871bd673ecf83a71e8651a10f37",
     "factorisation.ac": "caed8f4b16d18c9ac86c09c2f30e27fa3343139a825dccd0f02e7d13c8eec5d5",
     "falling_product.ac": "dbb2ae5b9671adc8c946ab1a862961976c0f11f107c2d15e445b2bfb899b2de7",
@@ -77,7 +78,7 @@
     "liouville.ac": "2ce443c9c5293c23deee0350d46c029bfd12fdb1f11544e7a8ee7735981f6482",
     "liouville_deep.ac": "64098b70b6bac5f3883638a6b01a1b06ed91b81e5c2d187be594905d0c32bdca",
     "lonely_runner_deep.ac": "97d15854ce90dbe175ccbd197d4ed14fa3585427bb683b11eb96525e2c4b3e5d",
-    "mersenne_perfect.ac": "4c0e014e1402e25d254b8f146b137ef19b9bf2b8a06a4279709993a15c3d10fb",
+    "mersenne_perfect.ac": "e8ae6fa61656ebf9224cbe7eb00509009c2708cd3ecd37ea5c750ce278ad131d",
     "mertens_nt.ac": "c04c3ac3a3af024a0bc6d0b0d2b3f4dc7bc1d47c000a4bc1be1437c308195385",
     "mobius_applications.ac": "51c973c2e53c982778fdedb5fa4691cf9a2812ec66de95d52a3fd943e5dddeb3",
     "mobius_inversion.ac": "98fee03292141f098e789cc9a5320c592f211e9b120305e739b803463050d579",
@@ -91,7 +92,7 @@
     "orders.ac": "b34c5ca52d563955b9f58a2e3e6c40dc0e7e23643bb39ce49bde024500c42780",
     "pairwise_coprime.ac": "5c76a513d5c76cc67b91936bb065f0fe6852d68f7f8e547d64b0e4557926b23e",
     "pell.ac": "43c3798fc9e4e444e726c670125aea99973b0f5d7a36525e7e7b5a787afa1812",
-    "perfect_deep.ac": "2577381e0a80ce42e21adc2eb8afb3e44522ca49146ef2e05f15de1a4109ea2e",
+    "perfect_deep.ac": "380f861e9bd88e2e4e236f97998e977a342eb54a5822f00d13638b2a35147040",
     "perfect_numbers.ac": "1496819a5e1a7dc040506c0af9ac5909a68e17bc01acad385a1e3b478f2e0991",
     "perfect_powers.ac": "358bd94e4f684b70fd139d1667e0839bc3d9a5ffa723594d112db9907648b859",
     "polynomial_irrationality.ac": "00069837d25f4268b38d97d58febc4d8dbc5073d4c15aab0ed2a1ccd051943eb",
