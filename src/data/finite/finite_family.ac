@@ -1,0 +1,287 @@
+from finite_set import FiniteSet, fs_insert, fs_union, fs_intersection, fs_difference,
+    finite_set_empty_contains_eq, finite_set_union_contains_eq, finite_set_intersection_contains_eq,
+    finite_set_difference_contains_eq, finite_set_intersection_difference_cardinality_adds
+from data.finite.finite_set_card import fs_card, fs_card_cardinality_is, fs_card_eq_of_cardinality_is
+from data.finite.finite_set_filter import finite_set_filter, finite_set_filter_contains_eq
+from data.finite.finite_set_induction_principle import finite_set_induction_apply
+from data.finite.finite_set_membership import fs_insert_contains_eq, finite_set_eq_of_contains_eq
+from nat import Nat
+
+/// An element is covered if one of the indexed sets contains it.
+define covered_by[I, T](f: I -> FiniteSet[T], s: FiniteSet[I], x: T) -> Bool {
+    exists(i: I) { s.contains(i) and f(i).contains(x) }
+}
+
+theorem covered_by_insert[I, T](f: I -> FiniteSet[T], s: FiniteSet[I], i: I, x: T) {
+    covered_by(f, fs_insert(s, i), x) = (f(i).contains(x) or covered_by(f, s, x))
+} by {
+    if covered_by(f, fs_insert(s, i), x) {
+        let j: I satisfy { fs_insert(s, i).contains(j) and f(j).contains(x) }
+        fs_insert_contains_eq(s, i, j)
+        j = i or s.contains(j)
+        if j != i {
+            s.contains(j) and f(j).contains(x)
+            covered_by(f, s, x)
+        }
+        f(i).contains(x) or covered_by(f, s, x)
+    }
+    if f(i).contains(x) {
+        fs_insert_contains_eq(s, i, i)
+        fs_insert(s, i).contains(i) and f(i).contains(x)
+        covered_by(f, fs_insert(s, i), x)
+    }
+    if covered_by(f, s, x) {
+        let j: I satisfy { s.contains(j) and f(j).contains(x) }
+        fs_insert_contains_eq(s, i, j)
+        fs_insert(s, i).contains(j) and f(j).contains(x)
+        covered_by(f, fs_insert(s, i), x)
+    }
+}
+
+theorem not_covered_by_empty[I, T](f: I -> FiniteSet[T], x: T) {
+    not covered_by(f, FiniteSet.empty[I], x)
+} by {
+    if covered_by(f, FiniteSet.empty[I], x) {
+        let j: I satisfy { FiniteSet.empty[I].contains(j) and f(j).contains(x) }
+        finite_set_empty_contains_eq(j)
+        false
+    }
+}
+
+/// The union of any finite family of finite sets, including the empty family.
+let fs_indexed_union[I, T](f: I -> FiniteSet[T], s: FiniteSet[I]) -> u: FiniteSet[T] satisfy {
+    forall(x: T) { u.contains(x) = covered_by(f, s, x) }
+} by {
+    define p(t: FiniteSet[I]) -> Bool {
+        exists(v: FiniteSet[T]) { forall(x: T) { v.contains(x) = covered_by(f, t, x) } }
+    }
+    forall(x: T) {
+        finite_set_empty_contains_eq(x)
+        not_covered_by_empty(f, x)
+        FiniteSet.empty[T].contains(x) = covered_by(f, FiniteSet.empty[I], x)
+    }
+    p(FiniteSet.empty[I])
+    forall(t: FiniteSet[I], i: I) {
+        if p(t) {
+            let v: FiniteSet[T] satisfy { forall(x: T) { v.contains(x) = covered_by(f, t, x) } }
+            forall(x: T) {
+                finite_set_union_contains_eq(f(i), v, x)
+                v.contains(x) = covered_by(f, t, x)
+                covered_by_insert(f, t, i, x)
+                fs_union(f(i), v).contains(x) = covered_by(f, fs_insert(t, i), x)
+            }
+            p(fs_insert(t, i))
+        }
+    }
+    finite_set_induction_apply(p, s)
+    p(s)
+}
+
+theorem fs_indexed_union_contains[I, T](f: I -> FiniteSet[T], s: FiniteSet[I], x: T) {
+    fs_indexed_union(f, s).contains(x) = (exists(i: I) { s.contains(i) and f(i).contains(x) })
+} by {
+    fs_indexed_union(f, s).contains(x) = covered_by(f, s, x)
+}
+
+/// Membership in every set indexed by s.
+define in_every_set[I, T](f: I -> FiniteSet[T], s: FiniteSet[I], x: T) -> Bool {
+    forall(i: I) { s.contains(i) implies f(i).contains(x) }
+}
+
+/// The part of u lying in every set indexed by s. The empty intersection is u.
+define fs_common_part[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I]) -> FiniteSet[T] {
+    finite_set_filter(u, in_every_set(f, s))
+}
+
+theorem fs_common_part_contains[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I], x: T) {
+    fs_common_part(f, u, s).contains(x) = (u.contains(x) and in_every_set(f, s, x))
+} by {
+    finite_set_filter_contains_eq(u, in_every_set(f, s), x)
+}
+
+theorem fs_common_part_empty[I, T](f: I -> FiniteSet[T], u: FiniteSet[T]) {
+    fs_common_part(f, u, FiniteSet.empty[I]) = u
+} by {
+    forall(x: T) {
+        forall(i: I) {
+            if FiniteSet.empty[I].contains(i) {
+                finite_set_empty_contains_eq(i)
+                false
+            }
+        }
+        in_every_set(f, FiniteSet.empty[I], x)
+        fs_common_part_contains(f, u, FiniteSet.empty[I], x)
+        fs_common_part(f, u, FiniteSet.empty[I]).contains(x) = u.contains(x)
+    }
+    finite_set_eq_of_contains_eq(fs_common_part(f, u, FiniteSet.empty[I]), u)
+}
+
+theorem in_every_set_apply[I, T](f: I -> FiniteSet[T], s: FiniteSet[I], x: T, j: I) {
+    in_every_set(f, s, x) and s.contains(j) implies f(j).contains(x)
+} by {
+    if in_every_set(f, s, x) and s.contains(j) {
+        forall(i: I) { s.contains(i) implies f(i).contains(x) }
+        f(j).contains(x)
+    }
+}
+
+theorem in_every_set_insert[I, T](f: I -> FiniteSet[T], s: FiniteSet[I], i: I, x: T) {
+    in_every_set(f, fs_insert(s, i), x) = (f(i).contains(x) and in_every_set(f, s, x))
+} by {
+    if in_every_set(f, fs_insert(s, i), x) {
+        fs_insert_contains_eq(s, i, i)
+        fs_insert(s, i).contains(i)
+        f(i).contains(x)
+        forall(j: I) {
+            if s.contains(j) {
+                fs_insert_contains_eq(s, i, j)
+                fs_insert(s, i).contains(j)
+                f(j).contains(x)
+            }
+        }
+        in_every_set(f, s, x)
+        f(i).contains(x) and in_every_set(f, s, x)
+    }
+    if f(i).contains(x) and in_every_set(f, s, x) {
+        forall(j: I) {
+            if fs_insert(s, i).contains(j) {
+                fs_insert_contains_eq(s, i, j)
+                j = i or s.contains(j)
+                if j = i {
+                    f(j) = f(i)
+                    f(j).contains(x)
+                } else {
+                    s.contains(j)
+                    in_every_set_apply(f, s, x, j)
+                    f(j).contains(x)
+                }
+            }
+        }
+        in_every_set(f, fs_insert(s, i), x)
+    }
+}
+
+/// Adding a constraint to an intersection restricts the ambient set.
+theorem fs_common_part_insert[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I], i: I) {
+    fs_common_part(f, u, fs_insert(s, i)) = fs_common_part(f, fs_intersection(u, f(i)), s)
+} by {
+    forall(x: T) {
+        fs_common_part_contains(f, u, fs_insert(s, i), x)
+        in_every_set_insert(f, s, i, x)
+        finite_set_intersection_contains_eq(u, f(i), x)
+        fs_common_part_contains(f, fs_intersection(u, f(i)), s, x)
+        fs_common_part(f, u, fs_insert(s, i)).contains(x) =
+            fs_common_part(f, fs_intersection(u, f(i)), s).contains(x)
+    }
+    finite_set_eq_of_contains_eq(fs_common_part(f, u, fs_insert(s, i)), fs_common_part(f, fs_intersection(u, f(i)), s))
+}
+
+/// The elements of u not covered by any member of the family.
+define fs_uncovered[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I]) -> FiniteSet[T] {
+    fs_difference(u, fs_indexed_union(f, s))
+}
+
+theorem fs_uncovered_contains[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I], x: T) {
+    fs_uncovered(f, u, s).contains(x) = (u.contains(x) and not covered_by(f, s, x))
+} by {
+    finite_set_difference_contains_eq(u, fs_indexed_union(f, s), x)
+    fs_indexed_union(f, s).contains(x) = covered_by(f, s, x)
+}
+
+theorem fs_uncovered_empty[I, T](f: I -> FiniteSet[T], u: FiniteSet[T]) {
+    fs_uncovered(f, u, FiniteSet.empty[I]) = u
+} by {
+    forall(x: T) {
+        not_covered_by_empty(f, x)
+        fs_uncovered_contains(f, u, FiniteSet.empty[I], x)
+        fs_uncovered(f, u, FiniteSet.empty[I]).contains(x) = u.contains(x)
+    }
+    finite_set_eq_of_contains_eq(fs_uncovered(f, u, FiniteSet.empty[I]), u)
+}
+
+/// The union leaves none of its own elements uncovered.
+theorem fs_uncovered_union[I, T](f: I -> FiniteSet[T], s: FiniteSet[I]) {
+    fs_uncovered(f, fs_indexed_union(f, s), s) = FiniteSet.empty[T]
+} by {
+    forall(x: T) {
+        fs_uncovered_contains(f, fs_indexed_union(f, s), s, x)
+        fs_indexed_union(f, s).contains(x) = covered_by(f, s, x)
+        finite_set_empty_contains_eq(x)
+        fs_uncovered(f, fs_indexed_union(f, s), s).contains(x) = FiniteSet.empty[T].contains(x)
+    }
+    finite_set_eq_of_contains_eq(fs_uncovered(f, fs_indexed_union(f, s), s), FiniteSet.empty[T])
+}
+
+/// A new index removes exactly the previously uncovered elements in its set.
+theorem fs_uncovered_insert[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I], i: I) {
+    fs_uncovered(f, u, fs_insert(s, i)) = fs_difference(fs_uncovered(f, u, s), f(i))
+} by {
+    forall(x: T) {
+        fs_uncovered_contains(f, u, fs_insert(s, i), x)
+        covered_by_insert(f, s, i, x)
+        fs_uncovered_contains(f, u, s, x)
+        finite_set_difference_contains_eq(fs_uncovered(f, u, s), f(i), x)
+        if fs_uncovered(f, u, fs_insert(s, i)).contains(x) {
+            u.contains(x) and not covered_by(f, fs_insert(s, i), x)
+            not f(i).contains(x)
+            not covered_by(f, s, x)
+            fs_uncovered(f, u, s).contains(x)
+            fs_difference(fs_uncovered(f, u, s), f(i)).contains(x)
+        }
+        if fs_difference(fs_uncovered(f, u, s), f(i)).contains(x) {
+            fs_uncovered(f, u, s).contains(x) and not f(i).contains(x)
+            u.contains(x) and not covered_by(f, s, x)
+            not covered_by(f, fs_insert(s, i), x)
+            fs_uncovered(f, u, fs_insert(s, i)).contains(x)
+        }
+        fs_uncovered(f, u, fs_insert(s, i)).contains(x) =
+            fs_difference(fs_uncovered(f, u, s), f(i)).contains(x)
+    }
+    finite_set_eq_of_contains_eq(fs_uncovered(f, u, fs_insert(s, i)), fs_difference(fs_uncovered(f, u, s), f(i)))
+}
+
+theorem fs_uncovered_restrict[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I], a: FiniteSet[T]) {
+    fs_uncovered(f, fs_intersection(u, a), s) = fs_intersection(fs_uncovered(f, u, s), a)
+} by {
+    forall(x: T) {
+        fs_uncovered_contains(f, fs_intersection(u, a), s, x)
+        finite_set_intersection_contains_eq(u, a, x)
+        fs_uncovered_contains(f, u, s, x)
+        finite_set_intersection_contains_eq(fs_uncovered(f, u, s), a, x)
+        if fs_uncovered(f, fs_intersection(u, a), s).contains(x) {
+            fs_intersection(u, a).contains(x) and not covered_by(f, s, x)
+            u.contains(x) and a.contains(x)
+            fs_uncovered(f, u, s).contains(x)
+            fs_intersection(fs_uncovered(f, u, s), a).contains(x)
+        }
+        if fs_intersection(fs_uncovered(f, u, s), a).contains(x) {
+            fs_uncovered(f, u, s).contains(x) and a.contains(x)
+            u.contains(x) and not covered_by(f, s, x)
+            fs_intersection(u, a).contains(x)
+            fs_uncovered(f, fs_intersection(u, a), s).contains(x)
+        }
+        fs_uncovered(f, fs_intersection(u, a), s).contains(x) =
+            fs_intersection(fs_uncovered(f, u, s), a).contains(x)
+    }
+    finite_set_eq_of_contains_eq(fs_uncovered(f, fs_intersection(u, a), s), fs_intersection(fs_uncovered(f, u, s), a))
+}
+
+/// The elements of s inside and outside a account for its whole cardinality.
+theorem fs_card_split[T](s: FiniteSet[T], a: FiniteSet[T]) {
+    fs_card(s) = fs_card(fs_intersection(s, a)) + fs_card(fs_difference(s, a))
+} by {
+    fs_card_cardinality_is(fs_intersection(s, a))
+    fs_card_cardinality_is(fs_difference(s, a))
+    finite_set_intersection_difference_cardinality_adds(s, a, fs_card(fs_intersection(s, a)), fs_card(fs_difference(s, a)))
+    s.cardinality_is(fs_card(fs_intersection(s, a)) + fs_card(fs_difference(s, a)))
+    fs_card_eq_of_cardinality_is(s, fs_card(fs_intersection(s, a)) + fs_card(fs_difference(s, a)))
+}
+
+theorem fs_uncovered_split[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I], i: I) {
+    fs_card(fs_uncovered(f, u, s)) = fs_card(fs_uncovered(f, fs_intersection(u, f(i)), s)) +
+        fs_card(fs_uncovered(f, u, fs_insert(s, i)))
+} by {
+    fs_card_split(fs_uncovered(f, u, s), f(i))
+    fs_uncovered_insert(f, u, s, i)
+    fs_uncovered_restrict(f, u, s, f(i))
+}

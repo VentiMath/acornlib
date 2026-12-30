@@ -1,0 +1,436 @@
+from finite_set import FiniteSet, fs_insert, fs_intersection, fs_remove, finite_powerset, finite_powerset_exact,
+    finite_set_sum, finite_set_sum_scalar_mul, finite_set_subset_contains, insert_into_subset,
+    finite_set_empty_subset, finite_set_subset_refl, finite_set_sum_insert
+from data.finite.finite_family import fs_indexed_union, fs_indexed_union_contains,
+    fs_common_part, fs_common_part_contains, in_every_set, in_every_set_apply, fs_common_part_empty,
+    fs_common_part_insert, fs_uncovered, fs_uncovered_empty, fs_uncovered_split, fs_uncovered_union
+from data.finite.finite_set_nonempty import finite_set_has_member_of_ne_empty
+from data.finite.finite_set_membership import fs_remove_contains_eq, fs_insert_contains_eq, finite_set_eq_of_contains_eq
+from data.finite.finite_set_unique_induction import finite_set_strong_induction
+from data.finite.finite_set_sum_product_extra import finite_set_sum_eq_of_pointwise_on_set
+from data.finite.finite_set_card import fs_card, fs_card_empty
+from data.finite.finite_set_card_ops import fs_card_insert_of_not_contains
+from data.finite.powerset_sum import powerset_sum_empty, powerset_sum_insert
+from data.basic.functions import compose
+from algebra.semigroup import mul_fn
+from algebra.ring.ring import alternating_sign, alternating_sign_zero, alternating_sign_suc, mul_neg_one_left
+from nat import Nat, add_one_right
+from int import Int, add_from_nat, add_assoc, add_comm, add_neg, add_zero_right,
+    add_eq_zero, mul_one_left, mul_neg_left
+
+/// Each subset of indices contributes the size of its common part in u,
+/// with a plus sign for even size and a minus sign for odd size.
+define signed_intersection_card[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], t: FiniteSet[I]) -> Int {
+    alternating_sign[Int](fs_card(t)) * Int.from_nat(fs_card(fs_common_part(f, u, t)))
+}
+
+/// The empty subset contributes the size of the entire ambient set.
+theorem signed_intersection_empty[I, T](f: I -> FiniteSet[T], u: FiniteSet[T]) {
+    signed_intersection_card(f, u, FiniteSet.empty[I]) = Int.from_nat(fs_card(u))
+} by {
+    fs_card_empty[I]
+    fs_card(FiniteSet.empty[I]) = Nat.0
+    alternating_sign_zero[Int]
+    alternating_sign[Int](Nat.0) = Int.1
+    fs_common_part_empty(f, u)
+    fs_common_part(f, u, FiniteSet.empty[I]) = u
+    signed_intersection_card(f, u, FiniteSet.empty[I]) = Int.1 * Int.from_nat(fs_card(u))
+    mul_one_left(Int.from_nat(fs_card(u)))
+}
+
+theorem alternating_sign_insert[I](t: FiniteSet[I], i: I) {
+    not t.contains(i) implies alternating_sign[Int](fs_card(fs_insert(t, i))) = -alternating_sign[Int](fs_card(t))
+} by {
+    if not t.contains(i) {
+        fs_card_insert_of_not_contains(t, i)
+        fs_card(fs_insert(t, i)) = fs_card(t) + Nat.1
+        add_one_right(fs_card(t))
+        fs_card(fs_insert(t, i)) = fs_card(t).suc
+        alternating_sign_suc[Int](fs_card(t))
+        alternating_sign[Int](fs_card(t).suc) = -alternating_sign[Int](fs_card(t))
+        alternating_sign[Int](fs_card(fs_insert(t, i))) = -alternating_sign[Int](fs_card(t))
+    }
+}
+
+/// Inserting a fresh index changes the sign and restricts u to the new set.
+theorem signed_intersection_insert[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], t: FiniteSet[I], i: I) {
+    not t.contains(i) implies signed_intersection_card(f, u, fs_insert(t, i)) =
+        -signed_intersection_card(f, fs_intersection(u, f(i)), t)
+} by {
+    if not t.contains(i) {
+        alternating_sign_insert(t, i)
+        alternating_sign[Int](fs_card(fs_insert(t, i))) = -alternating_sign[Int](fs_card(t))
+        fs_common_part_insert(f, u, t, i)
+        fs_common_part(f, u, fs_insert(t, i)) = fs_common_part(f, fs_intersection(u, f(i)), t)
+        signed_intersection_card(f, u, fs_insert(t, i)) = -alternating_sign[Int](fs_card(t)) *
+            Int.from_nat(fs_card(fs_common_part(f, fs_intersection(u, f(i)), t)))
+        mul_neg_left(alternating_sign[Int](fs_card(t)), Int.from_nat(fs_card(fs_common_part(f, fs_intersection(u, f(i)), t))))
+        -alternating_sign[Int](fs_card(t)) * Int.from_nat(fs_card(fs_common_part(f, fs_intersection(u, f(i)), t))) =
+            -(alternating_sign[Int](fs_card(t)) * Int.from_nat(fs_card(fs_common_part(f, fs_intersection(u, f(i)), t))))
+        signed_intersection_card(f, fs_intersection(u, f(i)), t) =
+            alternating_sign[Int](fs_card(t)) * Int.from_nat(fs_card(fs_common_part(f, fs_intersection(u, f(i)), t)))
+        signed_intersection_card(f, u, fs_insert(t, i)) =
+            -signed_intersection_card(f, fs_intersection(u, f(i)), t)
+    }
+}
+
+/// Moving a minus sign outside a finite sum of integers.
+theorem finite_set_sum_neg_int[A](s: FiniteSet[A], g: A -> Int, h: A -> Int) {
+    (forall(x: A) { s.contains(x) implies h(x) = -g(x) }) implies
+        finite_set_sum(s, h) = -finite_set_sum(s, g)
+} by {
+    if forall(x: A) { s.contains(x) implies h(x) = -g(x) } {
+        forall(x: A) {
+            if s.contains(x) {
+                h(x) = -g(x)
+                mul_neg_one_left[Int](g(x))
+                -Int.1 * g(x) = -g(x)
+                mul_fn(-Int.1, g, x) = -Int.1 * g(x)
+                h(x) = mul_fn(-Int.1, g, x)
+            }
+        }
+        finite_set_sum_eq_of_pointwise_on_set(s, h, mul_fn(-Int.1, g))
+        finite_set_sum(s, h) = finite_set_sum(s, mul_fn(-Int.1, g))
+        finite_set_sum_scalar_mul(-Int.1, s, g)
+        -Int.1 * finite_set_sum(s, g) = finite_set_sum(s, mul_fn(-Int.1, g))
+        mul_neg_one_left[Int](finite_set_sum(s, g))
+        finite_set_sum(s, h) = -finite_set_sum(s, g)
+    }
+}
+
+/// The sum of signed intersections, including the term for the empty subset.
+define sieve_sum[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I]) -> Int {
+    finite_set_sum(finite_powerset(s), signed_intersection_card(f, u))
+}
+
+theorem sieve_sum_empty[I, T](f: I -> FiniteSet[T], u: FiniteSet[T]) {
+    sieve_sum(f, u, FiniteSet.empty[I]) = Int.from_nat(fs_card(u))
+} by {
+    powerset_sum_empty(signed_intersection_card(f, u))
+    sieve_sum(f, u, FiniteSet.empty[I]) = signed_intersection_card(f, u, FiniteSet.empty[I])
+    signed_intersection_empty(f, u)
+}
+
+theorem powerset_avoids_fresh_index[I](s: FiniteSet[I], t: FiniteSet[I], i: I) {
+    not s.contains(i) and finite_powerset(s).contains(t) implies not t.contains(i)
+} by {
+    if not s.contains(i) and finite_powerset(s).contains(t) {
+        finite_powerset_exact(s)
+        t.subset_eq(s)
+        finite_set_subset_contains(t, s, i)
+        not t.contains(i)
+    }
+}
+
+/// All terms involving i sum to the negative of the sieve sum inside f(i).
+theorem sieve_terms_with_index[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I], i: I) {
+    not s.contains(i) implies
+        finite_set_sum(finite_powerset(s), compose(signed_intersection_card(f, u), insert_into_subset(i))) =
+            -sieve_sum(f, fs_intersection(u, f(i)), s)
+} by {
+    if not s.contains(i) {
+        forall(t: FiniteSet[I]) {
+            if finite_powerset(s).contains(t) {
+                powerset_avoids_fresh_index(s, t, i)
+                not t.contains(i)
+                signed_intersection_insert(f, u, t, i)
+                signed_intersection_card(f, u, fs_insert(t, i)) =
+                    -signed_intersection_card(f, fs_intersection(u, f(i)), t)
+                insert_into_subset(i, t) = fs_insert(t, i)
+                compose(signed_intersection_card(f, u), insert_into_subset(i), t) =
+                    signed_intersection_card(f, u, fs_insert(t, i))
+                compose(signed_intersection_card(f, u), insert_into_subset(i), t) =
+                    -signed_intersection_card(f, fs_intersection(u, f(i)), t)
+            }
+        }
+        finite_set_sum_neg_int(finite_powerset(s), signed_intersection_card(f, fs_intersection(u, f(i))),
+            compose(signed_intersection_card(f, u), insert_into_subset(i)))
+        finite_set_sum(finite_powerset(s), compose(signed_intersection_card(f, u), insert_into_subset(i))) =
+            -finite_set_sum(finite_powerset(s), signed_intersection_card(f, fs_intersection(u, f(i))))
+        sieve_sum(f, fs_intersection(u, f(i)), s) =
+            finite_set_sum(finite_powerset(s), signed_intersection_card(f, fs_intersection(u, f(i))))
+        finite_set_sum(finite_powerset(s), compose(signed_intersection_card(f, u), insert_into_subset(i))) =
+            -sieve_sum(f, fs_intersection(u, f(i)), s)
+    }
+}
+
+theorem sieve_sum_insert[I, T](f: I -> FiniteSet[T], u: FiniteSet[T], s: FiniteSet[I], i: I) {
+    not s.contains(i) implies sieve_sum(f, u, fs_insert(s, i)) =
+        sieve_sum(f, u, s) + -sieve_sum(f, fs_intersection(u, f(i)), s)
+} by {
+    if not s.contains(i) {
+        powerset_sum_insert(s, i, signed_intersection_card(f, u))
+        finite_set_sum(finite_powerset(fs_insert(s, i)), signed_intersection_card(f, u)) =
+            finite_set_sum(finite_powerset(s), signed_intersection_card(f, u)) +
+            finite_set_sum(finite_powerset(s), compose(signed_intersection_card(f, u), insert_into_subset(i)))
+        sieve_terms_with_index(f, u, s, i)
+        finite_set_sum(finite_powerset(s), compose(signed_intersection_card(f, u), insert_into_subset(i))) =
+            -sieve_sum(f, fs_intersection(u, f(i)), s)
+        sieve_sum(f, u, fs_insert(s, i)) = sieve_sum(f, u, s) + -sieve_sum(f, fs_intersection(u, f(i)), s)
+    }
+}
+
+theorem int_count_remainder(n: Nat, a: Nat, b: Nat) {
+    n = a + b implies Int.from_nat(n) + -Int.from_nat(a) = Int.from_nat(b)
+} by {
+    if n = a + b {
+        add_from_nat(a, b)
+        Int.from_nat(n) = Int.from_nat(a) + Int.from_nat(b)
+        add_comm(Int.from_nat(a), Int.from_nat(b))
+        Int.from_nat(n) = Int.from_nat(b) + Int.from_nat(a)
+        add_assoc(Int.from_nat(b), Int.from_nat(a), -Int.from_nat(a))
+        Int.from_nat(n) + -Int.from_nat(a) = Int.from_nat(b) + (Int.from_nat(a) + -Int.from_nat(a))
+        add_neg(Int.from_nat(a))
+        Int.from_nat(a) + -Int.from_nat(a) = Int.0
+        Int.from_nat(n) + -Int.from_nat(a) = Int.from_nat(b) + Int.0
+        add_zero_right(Int.from_nat(b))
+        Int.from_nat(n) + -Int.from_nat(a) = Int.from_nat(b)
+    }
+}
+
+/// For the induction step we need the formula in every ambient set, in
+/// particular in the restriction to the newest member of the family.
+define sieve_counts[I, T](f: I -> FiniteSet[T], s: FiniteSet[I]) -> Bool {
+    forall(u: FiniteSet[T]) { sieve_sum(f, u, s) = Int.from_nat(fs_card(fs_uncovered(f, u, s))) }
+}
+
+theorem sieve_counts_insert[I, T](f: I -> FiniteSet[T], s: FiniteSet[I], i: I) {
+    sieve_counts(f, s) and not s.contains(i) implies sieve_counts(f, fs_insert(s, i))
+} by {
+    if sieve_counts(f, s) and not s.contains(i) {
+        forall(u: FiniteSet[T]) {
+            sieve_sum(f, u, s) = Int.from_nat(fs_card(fs_uncovered(f, u, s)))
+            sieve_sum(f, fs_intersection(u, f(i)), s) =
+                Int.from_nat(fs_card(fs_uncovered(f, fs_intersection(u, f(i)), s)))
+            fs_uncovered_split(f, u, s, i)
+            fs_card(fs_uncovered(f, u, s)) = fs_card(fs_uncovered(f, fs_intersection(u, f(i)), s)) +
+                fs_card(fs_uncovered(f, u, fs_insert(s, i)))
+            int_count_remainder(fs_card(fs_uncovered(f, u, s)), fs_card(fs_uncovered(f, fs_intersection(u, f(i)), s)),
+                fs_card(fs_uncovered(f, u, fs_insert(s, i))))
+            Int.from_nat(fs_card(fs_uncovered(f, u, s))) +
+                -Int.from_nat(fs_card(fs_uncovered(f, fs_intersection(u, f(i)), s))) =
+                Int.from_nat(fs_card(fs_uncovered(f, u, fs_insert(s, i))))
+            sieve_sum_insert(f, u, s, i)
+            sieve_sum(f, u, fs_insert(s, i)) = sieve_sum(f, u, s) + -sieve_sum(f, fs_intersection(u, f(i)), s)
+            sieve_sum(f, u, fs_insert(s, i)) = Int.from_nat(fs_card(fs_uncovered(f, u, fs_insert(s, i))))
+        }
+        sieve_counts(f, fs_insert(s, i))
+    }
+}
+
+theorem sieve_counts_all[I, T](f: I -> FiniteSet[T], s: FiniteSet[I]) {
+    sieve_counts(f, s)
+} by {
+    forall(u: FiniteSet[T]) {
+        sieve_sum_empty(f, u)
+        sieve_sum(f, u, FiniteSet.empty[I]) = Int.from_nat(fs_card(u))
+        fs_uncovered_empty(f, u)
+        fs_uncovered(f, u, FiniteSet.empty[I]) = u
+        sieve_sum(f, u, FiniteSet.empty[I]) = Int.from_nat(fs_card(fs_uncovered(f, u, FiniteSet.empty[I])))
+    }
+    sieve_counts(f, FiniteSet.empty[I])
+    forall(t: FiniteSet[I], i: I) {
+        sieve_counts_insert(f, t, i)
+        sieve_counts(f, t) and not t.contains(i) implies sieve_counts(f, fs_insert(t, i))
+    }
+    finite_set_strong_induction(sieve_counts(f), s)
+    sieve_counts(f, s)
+}
+
+/// Inclusion–exclusion, complement form. Count the elements of u in none of
+/// the sets f(i) by summing (−1)^|t| times the size of their intersection
+/// inside u over all subsets t of s. The empty subset contributes |u|.
+/// Lean counterpart: Finset.inclusion_exclusion_card_inf_compl, with u
+/// replacing the whole finite type.
+theorem inclusion_exclusion_card_complement[I, T](s: FiniteSet[I], f: I -> FiniteSet[T], u: FiniteSet[T]) {
+    Int.from_nat(fs_card(fs_uncovered(f, u, s))) =
+        finite_set_sum(finite_powerset(s), signed_intersection_card(f, u))
+} by {
+    sieve_counts_all(f, s)
+    sieve_counts(f, s)
+    sieve_sum(f, u, s) = Int.from_nat(fs_card(fs_uncovered(f, u, s)))
+    sieve_sum(f, u, s) = finite_set_sum(finite_powerset(s), signed_intersection_card(f, u))
+}
+
+/// The nonempty subsets of s are the index sets contributing to the union formula.
+define nonempty_subsets[I](s: FiniteSet[I]) -> FiniteSet[FiniteSet[I]] {
+    fs_remove(finite_powerset(s), FiniteSet.empty[I])
+}
+
+theorem nonempty_subsets_contains[I](s: FiniteSet[I], t: FiniteSet[I]) {
+    nonempty_subsets(s).contains(t) = (t.subset_eq(s) and t != FiniteSet.empty[I])
+} by {
+    finite_powerset_exact(s)
+    finite_powerset(s).contains(t) = t.subset_eq(s)
+    fs_remove_contains_eq(finite_powerset(s), FiniteSet.empty[I], t)
+    nonempty_subsets(s).contains(t) = (finite_powerset(s).contains(t) and t != FiniteSet.empty[I])
+}
+
+theorem powerset_restore_empty[I](s: FiniteSet[I]) {
+    fs_insert(nonempty_subsets(s), FiniteSet.empty[I]) = finite_powerset(s)
+} by {
+    finite_powerset_exact(s)
+    finite_set_empty_subset(s)
+    FiniteSet.empty[I].subset_eq(s)
+    finite_powerset(s).contains(FiniteSet.empty[I])
+    forall(t: FiniteSet[I]) {
+        fs_insert_contains_eq(nonempty_subsets(s), FiniteSet.empty[I], t)
+        fs_remove_contains_eq(finite_powerset(s), FiniteSet.empty[I], t)
+        nonempty_subsets(s).contains(t) = (finite_powerset(s).contains(t) and t != FiniteSet.empty[I])
+        if t = FiniteSet.empty[I] {
+            fs_insert(nonempty_subsets(s), FiniteSet.empty[I]).contains(t)
+            finite_powerset(s).contains(t)
+        } else {
+            fs_insert(nonempty_subsets(s), FiniteSet.empty[I]).contains(t) = nonempty_subsets(s).contains(t)
+            nonempty_subsets(s).contains(t) = finite_powerset(s).contains(t)
+        }
+        fs_insert(nonempty_subsets(s), FiniteSet.empty[I]).contains(t) = finite_powerset(s).contains(t)
+    }
+    finite_set_eq_of_contains_eq(fs_insert(nonempty_subsets(s), FiniteSet.empty[I]), finite_powerset(s))
+}
+
+/// Separate the empty subset from the sum.
+theorem powerset_sum_split_empty[I](s: FiniteSet[I], g: FiniteSet[I] -> Int) {
+    finite_set_sum(finite_powerset(s), g) = g(FiniteSet.empty[I]) + finite_set_sum(nonempty_subsets(s), g)
+} by {
+    nonempty_subsets_contains(s, FiniteSet.empty[I])
+    not nonempty_subsets(s).contains(FiniteSet.empty[I])
+    finite_set_sum_insert(nonempty_subsets(s), FiniteSet.empty[I], g)
+    finite_set_sum(fs_insert(nonempty_subsets(s), FiniteSet.empty[I]), g) =
+        g(FiniteSet.empty[I]) + finite_set_sum(nonempty_subsets(s), g)
+    powerset_restore_empty(s)
+    fs_insert(nonempty_subsets(s), FiniteSet.empty[I]) = finite_powerset(s)
+}
+
+/// Every nonempty intersection is contained in the union of the family.
+theorem in_every_set_in_union[I, T](f: I -> FiniteSet[T], s: FiniteSet[I], t: FiniteSet[I], x: T) {
+    nonempty_subsets(s).contains(t) and in_every_set(f, t, x) implies fs_indexed_union(f, s).contains(x)
+} by {
+    if nonempty_subsets(s).contains(t) and in_every_set(f, t, x) {
+        nonempty_subsets_contains(s, t)
+        t.subset_eq(s) and t != FiniteSet.empty[I]
+        finite_set_has_member_of_ne_empty(t)
+        let i: I satisfy { t.contains(i) }
+        finite_set_subset_contains(t, s, i)
+        s.contains(i)
+        in_every_set_apply(f, t, x, i)
+        f(i).contains(x)
+        exists(j: I) { s.contains(j) and f(j).contains(x) }
+        fs_indexed_union_contains(f, s, x)
+        fs_indexed_union(f, s).contains(x)
+    }
+}
+
+/// The intersection of a nonempty subfamily, taken inside its own union.
+/// For an empty index set this convention gives the empty set.
+define fs_indexed_intersection[I, T](f: I -> FiniteSet[T], t: FiniteSet[I]) -> FiniteSet[T] {
+    fs_common_part(f, fs_indexed_union(f, t), t)
+}
+
+theorem fs_indexed_intersection_contains[I, T](f: I -> FiniteSet[T], t: FiniteSet[I], x: T) {
+    t != FiniteSet.empty[I] implies
+        fs_indexed_intersection(f, t).contains(x) = (forall(i: I) { t.contains(i) implies f(i).contains(x) })
+} by {
+    if t != FiniteSet.empty[I] {
+        finite_set_subset_refl(t)
+        nonempty_subsets_contains(t, t)
+        nonempty_subsets(t).contains(t)
+        in_every_set_in_union(f, t, t, x)
+        in_every_set(f, t, x) implies fs_indexed_union(f, t).contains(x)
+        fs_common_part_contains(f, fs_indexed_union(f, t), t, x)
+        fs_indexed_intersection(f, t).contains(x) = in_every_set(f, t, x)
+        in_every_set(f, t, x) = (forall(i: I) { t.contains(i) implies f(i).contains(x) })
+        fs_indexed_intersection(f, t).contains(x) = (forall(i: I) { t.contains(i) implies f(i).contains(x) })
+    }
+}
+
+theorem common_part_in_union[I, T](f: I -> FiniteSet[T], s: FiniteSet[I], t: FiniteSet[I]) {
+    nonempty_subsets(s).contains(t) implies fs_common_part(f, fs_indexed_union(f, s), t) = fs_indexed_intersection(f, t)
+} by {
+    if nonempty_subsets(s).contains(t) {
+        nonempty_subsets_contains(s, t)
+        t != FiniteSet.empty[I]
+        forall(x: T) {
+            in_every_set_in_union(f, s, t, x)
+            in_every_set(f, t, x) implies fs_indexed_union(f, s).contains(x)
+            fs_common_part_contains(f, fs_indexed_union(f, s), t, x)
+            fs_common_part(f, fs_indexed_union(f, s), t).contains(x) = in_every_set(f, t, x)
+            fs_indexed_intersection_contains(f, t, x)
+            fs_indexed_intersection(f, t).contains(x) = in_every_set(f, t, x)
+            fs_common_part(f, fs_indexed_union(f, s), t).contains(x) = fs_indexed_intersection(f, t).contains(x)
+        }
+        finite_set_eq_of_contains_eq(fs_common_part(f, fs_indexed_union(f, s), t), fs_indexed_intersection(f, t))
+        fs_common_part(f, fs_indexed_union(f, s), t) = fs_indexed_intersection(f, t)
+    }
+}
+
+/// In the union formula, odd intersections are added and even ones subtracted.
+define union_intersection_term[I, T](f: I -> FiniteSet[T], t: FiniteSet[I]) -> Int {
+    alternating_sign[Int](fs_card(t).suc) * Int.from_nat(fs_card(fs_indexed_intersection(f, t)))
+}
+
+/// The nonempty terms of the sieve acquire the opposite sign in the union formula.
+theorem union_term_negates_sieve[I, T](s: FiniteSet[I], f: I -> FiniteSet[T], t: FiniteSet[I]) {
+    nonempty_subsets(s).contains(t) implies
+        union_intersection_term(f, t) = -signed_intersection_card(f, fs_indexed_union(f, s), t)
+} by {
+    if nonempty_subsets(s).contains(t) {
+        common_part_in_union(f, s, t)
+        fs_common_part(f, fs_indexed_union(f, s), t) = fs_indexed_intersection(f, t)
+        alternating_sign_suc[Int](fs_card(t))
+        alternating_sign[Int](fs_card(t).suc) = -alternating_sign[Int](fs_card(t))
+        union_intersection_term(f, t) = -alternating_sign[Int](fs_card(t)) *
+            Int.from_nat(fs_card(fs_indexed_intersection(f, t)))
+        mul_neg_left(alternating_sign[Int](fs_card(t)), Int.from_nat(fs_card(fs_indexed_intersection(f, t))))
+        -alternating_sign[Int](fs_card(t)) * Int.from_nat(fs_card(fs_indexed_intersection(f, t))) =
+            -(alternating_sign[Int](fs_card(t)) * Int.from_nat(fs_card(fs_indexed_intersection(f, t))))
+        signed_intersection_card(f, fs_indexed_union(f, s), t) =
+            alternating_sign[Int](fs_card(t)) * Int.from_nat(fs_card(fs_indexed_intersection(f, t)))
+        union_intersection_term(f, t) = -signed_intersection_card(f, fs_indexed_union(f, s), t)
+    }
+}
+
+theorem sieve_sum_on_union[I, T](s: FiniteSet[I], f: I -> FiniteSet[T]) {
+    finite_set_sum(finite_powerset(s), signed_intersection_card(f, fs_indexed_union(f, s))) = Int.0
+} by {
+    inclusion_exclusion_card_complement(s, f, fs_indexed_union(f, s))
+    finite_set_sum(finite_powerset(s), signed_intersection_card(f, fs_indexed_union(f, s))) =
+        Int.from_nat(fs_card(fs_uncovered(f, fs_indexed_union(f, s), s)))
+    fs_uncovered_union(f, s)
+    fs_uncovered(f, fs_indexed_union(f, s), s) = FiniteSet.empty[T]
+    fs_card_empty[T]
+    fs_card(FiniteSet.empty[T]) = Nat.0
+    Int.from_nat(Nat.0) = Int.0
+    finite_set_sum(finite_powerset(s), signed_intersection_card(f, fs_indexed_union(f, s))) = Int.0
+}
+
+/// Inclusion–exclusion, union form. The size of a finite union is the
+/// alternating sum of intersection sizes over all nonempty index subsets.
+/// Lean counterpart: Finset.inclusion_exclusion_card_biUnion.
+theorem inclusion_exclusion_card_union[I, T](s: FiniteSet[I], f: I -> FiniteSet[T]) {
+    Int.from_nat(fs_card(fs_indexed_union(f, s))) = finite_set_sum(nonempty_subsets(s), union_intersection_term(f))
+} by {
+    sieve_sum_on_union(s, f)
+    finite_set_sum(finite_powerset(s), signed_intersection_card(f, fs_indexed_union(f, s))) = Int.0
+    powerset_sum_split_empty(s, signed_intersection_card(f, fs_indexed_union(f, s)))
+    signed_intersection_card(f, fs_indexed_union(f, s), FiniteSet.empty[I]) +
+        finite_set_sum(nonempty_subsets(s), signed_intersection_card(f, fs_indexed_union(f, s))) = Int.0
+    signed_intersection_empty(f, fs_indexed_union(f, s))
+    signed_intersection_card(f, fs_indexed_union(f, s), FiniteSet.empty[I]) = Int.from_nat(fs_card(fs_indexed_union(f, s)))
+    Int.from_nat(fs_card(fs_indexed_union(f, s))) +
+        finite_set_sum(nonempty_subsets(s), signed_intersection_card(f, fs_indexed_union(f, s))) = Int.0
+    add_eq_zero(Int.from_nat(fs_card(fs_indexed_union(f, s))),
+        finite_set_sum(nonempty_subsets(s), signed_intersection_card(f, fs_indexed_union(f, s))))
+    Int.from_nat(fs_card(fs_indexed_union(f, s))) =
+        -finite_set_sum(nonempty_subsets(s), signed_intersection_card(f, fs_indexed_union(f, s)))
+    forall(t: FiniteSet[I]) {
+        union_term_negates_sieve(s, f, t)
+        if nonempty_subsets(s).contains(t) {
+            union_intersection_term(f, t) = -signed_intersection_card(f, fs_indexed_union(f, s), t)
+        }
+    }
+    finite_set_sum_neg_int(nonempty_subsets(s), signed_intersection_card(f, fs_indexed_union(f, s)), union_intersection_term(f))
+    finite_set_sum(nonempty_subsets(s), union_intersection_term(f)) =
+        -finite_set_sum(nonempty_subsets(s), signed_intersection_card(f, fs_indexed_union(f, s)))
+    Int.from_nat(fs_card(fs_indexed_union(f, s))) = finite_set_sum(nonempty_subsets(s), union_intersection_term(f))
+}
