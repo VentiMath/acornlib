@@ -1,0 +1,2 @@
+{"goal":"top100_095_ptolemy","p":[{"c":"lib(order).is_order_embedding[lib(nat).Nat, lib(nat).Nat](lib(nat).Nat.suc)"},{"c":"concyclic4[Real](a, b, c, d) and a.between(e, c) and b.between(e, d)"},{"r":"br","c":"b.between(e, d)","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}
+{"goal":"top100_095_ptolemy_inequality","p":[]}

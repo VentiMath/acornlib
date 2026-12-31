@@ -1,0 +1,360 @@
+from comm_ring import CommRing
+from algebra.ring.ring import mul_sub_right, mul_sub_left
+from algebra.field.field import field_mul_eq_zero
+from ordered_field import OrderedField
+from order import lte_antisymm
+from geometry.point2 import Point2, point2_ext, point2_sub_x, point2_sub_y,
+    point2_smul_x, point2_smul_y, point2_add_x, point2_add_y
+from geometry.point2_algebra import point2_dist_sq_comm, point2_dot_add_left,
+    point2_dot_smul_left, point2_sub_through, point2_norm_sq_nonneg
+from geometry.point2_affine import point2_sub_param_line_start
+from geometry.point2_heron import point2_sub_same_base, point2_add_sub_right_cancel
+from geometry.point2_law_of_cosines import point2_double_dot_from_dist_sq
+from geometry.point2_concyclic import concyclic4, concyclic4_witness, four_on_circle,
+    concyclic4_distances_equal
+from geometry.point2_segment import point2_between_iff_on_segment, point2_unit_sub_nonneg
+from geometry.point2_angle import point2_add_nonneg_right
+
+/// The squared length of a chord from A is linear in the displacement from A.
+/// In coordinates based at A the circle has equation |X|² = 2 X · O.
+theorem point2_chord_linear_form[T: CommRing](a: Point2[T], b: Point2[T], o: Point2[T]) {
+    a.dist_sq(o) = b.dist_sq(o) implies
+    b.sub(a).norm_sq = b.sub(a).dot(o.sub(a)) + b.sub(a).dot(o.sub(a))
+} by {
+    point2_double_dot_from_dist_sq(a, b, o)
+    point2_dist_sq_comm(a, b)
+    a.dist_sq(b) = b.sub(a).norm_sq
+    a.dist_sq(o) = b.dist_sq(o)
+    point2_add_sub_right_cancel(a.dist_sq(b), a.dist_sq(o))
+}
+
+/// A linear relation on three vectors on this circle also holds for their squared norms.
+theorem point2_double_dot_weighted[T: CommRing](
+    b: Point2[T], c: Point2[T], d: Point2[T], o: Point2[T], r: T, s: T, t: T
+) {
+    b.smul(r).add(d.smul(s)) = c.smul(t) and
+    b.norm_sq = b.dot(o) + b.dot(o) and
+    c.norm_sq = c.dot(o) + c.dot(o) and
+    d.norm_sq = d.dot(o) + d.dot(o)
+    implies r * b.norm_sq + s * d.norm_sq = t * c.norm_sq
+} by {
+    point2_dot_add_left(b.smul(r), d.smul(s), o)
+    point2_dot_smul_left(r, b, o)
+    point2_dot_smul_left(s, d, o)
+    point2_dot_smul_left(t, c, o)
+    let x = r * b.dot(o)
+    let y = s * d.dot(o)
+    x + y = t * c.dot(o)
+    b.norm_sq = b.dot(o) + b.dot(o)
+    r * b.norm_sq = r * (b.dot(o) + b.dot(o))
+    r * b.norm_sq = x + x
+    d.norm_sq = d.dot(o) + d.dot(o)
+    s * d.norm_sq = s * (d.dot(o) + d.dot(o))
+    s * d.norm_sq = y + y
+    c.norm_sq = c.dot(o) + c.dot(o)
+    t * c.norm_sq = t * (c.dot(o) + c.dot(o))
+    t * c.norm_sq = (x + y) + (x + y)
+    (x + x) + (y + y) = (x + y) + (x + y)
+}
+
+/// The two affine expressions for one coordinate of a point on a chord.
+theorem point2_chord_coordinate[T: CommRing](x: T, y: T, s: T) {
+    (T.1 - s) * x + s * y = x + s * (y - x)
+} by {
+    mul_sub_right(T.1, s, x)
+    (T.1 - s) * x = x - s * x
+    mul_sub_left(s, y, x)
+    x - s * x = x + -(s * x)
+    s * y - s * x = s * y + -(s * x)
+    x + -(s * x) + s * y = x + (s * y + -(s * x))
+    x - s * x + s * y = x + (s * y - s * x)
+}
+
+/// A point on BD is a weighted sum of the two endpoints relative to any origin A.
+theorem point2_chord_weights[T: CommRing](a: Point2[T], b: Point2[T], d: Point2[T], s: T) {
+    b.sub(a).smul(T.1 - s).add(d.sub(a).smul(s)) = b.param_line(d, s).sub(a)
+} by {
+    let u = b.sub(a)
+    let v = d.sub(a)
+    point2_sub_same_base(a, b, d)
+    v.sub(u) = d.sub(b)
+    point2_sub_param_line_start(b, d, s)
+    point2_sub_through(a, b, b.param_line(d, s))
+    b.param_line(d, s).sub(a) = u.add(v.sub(u).smul(s))
+    let lhs = u.smul(T.1 - s).add(v.smul(s))
+    let rhs = u.add(v.sub(u).smul(s))
+    point2_chord_coordinate(u.x, v.x, s)
+    lhs.x = (T.1 - s) * u.x + s * v.x
+    point2_sub_x(v, u)
+    v.sub(u).x = v.x - u.x
+    rhs.x = u.x + s * v.sub(u).x
+    rhs.x = u.x + s * (v.x - u.x)
+    lhs.x = rhs.x
+    point2_chord_coordinate(u.y, v.y, s)
+    lhs.y = (T.1 - s) * u.y + s * v.y
+    point2_sub_y(v, u)
+    v.sub(u).y = v.y - u.y
+    rhs.y = u.y + s * v.sub(u).y
+    rhs.y = u.y + s * (v.y - u.y)
+    lhs.y = rhs.y
+    point2_ext(lhs, rhs)
+}
+
+/// A convex combination of two nonzero squared lengths cannot vanish.
+theorem point2_positive_weights[T: OrderedField](x: T, y: T, s: T) {
+    x >= T.0 and y >= T.0 and x != T.0 and y != T.0 and T.0 <= s and s <= T.1
+    implies (T.1 - s) * x + s * y != T.0
+} by {
+    point2_unit_sub_nonneg(s)
+    let u = (T.1 - s) * x
+    let v = s * y
+    T.0 <= T.1 - s
+    T.0 <= s
+    T.0 <= x
+    T.0 <= y
+    T.0 <= (T.1 - s) * x
+    T.0 <= s * y
+    u >= T.0
+    v >= T.0
+    if u + v = T.0 {
+        point2_add_nonneg_right(u, v)
+        u <= T.0
+        lte_antisymm(u, T.0)
+        u = T.0
+        v = T.0
+        field_mul_eq_zero(s, y)
+        s = T.0
+        point2_add_sub_right_cancel(T.1, s)
+        T.1 + s = T.1
+        T.1 - s = T.1
+        u = x
+        false
+    }
+}
+
+/// The two displacements around a weighted average are proportional.
+theorem point2_balance_coordinate[T: CommRing](x: T, y: T, z: T, r: T, s: T) {
+    r * x + s * z = (r + s) * y implies r * (y - x) = s * (z - y)
+} by {
+    r * x + s * z = r * y + s * y
+    point2_add_sub_right_cancel(r * y, s * y)
+    r * y = r * x + s * z - s * y
+    r * x + s * z - s * y = r * x + (s * z - s * y)
+    point2_add_sub_right_cancel(s * z - s * y, r * x)
+    r * y = (s * z - s * y) + r * x
+    r * y - r * x = s * z - s * y
+    mul_sub_left(r, y, x)
+    mul_sub_left(s, z, y)
+}
+
+/// Scaling the three inversions by a common factor preserves their weighted average.
+/// Here x, y, z are squared radii and b, c, d are the corresponding coordinates.
+theorem point2_inversion_coordinate[T: CommRing](
+    b: T, c: T, d: T, x: T, y: T, z: T, r: T, s: T, t: T
+) {
+    r * b + s * d = t * c and r * x + s * z = t * y
+    implies (r * x) * (x * z * c - y * z * b) = (s * z) * (x * y * d - x * z * c)
+} by {
+    let h = x * y * z
+    (r * x) * (y * z) = r * h
+    (r * x) * (y * z * b) = r * h * b
+    r * h * b = h * (r * b)
+    (s * z) * (x * y) = s * h
+    (s * z) * (x * y * d) = s * h * d
+    s * h * d = h * (s * d)
+    (t * y) * (x * z) = t * (y * (x * z))
+    y * (x * z) = h
+    (t * y) * (x * z * c) = t * h * c
+    t * h * c = h * (t * c)
+    h * (r * b) + h * (s * d) = h * (r * b + s * d)
+    h * (r * b + s * d) = h * (t * c)
+    r * x + s * z = t * y
+    (r * x) * (y * z * b) + (s * z) * (x * y * d) = (r * x + s * z) * (x * z * c)
+    point2_balance_coordinate(y * z * b, x * z * c, x * y * d, r * x, s * z)
+}
+
+/// The vector form of the weighted inversion identity.
+theorem point2_inversion_balance[T: CommRing](
+    b: Point2[T], c: Point2[T], d: Point2[T], r: T, s: T, t: T
+) {
+    b.smul(r).add(d.smul(s)) = c.smul(t) and
+    r * b.norm_sq + s * d.norm_sq = t * c.norm_sq
+    implies
+    c.smul(b.norm_sq * d.norm_sq).sub(b.smul(c.norm_sq * d.norm_sq)).smul(r * b.norm_sq) =
+    d.smul(b.norm_sq * c.norm_sq).sub(c.smul(b.norm_sq * d.norm_sq)).smul(s * d.norm_sq)
+} by {
+    let x = b.norm_sq
+    let y = c.norm_sq
+    let z = d.norm_sq
+    let p = b.smul(y * z)
+    let q = c.smul(x * z)
+    let h = d.smul(x * y)
+    let u = q.sub(p).smul(r * x)
+    let v = h.sub(q).smul(s * z)
+    b.smul(r).add(d.smul(s)) = c.smul(t)
+    r * x + s * z = t * y
+    point2_add_x(b.smul(r), d.smul(s))
+    point2_smul_x(b, r)
+    point2_smul_x(d, s)
+    point2_smul_x(c, t)
+    b.smul(r).add(d.smul(s)).x = r * b.x + s * d.x
+    r * b.x + s * d.x = t * c.x
+    point2_inversion_coordinate(b.x, c.x, d.x, x, y, z, r, s, t)
+    point2_smul_x(b, y * z)
+    point2_smul_x(c, x * z)
+    point2_smul_x(d, x * y)
+    point2_sub_x(q, p)
+    point2_sub_x(h, q)
+    point2_smul_x(q.sub(p), r * x)
+    point2_smul_x(h.sub(q), s * z)
+    q.sub(p).x = x * z * c.x - y * z * b.x
+    h.sub(q).x = x * y * d.x - x * z * c.x
+    u.x = (r * x) * (x * z * c.x - y * z * b.x)
+    v.x = (s * z) * (x * y * d.x - x * z * c.x)
+    (r * x) * (x * z * c.x - y * z * b.x) = (s * z) * (x * y * d.x - x * z * c.x)
+    u.x = v.x
+    point2_add_y(b.smul(r), d.smul(s))
+    point2_smul_y(b, r)
+    point2_smul_y(d, s)
+    point2_smul_y(c, t)
+    b.smul(r).add(d.smul(s)).y = r * b.y + s * d.y
+    r * b.y + s * d.y = t * c.y
+    point2_inversion_coordinate(b.y, c.y, d.y, x, y, z, r, s, t)
+    point2_smul_y(b, y * z)
+    point2_smul_y(c, x * z)
+    point2_smul_y(d, x * y)
+    point2_sub_y(q, p)
+    point2_sub_y(h, q)
+    point2_smul_y(q.sub(p), r * x)
+    point2_smul_y(h.sub(q), s * z)
+    q.sub(p).y = x * z * c.y - y * z * b.y
+    h.sub(q).y = x * y * d.y - x * z * c.y
+    u.y = (r * x) * (x * z * c.y - y * z * b.y)
+    v.y = (s * z) * (x * y * d.y - x * z * c.y)
+    (r * x) * (x * z * c.y - y * z * b.y) = (s * z) * (x * y * d.y - x * z * c.y)
+    u.y = v.y
+    point2_ext(u, v)
+}
+
+/// The circle equation turns the vector relation at a diagonal intersection
+/// into the corresponding scalar relation on squared radii.
+theorem point2_circle_weights[T: OrderedField](
+    o: Point2[T], k: T, a: Point2[T], b: Point2[T], c: Point2[T], d: Point2[T], r: T, s: T, t: T
+) {
+    four_on_circle(o, k, a, b, c, d) and
+    b.sub(a).smul(r).add(d.sub(a).smul(s)) = c.sub(a).smul(t) implies
+    r * b.sub(a).norm_sq + s * d.sub(a).norm_sq = t * c.sub(a).norm_sq
+} by {
+    concyclic4_distances_equal(o, k, a, b, c, d)
+    a.dist_sq(o) = k
+    b.dist_sq(o) = k
+    c.dist_sq(o) = k
+    d.dist_sq(o) = k
+    point2_chord_linear_form(a, b, o)
+    point2_chord_linear_form(a, c, o)
+    point2_chord_linear_form(a, d, o)
+    point2_double_dot_weighted(b.sub(a), c.sub(a), d.sub(a), o.sub(a), r, s, t)
+}
+
+/// The relation is independent of the choice of circumcenter.
+theorem point2_cyclic_weights[T: OrderedField](
+    a: Point2[T], b: Point2[T], c: Point2[T], d: Point2[T], r: T, s: T, t: T
+) {
+    concyclic4(a, b, c, d) and
+    b.sub(a).smul(r).add(d.sub(a).smul(s)) = c.sub(a).smul(t) implies
+    r * b.sub(a).norm_sq + s * d.sub(a).norm_sq = t * c.sub(a).norm_sq
+} by {
+    concyclic4_witness(a, b, c, d)
+    let (o: Point2[T], k: T) satisfy { four_on_circle(o, k, a, b, c, d) }
+    point2_circle_weights(o, k, a, b, c, d, r, s, t)
+}
+
+/// Substitution of the three scaled images into the vector relation.
+theorem point2_inversion_displacements[T: CommRing](
+    u: Point2[T], v: Point2[T], w: Point2[T], p: Point2[T], q: Point2[T], h: Point2[T],
+    j: T, k: T, t: T
+) {
+    u.smul(j).add(w.smul(k)) = v.smul(t) and
+    j * u.norm_sq + k * w.norm_sq = t * v.norm_sq and
+    p = u.smul(v.norm_sq * w.norm_sq) and q = v.smul(u.norm_sq * w.norm_sq) and
+    h = w.smul(u.norm_sq * v.norm_sq)
+    implies q.sub(p).smul(j * u.norm_sq) = h.sub(q).smul(k * w.norm_sq)
+} by {
+    u.smul(j).add(w.smul(k)) = v.smul(t)
+    j * u.norm_sq + k * w.norm_sq = t * v.norm_sq
+    p = u.smul(v.norm_sq * w.norm_sq)
+    q = v.smul(u.norm_sq * w.norm_sq)
+    h = w.smul(u.norm_sq * v.norm_sq)
+    point2_inversion_balance(u, v, w, j, k, t)
+    v.smul(u.norm_sq * w.norm_sq).sub(u.smul(v.norm_sq * w.norm_sq)).smul(j * u.norm_sq) =
+        w.smul(u.norm_sq * v.norm_sq).sub(v.smul(u.norm_sq * w.norm_sq)).smul(k * w.norm_sq)
+    q.sub(p).smul(j * u.norm_sq) = h.sub(q).smul(k * w.norm_sq)
+}
+
+/// After inversion at A, the image of C lies between the images of B and D.
+/// The relation r(C′ − B′) = s(D′ − C′) with nonnegative weights
+/// includes intersections at the endpoints and does not divide by a weight.
+theorem point2_inversion_order[T: OrderedField](
+    a: Point2[T], b: Point2[T], c: Point2[T], d: Point2[T], e: Point2[T],
+    u: Point2[T], v: Point2[T], w: Point2[T],
+    p: Point2[T], q: Point2[T], h: Point2[T]
+) {
+    concyclic4(a, b, c, d) and a.between(e, c) and b.between(e, d) and
+    u = b.sub(a) and v = c.sub(a) and w = d.sub(a) and
+    u.norm_sq != T.0 and w.norm_sq != T.0 and
+    p = u.smul(v.norm_sq * w.norm_sq) and q = v.smul(u.norm_sq * w.norm_sq) and
+    h = w.smul(u.norm_sq * v.norm_sq)
+    implies exists(r: T, s: T) {
+        r >= T.0 and s >= T.0 and r + s != T.0 and q.sub(p).smul(r) = h.sub(q).smul(s)
+    }
+} by {
+    concyclic4(a, b, c, d)
+    u = b.sub(a)
+    v = c.sub(a)
+    w = d.sub(a)
+    u.norm_sq != T.0
+    w.norm_sq != T.0
+    p = u.smul(v.norm_sq * w.norm_sq)
+    q = v.smul(u.norm_sq * w.norm_sq)
+    h = w.smul(u.norm_sq * v.norm_sq)
+    point2_between_iff_on_segment(a, e, c)
+    point2_between_iff_on_segment(b, e, d)
+    a.on_segment(c, e)
+    b.on_segment(d, e)
+    let t: T satisfy { T.0 <= t and t <= T.1 and e = a.param_line(c, t) }
+    let k: T satisfy { T.0 <= k and k <= T.1 and e = b.param_line(d, k) }
+    let j = T.1 - k
+    point2_chord_weights(a, b, d, k)
+    point2_sub_param_line_start(a, c, t)
+    u.smul(j).add(w.smul(k)) = e.sub(a)
+    e.sub(a) = v.smul(t)
+    u.smul(j).add(w.smul(k)) = v.smul(t)
+    b.sub(a).smul(j).add(d.sub(a).smul(k)) = c.sub(a).smul(t)
+    point2_cyclic_weights(a, b, c, d, j, k, t)
+    j * b.sub(a).norm_sq + k * d.sub(a).norm_sq = t * c.sub(a).norm_sq
+    let x = j * u.norm_sq
+    let y = k * w.norm_sq
+    x + y = t * v.norm_sq
+    point2_inversion_displacements(u, v, w, p, q, h, j, k, t)
+    q.sub(p).smul(x) = h.sub(q).smul(y)
+    point2_unit_sub_nonneg(k)
+    point2_norm_sq_nonneg(u)
+    point2_norm_sq_nonneg(w)
+    T.0 <= j
+    T.0 <= k
+    T.0 <= u.norm_sq
+    T.0 <= w.norm_sq
+    k <= T.1
+    T.0 <= j * u.norm_sq
+    T.0 <= k * w.norm_sq
+    x >= T.0
+    y >= T.0
+    u.norm_sq >= T.0
+    w.norm_sq >= T.0
+    point2_positive_weights(u.norm_sq, w.norm_sq, k)
+    (T.1 - k) * u.norm_sq + k * w.norm_sq != T.0
+    x + y != T.0
+    exists(r: T, s: T) {
+        r >= T.0 and s >= T.0 and r + s != T.0 and q.sub(p).smul(r) = h.sub(q).smul(s)
+    }
+}

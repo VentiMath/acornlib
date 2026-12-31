@@ -1,0 +1,151 @@
+from ordered_field import OrderedField, mul_lt_mul_of_pos_right, mul_le_mul_of_nonneg_left
+from order import lte_antisymm, lt_of_lte_of_lt, not_gt_imp_lte
+from algebra.add_ordered_group import add_inequality
+from algebra.field.field_deep import field_mul_cancel_left
+from geometry.point2 import Point2
+from geometry.point2_algebra import point2_norm_sq_add_expansion, point2_norm_sq_smul,
+    point2_dot_smul_left, point2_dot_smul_right, point2_ring_square_add
+from geometry.point2_angle import point2_cauchy_schwarz_sq
+
+/// If a² ≤ b² and b ≥ 0, then a ≤ b even when a is negative.
+theorem point2_le_of_sq_le_sq[T: OrderedField](a: T, b: T) {
+    b >= T.0 and a * a <= b * b implies a <= b
+} by {
+    if a > b {
+        T.0 <= b
+        b < a
+        b <= a
+        lt_of_lte_of_lt(T.0, b, a)
+        T.0 < a
+        mul_le_mul_of_nonneg_left(b, a, b)
+        b * b <= b * a
+        mul_lt_mul_of_pos_right(b, a, a)
+        b * a < a * a
+        lt_of_lte_of_lt(b * b, b * a, a * a)
+        b * b < a * a
+        false
+    }
+    not_gt_imp_lte(a, b)
+}
+
+/// Two nonnegative lengths with the same square agree.
+theorem point2_length_unique[T: OrderedField](a: T, b: T) {
+    a >= T.0 and b >= T.0 and a * a = b * b implies a = b
+} by {
+    a * a = b * b
+    a * a <= b * b
+    b * b <= a * a
+    point2_le_of_sq_le_sq(a, b)
+    a <= b
+    point2_le_of_sq_le_sq(b, a)
+    b <= a
+    lte_antisymm(a, b)
+}
+
+/// The square of a product is the product of the squares.
+theorem point2_length_product_sq[T: OrderedField](x: T, y: T) {
+    (x * y) * (x * y) = x * x * (y * y)
+} by {
+    (x * y) * (x * y) = x * (y * x) * y
+    x * (y * x) = x * x * y
+}
+
+/// The square of the sum of the two lengths.
+theorem point2_lengths_square_add[T: OrderedField](x: T, y: T) {
+    (x + y) * (x + y) = x * x + y * y + x * y + x * y
+} by {
+    point2_ring_square_add(x, y)
+    x * x + x * y + (x * y + y * y) = x * x + (x * y + y * y) + x * y
+    x * x + (x * y + y * y) = x * x + y * y + x * y
+}
+
+/// Triangle inequality for the lengths of two vectors and their sum.
+theorem point2_triangle_le[T: OrderedField](u: Point2[T], v: Point2[T], x: T, y: T, z: T) {
+    x >= T.0 and y >= T.0 and z >= T.0 and
+    x * x = u.norm_sq and y * y = v.norm_sq and z * z = u.add(v).norm_sq
+    implies z <= x + y
+} by {
+    point2_cauchy_schwarz_sq(u, v)
+    u.dot(v) * u.dot(v) <= u.norm_sq * v.norm_sq
+    point2_length_product_sq(x, y)
+    (x * y) * (x * y) = u.norm_sq * v.norm_sq
+    u.dot(v) * u.dot(v) <= (x * y) * (x * y)
+    x * y >= T.0
+    point2_le_of_sq_le_sq(u.dot(v), x * y)
+    u.dot(v) <= x * y
+    point2_norm_sq_add_expansion(u, v)
+    z * z = x * x + y * y + u.dot(v) + u.dot(v)
+    add_inequality(x * x + y * y, x * x + y * y, u.dot(v), x * y)
+    x * x + y * y + u.dot(v) <= x * x + y * y + x * y
+    add_inequality(x * x + y * y + u.dot(v), x * x + y * y + x * y, u.dot(v), x * y)
+    z * z <= x * x + y * y + x * y + x * y
+    point2_lengths_square_add(x, y)
+    z * z <= (x + y) * (x + y)
+    add_inequality(T.0, x, T.0, y)
+    x + y >= T.0
+    point2_le_of_sq_le_sq(z, x + y)
+}
+
+/// The length of a scaled vector, squared.
+theorem point2_scaled_length_sq[T: OrderedField](u: Point2[T], x: T, r: T) {
+    x * x = u.norm_sq implies (r * x) * (r * x) = u.smul(r).norm_sq
+} by {
+    point2_length_product_sq(r, x)
+    point2_norm_sq_smul(r, u)
+}
+
+/// Equality in Cauchy–Schwarz for vectors pointing in the same direction.
+/// Either coefficient may vanish, so either vector may have length zero.
+theorem point2_dot_eq_of_proportional[T: OrderedField](
+    u: Point2[T], v: Point2[T], x: T, y: T, r: T, s: T
+) {
+    x >= T.0 and y >= T.0 and x * x = u.norm_sq and y * y = v.norm_sq and
+    r >= T.0 and s >= T.0 and r + s != T.0 and u.smul(r) = v.smul(s)
+    implies u.dot(v) = x * y
+} by {
+    point2_scaled_length_sq(u, x, r)
+    point2_scaled_length_sq(v, y, s)
+    (r * x) * (r * x) = u.smul(r).norm_sq
+    (s * y) * (s * y) = v.smul(s).norm_sq
+    (r * x) * (r * x) = (s * y) * (s * y)
+    r * x >= T.0
+    s * y >= T.0
+    point2_length_unique(r * x, s * y)
+    r * x = s * y
+    point2_dot_smul_left(r, u, v)
+    point2_dot_smul_left(s, v, v)
+    r * u.dot(v) = s * v.dot(v)
+    s * v.dot(v) = s * (y * y)
+    s * (y * y) = (s * y) * y
+    (s * y) * y = (r * x) * y
+    r * u.dot(v) = r * (x * y)
+    point2_dot_smul_right(s, u, v)
+    point2_dot_smul_right(r, u, u)
+    s * u.dot(v) = r * u.dot(u)
+    r * u.dot(u) = r * (x * x)
+    r * (x * x) = (r * x) * x
+    (r * x) * x = (s * y) * x
+    s * u.dot(v) = s * (x * y)
+    (r + s) * u.dot(v) = (r + s) * (x * y)
+    field_mul_cancel_left(r + s, u.dot(v), x * y)
+}
+
+/// Equality in the triangle inequality for vectors pointing in the same direction.
+theorem point2_triangle_eq[T: OrderedField](
+    u: Point2[T], v: Point2[T], x: T, y: T, z: T, r: T, s: T
+) {
+    x >= T.0 and y >= T.0 and z >= T.0 and
+    x * x = u.norm_sq and y * y = v.norm_sq and z * z = u.add(v).norm_sq and
+    r >= T.0 and s >= T.0 and r + s != T.0 and u.smul(r) = v.smul(s)
+    implies z = x + y
+} by {
+    point2_dot_eq_of_proportional(u, v, x, y, r, s)
+    u.dot(v) = x * y
+    point2_norm_sq_add_expansion(u, v)
+    z * z = x * x + y * y + x * y + x * y
+    point2_lengths_square_add(x, y)
+    z * z = (x + y) * (x + y)
+    add_inequality(T.0, x, T.0, y)
+    x + y >= T.0
+    point2_length_unique(z, x + y)
+}

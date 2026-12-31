@@ -1,0 +1,36 @@
+{"goal":"u.norm_sq = T.0","p":[{"c":"(a - b).norm_sq != T.0"},{"c":"function[T0: CommRing](x0: Point2[T0], x1: Point2[T0]) { (x0 - x1).norm_sq = x0.dist_sq(x1) }[T](a, b)"}]}
+{"goal":"u.x * u.x + u.y * u.y = T.0","p":[{"c":"function[T0: CommRing](x0: Point2[T0]) { x0.x * x0.x + x0.y * x0.y = x0.norm_sq }[T](u)"}]}
+{"goal":"u.x * u.x <= T.0","p":[]}
+{"goal":"u.x * u.x = T.0","p":[{"c":"not T.0 <= u.x * u.x or not u.x * u.x <= T.0 or u.x * u.x = T.0"},{"c":"not T.0 <= u.x * u.x or not u.x * u.x <= T.0"},{"c":"not T.0 <= u.x * u.x"},{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 >= x1 = x1 <= x0 }[T](u.x * u.x, T.0)"}]}
+{"goal":"u.y * u.y = T.0","p":[{"c":"function[T0: lib(algebra.add_monoid).AddMonoid](x0: T0) { T0.0 + x0 = x0 }[T](u.y * u.y)"}]}
+{"goal":"u.x = T.0","p":[]}
+{"goal":"u.y = T.0","p":[]}
+{"goal":"u = point2_zero[T]","p":[]}
+{"goal":"point2_dist_sq_zero_imp_eq","p":[]}
+{"goal":"t * b * a = t * (b * a)","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](t, b, a)"}]}
+{"goal":"t * b * a = t * a * b","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](b, a)"},{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](t, a, b)"}]}
+{"goal":"t * b * (t * a) = t * (t * b * a)","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](t * a, b)"},{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](t, b, t * a)"}]}
+{"goal":"t * (t * (a * b)) = k","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](t, t, a * b)"}]}
+{"goal":"t * b * (t * a) = k","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](t, t * (a * b))"},{"r":"inst","c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](t, a * b)","f":[0]},{"r":"inst","c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](b, a)","f":[0]}]}
+{"goal":"t * b * (t * b) * a = t * b * (t * a) * b","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](t * b, t * a, b)"},{"r":"inst","c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](t * b, t * b, u.norm_sq)","f":[0]}]}
+{"goal":"p.norm_sq = k * b","p":[]}
+{"goal":"t * a * (t * a) * b = t * a * (t * b) * a","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](t * a, t * a, v.norm_sq)"},{"r":"inst","c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](t * a, t * b, a)","f":[0]}]}
+{"goal":"q.norm_sq = k * a","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](t * b, t * a)"}]}
+{"goal":"p.dot(q) = t * b * (t * a * c)","p":[]}
+{"goal":"p.dot(q) = k * c","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](t * b, t * a, c)"}]}
+{"goal":"p.dist_sq(q) = k * b + k * a - k * c - k * c","p":[{"c":"function[T0: CommRing](x0: Point2[T0], x1: Point2[T0]) { (x0 - x1).norm_sq = x0.dist_sq(x1) }[T](p, q)"}]}
+{"goal":"k * b + k * a = k * (a + b)","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x0 * x2 = x0 * (x1 + x2) }[T](k, a, b)"},{"c":"function[T0: lib(algebra.add_comm_semigroup).AddCommSemigroup](x0: T0, x1: T0) { x0 + x1 = x1 + x0 }[T](k * b, k * a)"}]}
+{"goal":"p.dist_sq(q) = k * (a + b - c - c)","p":[]}
+{"goal":"u.dist_sq(v) = a + b - c - c","p":[{"c":"function[T0: CommRing](x0: Point2[T0], x1: Point2[T0]) { (x0 - x1).norm_sq = x0.dist_sq(x1) }[T](u, v)"}]}
+{"goal":"point2_scaled_inversion_dist_sq","p":[]}
+{"goal":"m * m = u.norm_sq * v.norm_sq","p":[{"c":"x * y = m"},{"c":"x * y * (x * y) = x * x * (y * y)"},{"c":"u.norm_sq * v.norm_sq != m * m"},{"c":"u.norm_sq = x * x and v.norm_sq = y * y and w.norm_sq = z * z and l * l = u.dist_sq(v)"},{"r":"br","c":"u.norm_sq = x * x and v.norm_sq = y * y and w.norm_sq = z * z","f":[3],"k":"pos_and_left","i":0},{"r":"br","c":"u.norm_sq = x * x and v.norm_sq = y * y","f":[4],"k":"pos_and_left","i":0},{"r":"br","c":"x * x = u.norm_sq","f":[5],"k":"pos_and_left","i":0},{"r":"br","c":"y * y = v.norm_sq","f":[5],"k":"pos_and_right","i":0}]}
+{"goal":"n * n = m * m * t","p":[{"c":"w.norm_sq = t"},{"c":"m * z = n"},{"c":"m * m * (z * z) = m * z * (m * z)"},{"c":"m * m * t != n * n"},{"c":"u.norm_sq = x * x and v.norm_sq = y * y and w.norm_sq = z * z and l * l = u.dist_sq(v)"},{"r":"br","c":"u.norm_sq = x * x and v.norm_sq = y * y and w.norm_sq = z * z","f":[4],"k":"pos_and_left","i":0},{"r":"br","c":"z * z = w.norm_sq","f":[5],"k":"pos_and_right","i":0}]}
+{"goal":"l * z * (l * z) = l * l * t","p":[{"c":"w.norm_sq = t"},{"c":"l * l * (z * z) = l * z * (l * z)"},{"c":"l * z * (l * z) != l * l * t"},{"c":"u.norm_sq = x * x and v.norm_sq = y * y and w.norm_sq = z * z and l * l = u.dist_sq(v)"},{"r":"br","c":"u.norm_sq = x * x and v.norm_sq = y * y and w.norm_sq = z * z","f":[3],"k":"pos_and_left","i":0},{"r":"br","c":"z * z = w.norm_sq","f":[4],"k":"pos_and_right","i":0}]}
+{"goal":"k * k = m * m * t * (l * l * t)","p":[]}
+{"goal":"m * m * t * (l * l * t) = m * m * t * t * (l * l)","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](l * l, t)"},{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](m * m * t, t, l * l)"}]}
+{"goal":"m * m * t * t = t * t * (m * m)","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](t * t, m * m)"},{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[T](m * m, t, t)"}]}
+{"goal":"k * k = t * t * (u.norm_sq * v.norm_sq) * u.dist_sq(v)","p":[{"c":"u.norm_sq * v.norm_sq = m * m"},{"c":"m * m * t = n * n"},{"c":"l * z * (l * z) = l * l * t"},{"c":"n * n * (l * z * (l * z)) = n * (l * z) * (n * (l * z))"},{"c":"n * (l * z) = k"},{"c":"m * m * t * (l * l * t) = m * m * t * t * (l * l)"},{"c":"t * t * (m * m) = m * m * t * t"},{"c":"t * t * (u.norm_sq * v.norm_sq) * u.dist_sq(v) != k * k"},{"c":"u.norm_sq = x * x and v.norm_sq = y * y and w.norm_sq = z * z and l * l = u.dist_sq(v)"},{"r":"br","c":"u.dist_sq(v) = l * l","f":[8],"k":"pos_and_right","i":0}]}
+{"goal":"t * v.norm_sq = v.norm_sq * t","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](t, v.norm_sq)"}]}
+{"goal":"t * u.norm_sq = u.norm_sq * t","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[T](t, u.norm_sq)"}]}
+{"goal":"u.smul(t * v.norm_sq).dist_sq(v.smul(t * u.norm_sq)) = k * k","p":[]}
+{"goal":"point2_inversion_side","p":[]}

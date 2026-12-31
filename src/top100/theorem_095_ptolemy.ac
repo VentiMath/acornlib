@@ -1,0 +1,24 @@
+from geometry import Point2, concyclic4, point2_distance, ptolemy_cyclic_real, ptolemy_inequality_real
+from real import Real
+
+/// Freek Top 100 #95. In a cyclic quadrilateral, the product of the diagonals
+/// is the sum of the products of opposite sides. The point `e` on both
+/// closed diagonals specifies the cyclic order, including endpoint cases.
+/// See also Lean's `EuclideanGeometry.mul_dist_add_mul_dist_eq_mul_dist_of_cospherical`.
+theorem top100_095_ptolemy(
+    a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real], e: Point2[Real]
+) {
+    concyclic4(a, b, c, d) and a.between(e, c) and b.between(e, d) implies
+    point2_distance(a, c) * point2_distance(b, d) =
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+} by {
+    ptolemy_cyclic_real(a, b, c, d, e)
+}
+
+/// Ptolemy's inequality for any four points in the real plane.
+theorem top100_095_ptolemy_inequality(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) {
+    point2_distance(a, c) * point2_distance(b, d) <=
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+} by {
+    ptolemy_inequality_real(a, b, c, d)
+}

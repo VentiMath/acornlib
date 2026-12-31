@@ -24,16 +24,15 @@ numerals Real
 // `q^2 = |d-b|^2` for the diagonals, so the conclusion is the real identity
 //     p * q = w * y + x * z.
 //
-// The general statement (for the four vertices on a common circle) is
-// recorded at the bottom of this file.  The special case of a rectangle is
-// proved below as `theorems1000_ptolemy_rectangle`: a rectangle is a cyclic
-// quadrilateral, and the identity collapses to `AC^2 = AB^2 + BC^2`
-// (Pythagoras) because the opposite sides and the diagonals of a rectangle
-// are equal.  The library proves the same statement as `ptolemy_rectangle`
-// in `geometry/ptolemy.ac` (for a rectangle given by its right angle and
-// parallelogram structure); the proof below develops it from the public
-// `top100` Pythagorean theorem and the `r2` vector algebra of this
-// directory.
+// The general result is proved as `top100_095_ptolemy` for four points on a
+// circle with intersecting diagonals. The diagonal intersection specifies
+// the order of the vertices. For arbitrary points, the corresponding bound
+// is `top100_095_ptolemy_inequality`.
+//
+// The rectangle case below, `theorems1000_ptolemy_rectangle`, follows
+// directly from Pythagoras and the `r2` vector algebra of this directory.
+// Equal opposite sides and equal diagonals reduce the identity to
+// `AC^2 = AB^2 + BC^2`. See also `ptolemy_rectangle` in `geometry/ptolemy.ac`.
 //
 // The rectangle hypotheses are the two structural facts used by the
 // library's `is_rectangle` predicate: the parallelogram condition
@@ -314,26 +313,3 @@ theorem theorems1000_ptolemy_rectangle(
         p * q = w * y + x * z
     }
 }
-
-// The general statement for a cyclic quadrilateral is recorded without
-// proof; it needs the inscribed-angle machinery, which is not yet public.
-//
-// theorem theorems1000_ptolemy(
-//     center: Pair[Real, Real], radius_sq: Real,
-//     a: Pair[Real, Real], b: Pair[Real, Real],
-//     c: Pair[Real, Real], d: Pair[Real, Real],
-//     w: Real, x: Real, y: Real, z: Real, p: Real, q: Real
-// ) {
-//     r2_norm_sq(r2_sub(a, center)) = radius_sq and
-//     r2_norm_sq(r2_sub(b, center)) = radius_sq and
-//     r2_norm_sq(r2_sub(c, center)) = radius_sq and
-//     r2_norm_sq(r2_sub(d, center)) = radius_sq and
-//     w * w = r2_norm_sq(r2_sub(b, a)) and
-//     x * x = r2_norm_sq(r2_sub(c, b)) and
-//     y * y = r2_norm_sq(r2_sub(d, c)) and
-//     z * z = r2_norm_sq(r2_sub(a, d)) and
-//     p * p = r2_norm_sq(r2_sub(c, a)) and
-//     q * q = r2_norm_sq(r2_sub(d, b))
-//     implies
-//     p * q = w * y + x * z
-// }
