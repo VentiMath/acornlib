@@ -1,0 +1,138 @@
+from nat import Nat, add_one_right
+from data.basic.set import Set, subset_contains, subset_contains_eq, subset_trans,
+    remove_contains_eq, remove_does_not_contain
+from finite_set import FiniteSet, fs_insert
+from data.finite.finite_set_membership import fs_insert_contains_eq
+from data.finite.finite_set_card import fs_card
+from data.finite.finite_set_card_ops import fs_card_insert_of_not_contains
+
+/// The r-element subsets of m are the edges of the complete r-uniform hypergraph.
+define ramsey_edge(m: Set[Nat], r: Nat, e: FiniteSet[Nat]) -> Bool {
+    e.underlying_set.subset(m) and fs_card(e) = r
+}
+
+/// Only the values on r-element subsets of m are constrained.
+define ramsey_coloring[C](palette: FiniteSet[C], m: Set[Nat], color: FiniteSet[Nat] -> C, r: Nat) -> Bool {
+    forall(e: FiniteSet[Nat]) { ramsey_edge(m, r, e) implies palette.contains(color(e)) }
+}
+
+/// Every r-element subset of s has the same color c.
+define ramsey_constant[C](s: Set[Nat], color: FiniteSet[Nat] -> C, r: Nat, c: C) -> Bool {
+    forall(e: FiniteSet[Nat]) { ramsey_edge(s, r, e) implies color(e) = c }
+}
+
+/// Read the color of an edge through the distinguished point x.
+define ramsey_link[C](color: FiniteSet[Nat] -> C, x: Nat, d: FiniteSet[Nat]) -> C {
+    color(fs_insert(d, x))
+}
+
+/// A valid edge takes a value in the palette.
+theorem ramsey_color_at[C](palette: FiniteSet[C], m: Set[Nat], color: FiniteSet[Nat] -> C,
+    r: Nat, e: FiniteSet[Nat]) {
+    ramsey_coloring(palette, m, color, r) and ramsey_edge(m, r, e) implies palette.contains(color(e))
+} by {
+    ramsey_coloring(palette, m, color, r) = forall(d: FiniteSet[Nat]) {
+        ramsey_edge(m, r, d) implies palette.contains(color(d))
+    }
+}
+
+/// Read the common color on any edge in a homogeneous set.
+theorem ramsey_constant_at[C](s: Set[Nat], color: FiniteSet[Nat] -> C, r: Nat, c: C, e: FiniteSet[Nat]) {
+    ramsey_constant(s, color, r, c) and ramsey_edge(s, r, e) implies color(e) = c
+} by {
+    ramsey_constant(s, color, r, c) = forall(d: FiniteSet[Nat]) {
+        ramsey_edge(s, r, d) implies color(d) = c
+    }
+}
+
+/// Passing to a smaller pool does not introduce new colors.
+theorem ramsey_restrict[C](palette: FiniteSet[C], m: Set[Nat], color: FiniteSet[Nat] -> C,
+    r: Nat, s: Set[Nat]) {
+    ramsey_coloring(palette, m, color, r) and s.subset(m) implies ramsey_coloring(palette, s, color, r)
+} by {
+    if ramsey_coloring(palette, m, color, r) and s.subset(m) {
+        forall(e: FiniteSet[Nat]) {
+            if ramsey_edge(s, r, e) {
+                e.underlying_set.subset(s)
+                subset_trans(e.underlying_set, s, m)
+                e.underlying_set.subset(m)
+                fs_card(e) = r
+                ramsey_edge(m, r, e)
+                ramsey_color_at(palette, m, color, r, e)
+                palette.contains(color(e))
+            }
+        }
+        ramsey_coloring(palette, s, color, r) = forall(e: FiniteSet[Nat]) {
+            ramsey_edge(s, r, e) implies palette.contains(color(e))
+        }
+        ramsey_coloring(palette, s, color, r)
+    }
+}
+
+/// Removing a point can only shrink a set.
+theorem ramsey_remove_subset(m: Set[Nat], x: Nat) {
+    m.remove(x).subset(m)
+} by {
+    forall(y: Nat) {
+        remove_contains_eq(m, x, y)
+        m.remove(x).contains(y) implies m.contains(y)
+    }
+    subset_contains_eq(m.remove(x), m)
+}
+
+/// Adding back the distinguished point increases the size by exactly one.
+theorem ramsey_extend_edge(m: Set[Nat], r: Nat, x: Nat, e: FiniteSet[Nat]) {
+    m.contains(x) and ramsey_edge(m.remove(x), r, e) implies ramsey_edge(m, r.suc, fs_insert(e, x))
+} by {
+    if m.contains(x) and ramsey_edge(m.remove(x), r, e) {
+        e.underlying_set.subset(m.remove(x))
+        subset_contains(e.underlying_set, m.remove(x), x)
+        remove_does_not_contain(m, x)
+        not e.underlying_set.contains(x)
+        not e.contains(x)
+        fs_card_insert_of_not_contains(e, x)
+        fs_card(e) = r
+        add_one_right(r)
+        fs_card(fs_insert(e, x)) = r.suc
+        ramsey_remove_subset(m, x)
+        subset_trans(e.underlying_set, m.remove(x), m)
+        e.underlying_set.subset(m)
+        forall(y: Nat) {
+            fs_insert_contains_eq(e, x, y)
+            subset_contains(e.underlying_set, m, y)
+            e.contains(y) implies m.contains(y)
+            if fs_insert(e, x).contains(y) {
+                y = x or e.contains(y)
+                m.contains(y)
+            }
+            fs_insert(e, x).underlying_set.contains(y) implies m.contains(y)
+        }
+        subset_contains_eq(fs_insert(e, x).underlying_set, m)
+        fs_insert(e, x).underlying_set.subset(m)
+        ramsey_edge(m, r.suc, fs_insert(e, x))
+    }
+}
+
+/// Fixing one point reduces the edge size by one, with the same palette.
+theorem ramsey_link_coloring[C](palette: FiniteSet[C], m: Set[Nat], color: FiniteSet[Nat] -> C,
+    r: Nat, x: Nat) {
+    ramsey_coloring(palette, m, color, r.suc) and m.contains(x) implies
+        ramsey_coloring(palette, m.remove(x), ramsey_link(color, x), r)
+} by {
+    if ramsey_coloring(palette, m, color, r.suc) and m.contains(x) {
+        forall(e: FiniteSet[Nat]) {
+            if ramsey_edge(m.remove(x), r, e) {
+                ramsey_extend_edge(m, r, x, e)
+                ramsey_edge(m, r.suc, fs_insert(e, x))
+                ramsey_color_at(palette, m, color, r.suc, fs_insert(e, x))
+                palette.contains(color(fs_insert(e, x)))
+                ramsey_link(color, x, e) = color(fs_insert(e, x))
+                palette.contains(ramsey_link(color, x, e))
+            }
+        }
+        ramsey_coloring(palette, m.remove(x), ramsey_link(color, x), r) = forall(e: FiniteSet[Nat]) {
+            ramsey_edge(m.remove(x), r, e) implies palette.contains(ramsey_link(color, x, e))
+        }
+        ramsey_coloring(palette, m.remove(x), ramsey_link(color, x), r)
+    }
+}

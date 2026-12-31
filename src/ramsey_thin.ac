@@ -1,0 +1,91 @@
+from nat import Nat
+from finite_set import FiniteSet, fs_insert
+from data.basic.set import Set, set_image
+from data.finite.finite_set_card import fs_card
+from ramsey_pigeonhole import ramsey_infinite_pigeonhole, ramsey_infinite_image
+from ramsey_chain import ramsey_nested, ramsey_nested_later, ramsey_nested_injective, ramsey_nested_image
+from ramsey_edges import ramsey_link, ramsey_edge, ramsey_constant, ramsey_constant_at
+from ramsey_sequence import ramsey_stable, ramsey_stable_at
+from ramsey_extract import ramsey_extract
+
+/// Take the first selected vertex of an edge. All its other vertices lie in the next pool,
+/// so the link color there determines the color of the whole edge.
+theorem ramsey_first_color[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat,
+    pool: Nat -> Set[Nat], f: Nat -> Nat, shade: Nat -> C, s: Set[Nat], c: C, e: FiniteSet[Nat]) {
+    ramsey_stable(palette, color, r, pool, f, shade) and ramsey_nested(pool, f) and
+        (forall(i: Nat) { s.contains(i) implies shade(i) = c }) and
+        ramsey_edge(set_image(s, f), r.suc, e) implies color(e) = c
+} by {
+    if ramsey_stable(palette, color, r, pool, f, shade) and ramsey_nested(pool, f) and
+        (forall(i: Nat) { s.contains(i) implies shade(i) = c }) and ramsey_edge(set_image(s, f), r.suc, e) {
+        define tail(i: Nat) -> Set[Nat] { pool(i.suc) }
+        forall(i: Nat, j: Nat) {
+            ramsey_nested_later(pool, f, i, j)
+            tail(i) = pool(i.suc)
+            i < j implies tail(i).contains(f(j))
+        }
+        e.underlying_set.subset(set_image(s, f))
+        fs_card(e) = r.suc
+        ramsey_extract(f, tail, s, e, r)
+        let (i: Nat, d: FiniteSet[Nat]) satisfy {
+            s.contains(i) and d.underlying_set.subset(tail(i)) and fs_card(d) = r and fs_insert(d, f(i)) = e
+        }
+        tail(i) = pool(i.suc)
+        d.underlying_set.subset(pool(i.suc))
+        ramsey_edge(pool(i.suc), r, d)
+        shade(i) = c
+        ramsey_stable_at(palette, color, r, pool, f, shade, i)
+        ramsey_constant(pool(i.suc), ramsey_link(color, f(i)), r, shade(i))
+        ramsey_constant_at(pool(i.suc), ramsey_link(color, f(i)), r, shade(i), d)
+        ramsey_link(color, f(i), d) = shade(i)
+        ramsey_link(color, f(i), d) = color(fs_insert(d, f(i)))
+        color(e) = c
+    }
+}
+
+/// Select infinitely many indices with a common shade. No vertex repeats, so the
+/// image of those indices is an infinite homogeneous subset of the original pool.
+theorem ramsey_thin[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat,
+    pool: Nat -> Set[Nat], f: Nat -> Nat, shade: Nat -> C) {
+    ramsey_stable(palette, color, r, pool, f, shade) implies exists(h: Set[Nat], c: C) {
+        h.is_infinite and h.subset(pool(Nat.0)) and palette.contains(c) and ramsey_constant(h, color, r.suc, c)
+    }
+} by {
+    if ramsey_stable(palette, color, r, pool, f, shade) {
+        forall(i: Nat) {
+            ramsey_stable_at(palette, color, r, pool, f, shade, i)
+            pool(i.suc).subset(pool(i)) and pool(i).contains(f(i)) and not pool(i.suc).contains(f(i))
+        }
+        ramsey_nested(pool, f) = forall(i: Nat) {
+            pool(i.suc).subset(pool(i)) and pool(i).contains(f(i)) and not pool(i.suc).contains(f(i))
+        }
+        ramsey_nested(pool, f)
+        forall(i: Nat) {
+            ramsey_stable_at(palette, color, r, pool, f, shade, i)
+            palette.contains(shade(i))
+        }
+        ramsey_infinite_pigeonhole(palette, shade)
+        let (c: C, s: Set[Nat]) satisfy {
+            palette.contains(c) and s.is_infinite and forall(i: Nat) { s.contains(i) implies shade(i) = c }
+        }
+        ramsey_nested_injective(pool, f)
+        (forall(i: Nat, j: Nat) { f(i) = f(j) implies i = j })
+        ramsey_infinite_image(f, s)
+        set_image(s, f).is_infinite
+        ramsey_nested_image(pool, f, s)
+        set_image(s, f).subset(pool(Nat.0))
+        forall(e: FiniteSet[Nat]) {
+            if ramsey_edge(set_image(s, f), r.suc, e) {
+                ramsey_first_color(palette, color, r, pool, f, shade, s, c, e)
+                color(e) = c
+            }
+        }
+        ramsey_constant(set_image(s, f), color, r.suc, c) = forall(e: FiniteSet[Nat]) {
+            ramsey_edge(set_image(s, f), r.suc, e) implies color(e) = c
+        }
+        ramsey_constant(set_image(s, f), color, r.suc, c)
+        exists(h: Set[Nat], a: C) {
+            h.is_infinite and h.subset(pool(Nat.0)) and palette.contains(a) and ramsey_constant(h, color, r.suc, a)
+        }
+    }
+}

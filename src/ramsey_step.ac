@@ -1,0 +1,115 @@
+from nat import Nat
+from data.basic.set import Set, subset_trans, subset_contains, remove_does_not_contain
+from data.basic.witness import choose_or_default, choose_or_default_spec
+from finite_set import FiniteSet
+from ramsey_edges import ramsey_coloring, ramsey_constant, ramsey_link,
+    ramsey_link_coloring, ramsey_remove_subset
+from ramsey_pigeonhole import ramsey_pick
+
+/// Induct on the edge size with the palette fixed but the coloring and domain arbitrary.
+define ramsey_statement[C](palette: FiniteSet[C], r: Nat) -> Bool {
+    forall(m: Set[Nat], color: FiniteSet[Nat] -> C) {
+        m.is_infinite and ramsey_coloring(palette, m, color, r) implies
+            exists(s: Set[Nat], c: C) {
+                s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, r, c)
+            }
+    }
+}
+
+/// Apply the induction hypothesis to a particular set and coloring.
+theorem ramsey_apply[C](palette: FiniteSet[C], r: Nat, m: Set[Nat], color: FiniteSet[Nat] -> C) {
+    ramsey_statement(palette, r) and m.is_infinite and ramsey_coloring(palette, m, color, r) implies
+        exists(s: Set[Nat], c: C) {
+            s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, r, c)
+        }
+} by {
+    ramsey_statement(palette, r) = forall(t: Set[Nat], g: FiniteSet[Nat] -> C) {
+        t.is_infinite and ramsey_coloring(palette, t, g, r) implies
+            exists(s: Set[Nat], c: C) {
+                s.is_infinite and s.subset(t) and palette.contains(c) and ramsey_constant(s, g, r, c)
+            }
+    }
+}
+
+/// One choice in the nested sequence used in the successor case.
+structure RamseyStep[C] {
+    /// The selected vertex.
+    vertex: Nat
+    /// Infinite pool reserved for all subsequent choices.
+    tail: Set[Nat]
+    /// Common color of edges formed from this vertex and r points in the tail.
+    shade: C
+}
+
+/// The tail omits the chosen vertex, and its r-subsets are homogeneous in the link.
+define ramsey_good_step[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat,
+    m: Set[Nat], t: RamseyStep[C]) -> Bool {
+    m.contains(t.vertex) and t.tail.is_infinite and t.tail.subset(m) and not t.tail.contains(t.vertex) and
+        palette.contains(t.shade) and ramsey_constant(t.tail, ramsey_link(color, t.vertex), r, t.shade)
+}
+
+/// The six properties available at each choice.
+theorem ramsey_good_step_eq[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C,
+    r: Nat, m: Set[Nat], t: RamseyStep[C]) {
+    ramsey_good_step(palette, color, r, m, t) = (
+        m.contains(t.vertex) and t.tail.is_infinite and t.tail.subset(m) and not t.tail.contains(t.vertex) and
+        palette.contains(t.shade) and ramsey_constant(t.tail, ramsey_link(color, t.vertex), r, t.shade)
+    )
+}
+
+/// Apply the smaller theorem to the link of a single vertex, excluding that vertex from the tail.
+theorem ramsey_step_exists[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat, m: Set[Nat]) {
+    ramsey_statement(palette, r) and m.is_infinite and ramsey_coloring(palette, m, color, r.suc) implies
+        exists(t: RamseyStep[C]) { ramsey_good_step(palette, color, r, m, t) }
+} by {
+    if ramsey_statement(palette, r) and m.is_infinite and ramsey_coloring(palette, m, color, r.suc) {
+        ramsey_pick(m)
+        let x: Nat satisfy { m.contains(x) and m.remove(x).is_infinite }
+        ramsey_link_coloring(palette, m, color, r, x)
+        ramsey_coloring(palette, m.remove(x), ramsey_link(color, x), r)
+        ramsey_apply(palette, r, m.remove(x), ramsey_link(color, x))
+        let (s: Set[Nat], c: C) satisfy {
+            s.is_infinite and s.subset(m.remove(x)) and palette.contains(c) and
+                ramsey_constant(s, ramsey_link(color, x), r, c)
+        }
+        ramsey_remove_subset(m, x)
+        subset_trans(s, m.remove(x), m)
+        s.subset(m)
+        remove_does_not_contain(m, x)
+        subset_contains(s, m.remove(x), x)
+        not s.contains(x)
+        let t = RamseyStep.new(x, s, c)
+        t.vertex = x
+        t.tail = s
+        t.shade = c
+        m.contains(t.vertex)
+        t.tail.is_infinite
+        t.tail.subset(m)
+        not t.tail.contains(t.vertex)
+        palette.contains(t.shade)
+        ramsey_constant(t.tail, ramsey_link(color, t.vertex), r, t.shade)
+        ramsey_good_step_eq(palette, color, r, m, t)
+        ramsey_good_step(palette, color, r, m, t)
+        exists(u: RamseyStep[C]) { ramsey_good_step(palette, color, r, m, u) }
+    }
+}
+
+/// A total choice function. The fallback is never used on a valid infinite pool.
+define ramsey_choose[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat, m: Set[Nat]) -> RamseyStep[C] {
+    choose_or_default(ramsey_good_step(palette, color, r, m), RamseyStep.new(Nat.0, m, color(FiniteSet.empty[Nat])))
+}
+
+/// The chosen step satisfies all the invariants on every admissible pool.
+theorem ramsey_choose_spec[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat, m: Set[Nat]) {
+    ramsey_statement(palette, r) and m.is_infinite and ramsey_coloring(palette, m, color, r.suc) implies
+        ramsey_good_step(palette, color, r, m, ramsey_choose(palette, color, r, m))
+} by {
+    if ramsey_statement(palette, r) and m.is_infinite and ramsey_coloring(palette, m, color, r.suc) {
+        ramsey_step_exists(palette, color, r, m)
+        exists(t: RamseyStep[C]) { ramsey_good_step(palette, color, r, m, t) }
+        let fallback = RamseyStep.new(Nat.0, m, color(FiniteSet.empty[Nat]))
+        choose_or_default_spec(ramsey_good_step(palette, color, r, m), fallback)
+        ramsey_choose(palette, color, r, m) = choose_or_default(ramsey_good_step(palette, color, r, m), fallback)
+        ramsey_good_step(palette, color, r, m, ramsey_choose(palette, color, r, m))
+    }
+}

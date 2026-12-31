@@ -1,0 +1,158 @@
+// Pass from the list version of finite Ramsey's theorem to complete graphs
+// on the first n natural numbers. The witness lists need no relabelling.
+
+from nat import Nat, lte_ref
+from list import List, length_range, lt_of_range_contains, range_is_unique
+from data.basic.logic import exists_intro
+from data.nat.nat_range_set import range_set, range_set_contains
+from combinatorics import binom
+from graph.simple_graph import complete_graph, complete_graph_adj_iff_ne
+from graph.ramsey import is_edge_2_coloring, edge_2_coloring_comm
+from graph.ramsey_numbers import ramsey_number_upper, has_red_clique, has_blue_clique,
+    clique_members, clique_pairwise_red, clique_pairwise_blue
+from graph.ramsey_deep import ramsey_binom_bound
+from ramsey_finite import edge_symmetric, inside, inside_apply, mono, mono_apply,
+    found, found_witness, list_bound, list_bound_apply
+from ramsey_binomial import binomial_list_bound
+
+numerals Nat
+
+/// A colouring of the complete graph is symmetric on every pair.
+lemma complete_symmetric(c: (Nat, Nat) -> Bool) {
+    is_edge_2_coloring(complete_graph[Nat], c) implies edge_symmetric(c)
+} by {
+    if is_edge_2_coloring(complete_graph[Nat], c) {
+        forall(x: Nat, y: Nat) {
+            if x != y {
+                complete_graph_adj_iff_ne[Nat](x, y)
+                complete_graph[Nat].adj(x, y)
+                edge_2_coloring_comm(complete_graph[Nat], c, x, y)
+                c(x, y) = c(y, x)
+            }
+            c(x, y) = c(y, x)
+        }
+        edge_symmetric(c)
+    }
+}
+
+/// Membership in the vertex list implies membership in its underlying set.
+lemma range_clique_members(xs: List[Nat], n: Nat) {
+    inside(xs, n.range) implies clique_members(xs, range_set(n))
+} by {
+    if inside(xs, n.range) {
+        forall(x: Nat) {
+            if xs.contains(x) {
+                inside_apply(xs, n.range, x)
+                n.range.contains(x)
+                lt_of_range_contains(n, x)
+                x < n
+                range_set_contains(n, x)
+                range_set(n).contains(x)
+            }
+        }
+        clique_members(xs, range_set(n))
+    }
+}
+
+/// A red witness in the vertex list is a red clique in the complete graph.
+lemma red_witness(c: (Nat, Nat) -> Bool, n: Nat, k: Nat) {
+    found(c, n.range, true, k) implies has_red_clique(c, range_set(n), k)
+} by {
+    if found(c, n.range, true, k) {
+        found_witness(c, n.range, true, k)
+        let (xs: List[Nat]) satisfy {
+            xs.length = k and xs.is_unique and inside(xs, n.range) and mono(c, xs, true)
+        }
+        range_clique_members(xs, n)
+        clique_members(xs, range_set(n))
+        forall(x: Nat, y: Nat) {
+            if xs.contains(x) and xs.contains(y) {
+                if x != y {
+                    mono(c, xs, true)
+                    mono_apply(c, xs, true, x, y)
+                    c(x, y)
+                }
+            }
+        }
+        clique_pairwise_red(c, xs)
+        exists_intro(function(ys: List[Nat]) {
+            ys.length = k and ys.is_unique and clique_members(ys, range_set(n)) and clique_pairwise_red(c, ys)
+        }, xs)
+        exists(ys: List[Nat]) {
+            ys.length = k and ys.is_unique and clique_members(ys, range_set(n)) and clique_pairwise_red(c, ys)
+        }
+        has_red_clique(c, range_set(n), k)
+    }
+}
+
+/// A blue witness in the vertex list is a blue clique in the complete graph.
+lemma blue_witness(c: (Nat, Nat) -> Bool, n: Nat, k: Nat) {
+    found(c, n.range, false, k) implies has_blue_clique(c, range_set(n), k)
+} by {
+    if found(c, n.range, false, k) {
+        found_witness(c, n.range, false, k)
+        let (xs: List[Nat]) satisfy {
+            xs.length = k and xs.is_unique and inside(xs, n.range) and mono(c, xs, false)
+        }
+        range_clique_members(xs, n)
+        clique_members(xs, range_set(n))
+        forall(x: Nat, y: Nat) {
+            if xs.contains(x) and xs.contains(y) {
+                if x != y {
+                    mono(c, xs, false)
+                    mono_apply(c, xs, false, x, y)
+                    not c(x, y)
+                }
+            }
+        }
+        clique_pairwise_blue(c, xs)
+        exists_intro(function(ys: List[Nat]) {
+            ys.length = k and ys.is_unique and clique_members(ys, range_set(n)) and clique_pairwise_blue(c, ys)
+        }, xs)
+        exists(ys: List[Nat]) {
+            ys.length = k and ys.is_unique and clique_members(ys, range_set(n)) and clique_pairwise_blue(c, ys)
+        }
+        has_blue_clique(c, range_set(n), k)
+    }
+}
+
+/// Specialize the list bound to a complete graph on n vertices.
+theorem list_bound_to_graph(k: Nat, l: Nat, n: Nat) {
+    list_bound(k, l, n) implies ramsey_number_upper(k, l, n)
+} by {
+    if list_bound(k, l, n) {
+        forall(c: (Nat, Nat) -> Bool) {
+            if is_edge_2_coloring(complete_graph[Nat], c) {
+                complete_symmetric(c)
+                edge_symmetric(c)
+                range_is_unique(n)
+                n.range.is_unique
+                length_range(n)
+                n.range.length = n
+                lte_ref(n)
+                n <= n.range.length
+                list_bound_apply(k, l, n, c, n.range)
+                if found(c, n.range, true, k) {
+                    red_witness(c, n, k)
+                    has_red_clique(c, range_set(n), k)
+                } else {
+                    found(c, n.range, false, l)
+                    blue_witness(c, n, l)
+                    has_blue_clique(c, range_set(n), l)
+                }
+            }
+        }
+        ramsey_number_upper(k, l, n)
+    }
+}
+
+/// Finite Ramsey theorem for two colours. The classical binomial bound
+/// suffices for all positive clique sizes. Empty cliques cover zero sizes.
+theorem ramsey_general_bound(k: Nat, l: Nat) {
+    ramsey_binom_bound(k, l)
+} by {
+    binomial_list_bound(k, l)
+    list_bound(k, l, (k + l - 2).binom(k - 1))
+    list_bound_to_graph(k, l, (k + l - 2).binom(k - 1))
+    ramsey_number_upper(k, l, (k + l - 2).binom(k - 1))
+}

@@ -1,5 +1,6 @@
 /// Public interface for graph theory.
 
+from combinatorics import binom
 from data.basic.functions import binary_function_extensionality, compose,
     compose_injective_fn, identity_fn, injective_fn_ne, is_injective_fn,
     is_left_inverse_fn, left_inverse_fn_imp_injective_fn
@@ -355,4 +356,66 @@ theorem three_edges_from_zero_share_color_witness(color: (Nat, Nat) -> Bool) {
         and x != y and x != z and y != z
         and color(Nat.0, x) = color(Nat.0, y) and color(Nat.0, y) = color(Nat.0, z)
     }
+}
+
+/// All members of the list lie in `s`.
+define clique_members[V](xs: List[V], s: FiniteSet[V]) -> Bool {
+    forall(x: V) {
+        xs.contains(x) implies s.contains(x)
+    }
+}
+
+/// Any two members of the list are the same element or red-joined.
+define clique_pairwise_red[V](color: (V, V) -> Bool, xs: List[V]) -> Bool {
+    forall(x: V, y: V) {
+        xs.contains(x) and xs.contains(y) implies (x = y or color(x, y))
+    }
+}
+
+/// Any two members of the list are the same element or blue-joined.
+define clique_pairwise_blue[V](color: (V, V) -> Bool, xs: List[V]) -> Bool {
+    forall(x: V, y: V) {
+        xs.contains(x) and xs.contains(y) implies (x = y or not color(x, y))
+    }
+}
+
+/// A red clique of size k: k distinct elements of `s`, pairwise joined by red edges.
+///
+/// The clique is witnessed by a list of k distinct members of `s` satisfying
+/// `clique_members` (all members lie in `s`) and `clique_pairwise_red` (every
+/// two members are the same element or red-joined; with `xs.is_unique` this
+/// says precisely that any two distinct members are red-joined).
+define has_red_clique[V](color: (V, V) -> Bool, s: FiniteSet[V], k: Nat) -> Bool {
+    exists(xs: List[V]) {
+        xs.length = k and xs.is_unique and clique_members(xs, s) and clique_pairwise_red(color, xs)
+    }
+}
+
+/// A blue clique of size k: k distinct elements of `s`, pairwise joined by blue edges.
+/// A blue clique of size k: k distinct elements of `s`, pairwise joined by blue edges.
+define has_blue_clique[V](color: (V, V) -> Bool, s: FiniteSet[V], k: Nat) -> Bool {
+    exists(xs: List[V]) {
+        xs.length = k and xs.is_unique and clique_members(xs, s) and clique_pairwise_blue(color, xs)
+    }
+}
+
+/// The Ramsey number bound R(k, l) <= n: every red/blue 2-coloring of the
+/// complete graph on `n` vertices has a red clique of size `k` or a blue
+/// clique of size `l`.
+define ramsey_number_upper(k: Nat, l: Nat, n: Nat) -> Bool {
+    forall(color: (Nat, Nat) -> Bool) {
+        is_edge_2_coloring(complete_graph[Nat], color) implies
+        (has_red_clique(color, range_set(n), k) or has_blue_clique(color, range_set(n), l))
+    }
+}
+
+/// The general upper bound R(k, l) <= C(k + l - 2, k - 1), in predicate form.
+define ramsey_binom_bound(k: Nat, l: Nat) -> Bool {
+    ramsey_number_upper(k, l, (k + l - Nat.2).binom(k - Nat.1))
+}
+
+/// Finite Ramsey theorem for two colours. The classical binomial bound
+/// suffices for all positive clique sizes. Empty cliques cover zero sizes.
+theorem ramsey_general_bound(k: Nat, l: Nat) {
+    ramsey_binom_bound(k, l)
 }
