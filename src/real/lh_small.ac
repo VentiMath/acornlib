@@ -1,0 +1,61 @@
+from real.real_base import Real, abs_not_neg, abs_gte_zero, not_lt_imp_gte, gt_imp_not_lte,
+    pos_gt_zero, neg_zero, add_zero_right
+from real.real_seq import abs_lt_imp_close_to_zero
+from real.real_ring import mul_abs, real_mul_comm, lte_mul_nonneg_right, mul_zero_right
+from real.real_field import mul_div_cancel, div_lt_mul_pos
+
+/// A small numerator gives a small ratio at a fixed nonzero denominator.
+theorem lh_small_zero(c: Real, y: Real, eta: Real) {
+    y != Real.0 and eta.is_positive and c.is_close(Real.0, eta * y.abs) implies
+        (c / y).abs < eta
+} by {
+    if y != Real.0 and eta.is_positive and c.is_close(Real.0, eta * y.abs) {
+        (c - Real.0).abs < eta * y.abs
+        neg_zero
+        add_zero_right(c)
+        c - Real.0 = c
+        c.abs < eta * y.abs
+        mul_div_cancel(c, y)
+        y * (c / y) = c
+        mul_abs(y, c / y)
+        y.abs * (c / y).abs = c.abs
+        real_mul_comm(y.abs, (c / y).abs)
+        (c / y).abs * y.abs = c.abs
+        if not (c / y).abs < eta {
+            not_lt_imp_gte((c / y).abs, eta)
+            eta <= (c / y).abs
+            abs_not_neg(y)
+            lte_mul_nonneg_right(eta, (c / y).abs, y.abs)
+            eta * y.abs <= (c / y).abs * y.abs
+            eta * y.abs <= c.abs
+            gt_imp_not_lte(eta * y.abs, c.abs)
+            false
+        }
+        (c / y).abs < eta
+    }
+}
+
+/// A sufficiently large absolute denominator gives a small ratio for any fixed numerator.
+theorem lh_small_infinity(c: Real, y: Real, eta: Real) {
+    eta.is_positive and c.abs / eta < y.abs implies y != Real.0 and (c / y).abs < eta
+} by {
+    if eta.is_positive and c.abs / eta < y.abs {
+        pos_gt_zero(eta)
+        eta > Real.0
+        div_lt_mul_pos(c.abs, eta, y.abs)
+        c.abs < eta * y.abs
+        if y = Real.0 {
+            y.abs = Real.0
+            mul_zero_right(eta)
+            c.abs < Real.0
+            abs_gte_zero(c)
+            false
+        }
+        y != Real.0
+        abs_lt_imp_close_to_zero(c, eta * y.abs)
+        c.is_close(Real.0, eta * y.abs)
+        lh_small_zero(c, y, eta)
+        (c / y).abs < eta
+        y != Real.0 and (c / y).abs < eta
+    }
+}

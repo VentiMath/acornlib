@@ -1,0 +1,87 @@
+from data.basic.function_algebra import pointwise_add, pointwise_mul
+from order_set import closed_interval_set
+from real.continuity_base import Real, continuous_at
+from real.continuity_composition import constant_function_is_continuous_at
+from real.continuity_pointwise import continuous_at_pointwise_add
+from real.continuity_pointwise_mul import continuous_at_pointwise_mul
+from real.derivative_basic import has_derivative_at
+from real.derivative_linear import derivative_pointwise_linear_combination
+from real.lhopital import cauchy_combination, cauchy_combination_derivative,
+    cauchy_combination_eq_pointwise
+from real.mean_value import continuous_on_closed, is_derivative_on_open
+from real.real_ring import mul_neg_left
+
+/// Continuity of the Cauchy combination depends only on continuity on [a, b].
+theorem lh_combination_continuous(f: Real -> Real, g: Real -> Real, a: Real, b: Real) {
+    continuous_on_closed(f, a, b) and continuous_on_closed(g, a, b)
+    implies continuous_on_closed(cauchy_combination(f, g, a, b), a, b)
+} by {
+    if continuous_on_closed(f, a, b) and continuous_on_closed(g, a, b) {
+        cauchy_combination_eq_pointwise(f, g, a, b)
+        forall(x: Real) {
+            if closed_interval_set(a, b).contains(x) {
+                continuous_on_closed(g, a, b) = forall(y: Real) {
+                    closed_interval_set(a, b).contains(y) implies continuous_at(g, y)
+                }
+                continuous_on_closed(f, a, b) = forall(y: Real) {
+                    closed_interval_set(a, b).contains(y) implies continuous_at(f, y)
+                }
+                continuous_at(g, x)
+                continuous_at(f, x)
+                constant_function_is_continuous_at(f(b) - f(a), x)
+                constant_function_is_continuous_at(-(g(b) - g(a)), x)
+                continuous_at_pointwise_mul(constant[Real, Real](f(b) - f(a)), g, x)
+                continuous_at_pointwise_mul(constant[Real, Real](-(g(b) - g(a))), f, x)
+                continuous_at(pointwise_mul(constant[Real, Real](f(b) - f(a)), g), x)
+                continuous_at(pointwise_mul(constant[Real, Real](-(g(b) - g(a))), f), x)
+                continuous_at_pointwise_add(
+                    pointwise_mul(constant[Real, Real](f(b) - f(a)), g),
+                    pointwise_mul(constant[Real, Real](-(g(b) - g(a))), f), x)
+                continuous_at(pointwise_add(
+                    pointwise_mul(constant[Real, Real](f(b) - f(a)), g),
+                    pointwise_mul(constant[Real, Real](-(g(b) - g(a))), f)), x)
+                continuous_at(cauchy_combination(f, g, a, b), x)
+            }
+        }
+        continuous_on_closed(cauchy_combination(f, g, a, b), a, b)
+    }
+}
+
+/// Only interior derivatives enter the derivative of the Cauchy combination.
+theorem lh_combination_derivative(f: Real -> Real, g: Real -> Real,
+    df: Real -> Real, dg: Real -> Real, a: Real, b: Real) {
+    is_derivative_on_open(f, df, a, b) and is_derivative_on_open(g, dg, a, b)
+    implies is_derivative_on_open(cauchy_combination(f, g, a, b),
+        cauchy_combination_derivative(f, g, df, dg, a, b), a, b)
+} by {
+    if is_derivative_on_open(f, df, a, b) and is_derivative_on_open(g, dg, a, b) {
+        cauchy_combination_eq_pointwise(f, g, a, b)
+        forall(x: Real) {
+            if a < x and x < b {
+                is_derivative_on_open(f, df, a, b) = forall(y: Real) {
+                    a < y and y < b implies has_derivative_at(f, y, df(y))
+                }
+                is_derivative_on_open(g, dg, a, b) = forall(y: Real) {
+                    a < y and y < b implies has_derivative_at(g, y, dg(y))
+                }
+                has_derivative_at(f, x, df(x))
+                has_derivative_at(g, x, dg(x))
+                derivative_pointwise_linear_combination(f(b) - f(a), -(g(b) - g(a)),
+                    g, f, x, dg(x), df(x))
+                has_derivative_at(pointwise_add(
+                    pointwise_mul(constant[Real, Real](f(b) - f(a)), g),
+                    pointwise_mul(constant[Real, Real](-(g(b) - g(a))), f)), x,
+                    (f(b) - f(a)) * dg(x) + -(g(b) - g(a)) * df(x))
+                mul_neg_left(g(b) - g(a), df(x))
+                cauchy_combination_derivative(f, g, df, dg, a, b, x) =
+                    (f(b) - f(a)) * dg(x) - (g(b) - g(a)) * df(x)
+                cauchy_combination_derivative(f, g, df, dg, a, b, x) =
+                    (f(b) - f(a)) * dg(x) + -(g(b) - g(a)) * df(x)
+                has_derivative_at(cauchy_combination(f, g, a, b), x,
+                    cauchy_combination_derivative(f, g, df, dg, a, b, x))
+            }
+        }
+        is_derivative_on_open(cauchy_combination(f, g, a, b),
+            cauchy_combination_derivative(f, g, df, dg, a, b), a, b)
+    }
+}

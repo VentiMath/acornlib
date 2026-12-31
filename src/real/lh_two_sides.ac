@@ -1,0 +1,202 @@
+from data.basic.functions import compose
+from nat import Nat
+from order import lt_or_lte, lt_or_eq_of_lte
+from real.continuity_base import Real, add_real_eps_between
+from real.real_base import lt_add_left, lt_add_converse, close_imp_bounds, lt_trans
+from real.real_seq import converges_to, tail_bound, tail_bound_implies_is_close, eps_smaller_than_both
+from real.lh_limits import lh_between, lh_limit
+from real.lh_interval import lh_direction, lh_reverse
+from real.lhopital import limit_at
+
+/// A sufficiently small punctured neighborhood lies in the union of the two segments.
+theorem lh_punctured(a: Real, u: Real, v: Real) {
+    u < a and a < v implies exists(d: Real) {
+        d.is_positive and forall(x: Real) {
+            x != a and x.is_close(a, d) implies lh_between(a, u, x) or lh_between(a, v, x)
+        }
+    }
+} by {
+    if u < a and a < v {
+        add_real_eps_between(u, a)
+        let p: Real satisfy { p.is_positive and u + p < a }
+        add_real_eps_between(a, v)
+        let q: Real satisfy { q.is_positive and a + q < v }
+        eps_smaller_than_both(p, q)
+        let d: Real satisfy { d.is_positive and d < p and d < q }
+        lt_add_left(d, p, u)
+        u + d < u + p
+        lt_trans(u + d, u + p, a)
+        u + d < a
+        lt_add_left(d, q, a)
+        a + d < a + q
+        lt_trans(a + d, a + q, v)
+        a + d < v
+        forall(x: Real) {
+            if x != a and x.is_close(a, d) {
+                close_imp_bounds(x, a, d)
+                if x < a {
+                    a < x + d
+                    lt_trans(u + d, a, x + d)
+                    u + d < x + d
+                    lt_add_converse(u, x, d)
+                    u < x
+                    u < x and x < a
+                    lh_between(a, u, x)
+                } else {
+                    lt_or_lte(x, a)
+                    a <= x
+                    lt_or_eq_of_lte(a, x)
+                    a < x
+                    x < a + d
+                    lt_trans(x, a + d, v)
+                    x < v
+                    a < x and x < v
+                    lh_between(a, v, x)
+                }
+                lh_between(a, u, x) or lh_between(a, v, x)
+            }
+        }
+        d.is_positive and forall(x: Real) {
+            x != a and x.is_close(a, d) implies lh_between(a, u, x) or lh_between(a, v, x)
+        }
+        exists(delta: Real) {
+            delta.is_positive and forall(x: Real) {
+                x != a and x.is_close(a, delta) implies lh_between(a, u, x) or lh_between(a, v, x)
+            }
+        }
+    }
+}
+
+/// Equal limits from both sides give a single tolerance on the punctured interval.
+theorem lh_join_radius(f: Real -> Real, a: Real, left: Real, right: Real, l: Real, eps: Real) {
+    left < a and a < right and lh_limit(f, a, left, l) and lh_limit(f, a, right, l) and
+        eps.is_positive implies exists(d: Real) {
+            d.is_positive and forall(x: Real) { x != a and x.is_close(a, d) implies f(x).is_close(l, eps) }
+        }
+} by {
+    if left < a and a < right and lh_limit(f, a, left, l) and lh_limit(f, a, right, l) and eps.is_positive {
+        lh_limit(f, a, left, l) = forall(e: Real) {
+            e.is_positive implies exists(r: Real) {
+                lh_between(a, left, r) and forall(x: Real) { lh_between(a, r, x) implies f(x).is_close(l, e) }
+            }
+        }
+        lh_limit(f, a, right, l) = forall(e: Real) {
+            e.is_positive implies exists(r: Real) {
+                lh_between(a, right, r) and forall(x: Real) { lh_between(a, r, x) implies f(x).is_close(l, e) }
+            }
+        }
+        let u: Real satisfy {
+            lh_between(a, left, u) and forall(x: Real) { lh_between(a, u, x) implies f(x).is_close(l, eps) }
+        }
+        let v: Real satisfy {
+            lh_between(a, right, v) and forall(x: Real) { lh_between(a, v, x) implies f(x).is_close(l, eps) }
+        }
+        lh_between(a, left, u)
+        lh_reverse(a, left, u)
+        lh_between(left, a, u)
+        left < a
+        lh_direction(left, a, u)
+        u < a
+        lh_between(a, right, v)
+        a < right
+        lh_direction(a, right, v)
+        a < v
+        lh_punctured(a, u, v)
+        let d: Real satisfy {
+            d.is_positive and forall(x: Real) {
+                x != a and x.is_close(a, d) implies lh_between(a, u, x) or lh_between(a, v, x)
+            }
+        }
+        forall(x: Real) {
+            if x != a and x.is_close(a, d) {
+                lh_between(a, u, x) or lh_between(a, v, x)
+                if lh_between(a, u, x) {
+                    (forall(t: Real) { lh_between(a, u, t) implies f(t).is_close(l, eps) })
+                    f(x).is_close(l, eps)
+                } else {
+                    lh_between(a, v, x)
+                    (forall(t: Real) { lh_between(a, v, t) implies f(t).is_close(l, eps) })
+                    f(x).is_close(l, eps)
+                }
+                f(x).is_close(l, eps)
+            }
+        }
+        d.is_positive and forall(x: Real) { x != a and x.is_close(a, d) implies f(x).is_close(l, eps) }
+        exists(delta: Real) {
+            delta.is_positive and forall(x: Real) {
+                x != a and x.is_close(a, delta) implies f(x).is_close(l, eps)
+            }
+        }
+    }
+}
+
+/// A sequence approaching a from either side is eventually inside the common radius.
+theorem lh_join_sequence(f: Real -> Real, a: Real, left: Real, right: Real, l: Real, q: Nat -> Real) {
+    left < a and a < right and lh_limit(f, a, left, l) and lh_limit(f, a, right, l) and
+        (forall(n: Nat) { q(n) != a }) and converges_to(q, a) implies converges_to(compose(f, q), l)
+} by {
+    converges_to(q, a) = forall(delta: Real) {
+        delta.is_positive implies exists(n: Nat) { tail_bound(q, a, n, delta) }
+    }
+    converges_to(compose(f, q), l) = forall(e: Real) {
+        e.is_positive implies exists(n: Nat) { tail_bound(compose(f, q), l, n, e) }
+    }
+    if not converges_to(compose(f, q), l) {
+        let eps: Real satisfy {
+            eps.is_positive and forall(n: Nat) { not tail_bound(compose(f, q), l, n, eps) }
+        }
+        if eps.is_positive {
+            lh_join_radius(f, a, left, right, l, eps)
+            let d: Real satisfy {
+                d.is_positive and forall(x: Real) {
+                    x != a and x.is_close(a, d) implies f(x).is_close(l, eps)
+                }
+            }
+            d.is_positive
+            let m: Nat satisfy { tail_bound(q, a, m, d) }
+            forall(i: Nat) {
+                if m <= i {
+                    tail_bound_implies_is_close(q, a, m, d, i)
+                    q(i).is_close(a, d)
+                    (forall(n: Nat) { q(n) != a })
+                    q(i) != a
+                    (forall(x: Real) { x != a and x.is_close(a, d) implies f(x).is_close(l, eps) })
+                    f(q(i)).is_close(l, eps)
+                    compose(f, q, i) = f(q(i))
+                    compose(f, q, i).is_close(l, eps)
+                }
+            }
+            tail_bound(compose(f, q), l, m, eps)
+            (forall(n: Nat) { not tail_bound(compose(f, q), l, n, eps) })
+            not tail_bound(compose(f, q), l, m, eps)
+            false
+        }
+        false
+    }
+    converges_to(compose(f, q), l)
+}
+
+/// Equal one-sided limits give the same limit along every sequence avoiding a.
+theorem lh_join(f: Real -> Real, a: Real, left: Real, right: Real, l: Real) {
+    left < a and a < right and lh_limit(f, a, left, l) and lh_limit(f, a, right, l) implies limit_at(f, a, l)
+} by {
+    if left < a and a < right and lh_limit(f, a, left, l) and lh_limit(f, a, right, l) {
+        forall(q: Nat -> Real) {
+            if (forall(n: Nat) { q(n) != a }) and converges_to(q, a) {
+                left < a
+                a < right
+                lh_limit(f, a, left, l)
+                lh_limit(f, a, right, l)
+                (forall(n: Nat) { q(n) != a })
+                converges_to(q, a)
+                lh_join_sequence(f, a, left, right, l, q)
+                converges_to(compose(f, q), l)
+            }
+        }
+        limit_at(f, a, l) = forall(q: Nat -> Real) {
+            (forall(n: Nat) { q(n) != a }) and converges_to(q, a)
+                implies converges_to(compose(f, q), l)
+        }
+        limit_at(f, a, l)
+    }
+}

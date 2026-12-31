@@ -1,0 +1,60 @@
+from real.continuity_base import Real
+from real.lh_limits import lh_between, lh_limit, lh_large, lh_secants
+
+theorem lh_near(f: Real -> Real, a: Real, b: Real, l: Real, eps: Real) {
+    lh_limit(f, a, b, l) and eps.is_positive implies
+    exists(r: Real) {
+        lh_between(a, b, r) and
+        forall(x: Real) { lh_between(a, r, x) implies f(x).is_close(l, eps) }
+    }
+} by {
+    if lh_limit(f, a, b, l) and eps.is_positive {
+        lh_limit(f, a, b, l) = forall(e: Real) {
+            e.is_positive implies exists(r: Real) {
+                lh_between(a, b, r) and
+                forall(x: Real) { lh_between(a, r, x) implies f(x).is_close(l, e) }
+            }
+        }
+        exists(r: Real) {
+            lh_between(a, b, r) and
+            forall(x: Real) { lh_between(a, r, x) implies f(x).is_close(l, eps) }
+        }
+    }
+}
+
+theorem lh_grows(g: Real -> Real, a: Real, b: Real, m: Real) {
+    lh_large(g, a, b) implies
+    exists(r: Real) {
+        lh_between(a, b, r) and
+        forall(x: Real) { lh_between(a, r, x) implies m < g(x).abs }
+    }
+} by {
+    if lh_large(g, a, b) {
+        lh_large(g, a, b) = forall(k: Real) {
+            exists(r: Real) {
+                lh_between(a, b, r) and
+                forall(x: Real) { lh_between(a, r, x) implies k < g(x).abs }
+            }
+        }
+        exists(r: Real) {
+            lh_between(a, b, r) and
+            forall(x: Real) { lh_between(a, r, x) implies m < g(x).abs }
+        }
+    }
+}
+
+theorem lh_slope(f: Real -> Real, g: Real -> Real, a: Real, b: Real, l: Real, eta: Real, x: Real, y: Real) {
+    lh_secants(f, g, a, b, l, eta) and lh_between(a, b, x) and lh_between(a, b, y) and x != y implies
+    g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta)
+} by {
+    if lh_secants(f, g, a, b, l, eta) and lh_between(a, b, x) and lh_between(a, b, y) and x != y {
+        lh_secants(f, g, a, b, l, eta) = forall(u: Real, v: Real) {
+            lh_between(a, b, u) and lh_between(a, b, v) and u != v implies
+            g(u) != g(v) and ((f(u) - f(v)) / (g(u) - g(v))).is_close(l, eta)
+        }
+        lh_between(a, b, x) and lh_between(a, b, y) and x != y
+        g(x) != g(y)
+        ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta)
+        g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta)
+    }
+}

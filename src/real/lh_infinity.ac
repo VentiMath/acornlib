@@ -1,0 +1,135 @@
+from real.continuity_base import Real
+from real.real_base import gt_max_imp_gt_left, gt_max_imp_gt_right
+from real.lh_limits import lh_between, lh_large, lh_secants
+from real.lh_interval import lh_order, lh_inside, lh_between_sub
+from real.lh_common import lh_common
+from real.lh_bounds import lh_grows, lh_slope
+from real.lh_small import lh_small_infinity
+from real.lh_witness import lh_witness, lh_select_end
+
+/// A common threshold for two fixed numerators.
+lemma lh_small_pair(u: Real, v: Real, d: Real, eta: Real) {
+    eta.is_positive and (u.abs / eta).max(v.abs / eta) < d.abs implies
+        d != Real.0 and (u / d).abs < eta and (v / d).abs < eta
+} by {
+    if eta.is_positive and (u.abs / eta).max(v.abs / eta) < d.abs {
+        gt_max_imp_gt_left(d.abs, u.abs / eta, v.abs / eta)
+        u.abs / eta < d.abs
+        gt_max_imp_gt_right(d.abs, u.abs / eta, v.abs / eta)
+        v.abs / eta < d.abs
+        lh_small_infinity(u, d, eta)
+        d != Real.0 and (u / d).abs < eta
+        lh_small_infinity(v, d, eta)
+        (v / d).abs < eta
+        d != Real.0 and (u / d).abs < eta and (v / d).abs < eta
+    }
+}
+
+/// Fix y in the interval. For x sufficiently close to a, both f(y) / g(x)
+/// and g(y) / g(x) are small, and x lies strictly between a and y.
+lemma lh_infinity_fixed(f: Real -> Real, g: Real -> Real, a: Real, b: Real,
+    eta: Real, y: Real) {
+    eta.is_positive and lh_large(g, a, b) and lh_between(a, b, y) implies
+    exists(t: Real) {
+        lh_between(a, y, t) and forall(x: Real) {
+            lh_between(a, t, x) implies
+            g(x) != Real.0 and (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+        }
+    }
+} by {
+    if eta.is_positive and lh_large(g, a, b) and lh_between(a, b, y) {
+        let m = (f(y).abs / eta).max(g(y).abs / eta)
+        lh_grows(g, a, b, m)
+        let s: Real satisfy {
+            lh_between(a, b, s) and forall(x: Real) { lh_between(a, s, x) implies m < g(x).abs }
+        }
+        lh_common(a, b, y, s)
+        let t: Real satisfy { lh_between(a, y, t) and lh_between(a, s, t) }
+        forall(x: Real) {
+            if lh_between(a, t, x) {
+                lh_between_sub(a, s, t, x)
+                lh_between(a, s, x)
+                m < g(x).abs
+                (f(y).abs / eta).max(g(y).abs / eta) < g(x).abs
+                lh_small_pair(f(y), g(y), g(x), eta)
+                g(x) != Real.0
+                (f(y) / g(x)).abs < eta
+                (g(y) / g(x)).abs < eta
+                g(x) != Real.0 and (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+            }
+        }
+        exists(u: Real) {
+            lh_between(a, y, u) and forall(x: Real) {
+                lh_between(a, u, x) implies
+                g(x) != Real.0 and (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+            }
+        }
+    }
+}
+
+/// For a denominator diverging in magnitude, one fixed interior comparison
+/// point supplies the secant and both small corrections for all nearby x.
+theorem lh_infinity_end(f: Real -> Real, g: Real -> Real, a: Real, b: Real, l: Real,
+    eta: Real, r: Real) {
+    eta.is_positive and lh_large(g, a, b) and lh_between(a, b, r) and
+    lh_secants(f, g, a, r, l, eta) implies exists(t: Real) {
+        lh_between(a, b, t) and forall(x: Real) {
+            lh_between(a, t, x) implies lh_witness(f, g, l, eta, x)
+        }
+    }
+} by {
+    if eta.is_positive and lh_large(g, a, b) and lh_between(a, b, r) and
+            lh_secants(f, g, a, r, l, eta) {
+        lh_order(a, b, r)
+        a != r
+        lh_inside(a, r)
+        let y: Real satisfy { lh_between(a, r, y) }
+        lh_between_sub(a, b, r, y)
+        lh_between(a, b, y)
+        lh_infinity_fixed(f, g, a, b, eta, y)
+        let t: Real satisfy {
+            lh_between(a, y, t) and forall(x: Real) {
+                lh_between(a, t, x) implies
+                g(x) != Real.0 and (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+            }
+        }
+        lh_between_sub(a, b, y, t)
+        lh_between(a, b, t)
+        forall(x: Real) {
+            if lh_between(a, t, x) {
+                lh_between_sub(a, y, t, x)
+                lh_between(a, y, x)
+                lh_order(a, y, x)
+                x != y
+                lh_between_sub(a, r, y, x)
+                lh_between(a, r, x)
+                lh_slope(f, g, a, r, l, eta, x, y)
+                g(x) != g(y)
+                ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta)
+                g(x) != Real.0
+                (f(y) / g(x)).abs < eta
+                (g(y) / g(x)).abs < eta
+                g(x) != Real.0 and g(x) != g(y) and
+                    ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta) and
+                    (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+                lh_witness(f, g, l, eta, x) = exists(z: Real) {
+                    g(x) != Real.0 and g(x) != g(z) and
+                    ((f(x) - f(z)) / (g(x) - g(z))).is_close(l, eta) and
+                    (f(z) / g(x)).abs < eta and (g(z) / g(x)).abs < eta
+                }
+                exists(z: Real) {
+                    g(x) != Real.0 and g(x) != g(z) and
+                    ((f(x) - f(z)) / (g(x) - g(z))).is_close(l, eta) and
+                    (f(z) / g(x)).abs < eta and (g(z) / g(x)).abs < eta
+                }
+                lh_witness(f, g, l, eta, x)
+            }
+        }
+        lh_select_end(a, b, t, lh_witness(f, g, l, eta))
+        exists(u: Real) {
+            lh_between(a, b, u) and forall(x: Real) {
+                lh_between(a, u, x) implies lh_witness(f, g, l, eta, x)
+            }
+        }
+    }
+}

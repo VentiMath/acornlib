@@ -1,0 +1,88 @@
+from real.real_base import Real
+from real.lh_limits import lh_between, lh_limit, lh_secants
+from real.lh_bounds import lh_near, lh_slope
+from real.lh_interval import lh_order, lh_between_sub
+from real.lh_common import lh_common
+
+/// An injective denominator can have at most one zero. Shrink past it if necessary.
+theorem lh_avoid_zero(f: Real -> Real, g: Real -> Real, a: Real, b: Real, l: Real, eta: Real, r: Real) {
+    lh_between(a, b, r) and lh_secants(f, g, a, r, l, eta) implies
+    exists(t: Real) {
+        lh_between(a, b, t) and
+        forall(x: Real) { lh_between(a, t, x) implies lh_between(a, r, x) and g(x) != Real.0 }
+    }
+} by {
+    if lh_between(a, b, r) and lh_secants(f, g, a, r, l, eta) {
+        if exists(z: Real) { lh_between(a, r, z) and g(z) = Real.0 } {
+            let z: Real satisfy { lh_between(a, r, z) and g(z) = Real.0 }
+            lh_between_sub(a, b, r, z)
+            lh_between(a, b, z)
+            forall(x: Real) {
+                if lh_between(a, z, x) {
+                    lh_between_sub(a, r, z, x)
+                    lh_between(a, r, x)
+                    lh_order(a, z, x)
+                    x != z
+                    lh_slope(f, g, a, r, l, eta, x, z)
+                    g(x) != g(z)
+                    g(x) != Real.0
+                    lh_between(a, r, x) and g(x) != Real.0
+                }
+            }
+            exists(t: Real) {
+                lh_between(a, b, t) and
+                forall(x: Real) { lh_between(a, t, x) implies lh_between(a, r, x) and g(x) != Real.0 }
+            }
+        } else {
+            forall(x: Real) {
+                if lh_between(a, r, x) {
+                    g(x) != Real.0
+                    lh_between(a, r, x) and g(x) != Real.0
+                }
+            }
+            exists(t: Real) {
+                lh_between(a, b, t) and
+                forall(x: Real) { lh_between(a, t, x) implies lh_between(a, r, x) and g(x) != Real.0 }
+            }
+        }
+        exists(t: Real) {
+            lh_between(a, b, t) and
+            forall(x: Real) { lh_between(a, t, x) implies lh_between(a, r, x) and g(x) != Real.0 }
+        }
+    }
+}
+
+/// Take a second point strictly nearer the endpoint, with both values small.
+theorem lh_zero_pair(f: Real -> Real, g: Real -> Real, a: Real, b: Real, x: Real, e: Real) {
+    lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0) and lh_between(a, b, x) and e.is_positive implies
+    exists(y: Real) {
+        lh_between(a, x, y) and f(y).is_close(Real.0, e) and g(y).is_close(Real.0, e)
+    }
+} by {
+    if lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0) and lh_between(a, b, x) and e.is_positive {
+        lh_near(f, a, b, Real.0, e)
+        let s: Real satisfy {
+            lh_between(a, b, s) and forall(z: Real) { lh_between(a, s, z) implies f(z).is_close(Real.0, e) }
+        }
+        lh_near(g, a, b, Real.0, e)
+        let t: Real satisfy {
+            lh_between(a, b, t) and forall(z: Real) { lh_between(a, t, z) implies g(z).is_close(Real.0, e) }
+        }
+        lh_common(a, b, s, t)
+        let u: Real satisfy { lh_between(a, s, u) and lh_between(a, t, u) }
+        lh_between_sub(a, b, s, u)
+        lh_between(a, b, u)
+        lh_common(a, b, x, u)
+        let y: Real satisfy { lh_between(a, x, y) and lh_between(a, u, y) }
+        lh_between_sub(a, s, u, y)
+        lh_between_sub(a, t, u, y)
+        lh_between(a, s, y)
+        lh_between(a, t, y)
+        f(y).is_close(Real.0, e)
+        g(y).is_close(Real.0, e)
+        lh_between(a, x, y) and f(y).is_close(Real.0, e) and g(y).is_close(Real.0, e)
+        exists(w: Real) {
+            lh_between(a, x, w) and f(w).is_close(Real.0, e) and g(w).is_close(Real.0, e)
+        }
+    }
+}

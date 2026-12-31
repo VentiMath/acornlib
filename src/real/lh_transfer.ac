@@ -1,0 +1,70 @@
+from real.real_base import Real
+from real.lh_limits import lh_between
+from real.lh_witness import lh_witness, lh_select_end
+from real.lhopital import quotient_fn
+
+/// Turn a suitable secant into a bound on the function ratio.
+theorem lh_witness_close(f: Real -> Real, g: Real -> Real, l: Real, eta: Real, eps: Real, z: Real) {
+    lh_witness(f, g, l, eta, z) and (forall(x: Real, y: Real, u: Real, v: Real) {
+        y != Real.0 and y != v and ((x - u) / (y - v)).is_close(l, eta) and
+        (u / y).abs < eta and (v / y).abs < eta implies (x / y).is_close(l, eps)
+    }) implies
+    quotient_fn(f, g, z).is_close(l, eps)
+} by {
+    if lh_witness(f, g, l, eta, z) and (forall(x: Real, y: Real, u: Real, v: Real) {
+        y != Real.0 and y != v and ((x - u) / (y - v)).is_close(l, eta) and
+        (u / y).abs < eta and (v / y).abs < eta implies (x / y).is_close(l, eps)
+    }) {
+        lh_witness(f, g, l, eta, z) = exists(y: Real) {
+            g(z) != Real.0 and g(z) != g(y) and ((f(z) - f(y)) / (g(z) - g(y))).is_close(l, eta) and
+            (f(y) / g(z)).abs < eta and (g(y) / g(z)).abs < eta
+        }
+        let w: Real satisfy {
+            g(z) != Real.0 and g(z) != g(w) and ((f(z) - f(w)) / (g(z) - g(w))).is_close(l, eta) and
+            (f(w) / g(z)).abs < eta and (g(w) / g(z)).abs < eta
+        }
+        (f(z) / g(z)).is_close(l, eps)
+        quotient_fn(f, g, z) = f(z) / g(z)
+        quotient_fn(f, g, z).is_close(l, eps)
+    }
+}
+
+/// A segment of such secants gives the required limit bound.
+theorem lh_ratio_bound(f: Real -> Real, g: Real -> Real, a: Real, b: Real, l: Real, eta: Real, eps: Real) {
+    (exists(t: Real) {
+        lh_between(a, b, t) and forall(x: Real) { lh_between(a, t, x) implies lh_witness(f, g, l, eta, x) }
+    }) and (forall(x: Real, y: Real, u: Real, v: Real) {
+        y != Real.0 and y != v and ((x - u) / (y - v)).is_close(l, eta) and
+        (u / y).abs < eta and (v / y).abs < eta implies (x / y).is_close(l, eps)
+    }) implies
+    exists(t: Real) {
+        lh_between(a, b, t) and forall(x: Real) {
+            lh_between(a, t, x) implies quotient_fn(f, g, x).is_close(l, eps)
+        }
+    }
+} by {
+    if (exists(t: Real) {
+        lh_between(a, b, t) and forall(x: Real) { lh_between(a, t, x) implies lh_witness(f, g, l, eta, x) }
+    }) and (forall(x: Real, y: Real, u: Real, v: Real) {
+        y != Real.0 and y != v and ((x - u) / (y - v)).is_close(l, eta) and
+        (u / y).abs < eta and (v / y).abs < eta implies (x / y).is_close(l, eps)
+    }) {
+        let s: Real satisfy {
+            lh_between(a, b, s) and forall(z: Real) { lh_between(a, s, z) implies lh_witness(f, g, l, eta, z) }
+        }
+        forall(x: Real) {
+            if lh_between(a, s, x) {
+                lh_witness(f, g, l, eta, x)
+                lh_witness_close(f, g, l, eta, eps, x)
+                quotient_fn(f, g, x).is_close(l, eps)
+            }
+        }
+        lh_between(a, b, s)
+        lh_select_end(a, b, s, function(x: Real) { quotient_fn(f, g, x).is_close(l, eps) })
+        exists(t: Real) {
+            lh_between(a, b, t) and forall(x: Real) {
+                lh_between(a, t, x) implies quotient_fn(f, g, x).is_close(l, eps)
+            }
+        }
+    }
+}

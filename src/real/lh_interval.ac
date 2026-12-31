@@ -1,0 +1,169 @@
+from rat import Rat
+from real.real_base import Real, rat_between_reals, lt_trans, lt_lte_trans, lte_lt_trans,
+    lte_self, gt_imp_not_lte, not_lt_imp_gte, lte_both_ways_imp_eq
+from real.lh_limits import lh_between
+
+theorem lh_trichotomy(a: Real, b: Real) {
+    a < b or b < a or a = b
+} by {
+    if not (a < b) and not (b < a) {
+        not_lt_imp_gte(a, b)
+        b <= a
+        not_lt_imp_gte(b, a)
+        a <= b
+        lte_both_ways_imp_eq(a, b)
+        a = b
+    }
+}
+
+theorem lh_strict(a: Real, b: Real) {
+    a < b implies a != b and not (b < a)
+} by {
+    lte_self(a)
+    gt_imp_not_lte(a, a)
+    not (a < a)
+    lt_trans(a, b, a)
+    if a < b {
+        a != b
+        not (b < a)
+        a != b and not (b < a)
+    }
+}
+
+theorem lh_order(a: Real, b: Real, x: Real) {
+    lh_between(a, b, x) implies a != b and a != x and x != b
+} by {
+    if lh_between(a, b, x) {
+        (a < x and x < b) or (b < x and x < a)
+        if a < x {
+            lh_strict(a, x)
+            not (x < a)
+            x < b
+            lt_trans(a, x, b)
+            a < b
+            lh_strict(a, b)
+            lh_strict(x, b)
+            a != b and a != x and x != b
+        } else {
+            b < x and x < a
+            lt_trans(b, x, a)
+            b < a
+            lh_strict(b, a)
+            lh_strict(b, x)
+            lh_strict(x, a)
+            a != b and a != x and x != b
+        }
+        a != b and a != x and x != b
+    }
+}
+
+theorem lh_direction(a: Real, b: Real, x: Real) {
+    lh_between(a, b, x) and a < b implies a < x and x < b
+} by {
+    if lh_between(a, b, x) and a < b {
+        (a < x and x < b) or (b < x and x < a)
+        lh_strict(a, b)
+        not (b < a)
+        lt_trans(b, x, a)
+        not (b < x and x < a)
+        a < x
+        x < b
+        a < x and x < b
+    }
+}
+
+theorem lh_reverse(a: Real, b: Real, x: Real) {
+    lh_between(a, b, x) implies lh_between(b, a, x)
+} by {
+    if lh_between(a, b, x) {
+        (a < x and x < b) or (b < x and x < a)
+        lh_between(b, a, x)
+    }
+}
+
+theorem lh_between_sub(a: Real, b: Real, r: Real, x: Real) {
+    lh_between(a, b, r) and lh_between(a, r, x) implies
+    lh_between(a, b, x)
+} by {
+    if lh_between(a, b, r) and lh_between(a, r, x) {
+        lh_order(a, r, x)
+        lh_between(a, b, r) = ((a < r and r < b) or (b < r and r < a))
+        (a < r and r < b) or (b < r and r < a)
+        if a < r {
+            lh_strict(a, r)
+            r < b
+            lh_direction(a, r, x)
+            a < x and x < r
+            lt_trans(x, r, b)
+            a < x and x < b
+            lh_between(a, b, x)
+        } else {
+            b < r and r < a
+            lh_reverse(a, r, x)
+            lh_direction(r, a, x)
+            r < x and x < a
+            lt_trans(b, r, x)
+            b < x and x < a
+            lh_between(a, b, x)
+        }
+        lh_between(a, b, x)
+    }
+}
+
+theorem lh_between_closed(a: Real, b: Real, x: Real, y: Real, z: Real) {
+    lh_between(a, b, x) and lh_between(a, b, y) and x <= z and z <= y implies
+    lh_between(a, b, z)
+} by {
+    if lh_between(a, b, x) and lh_between(a, b, y) and x <= z and z <= y {
+        lh_order(a, b, x)
+        lh_order(a, b, y)
+        if a < b {
+            lh_direction(a, b, x)
+            lh_direction(a, b, y)
+            a < x
+            y < b
+            lt_lte_trans(a, x, z)
+            lte_lt_trans(z, y, b)
+            a < z
+            z < b
+            lh_between(a, b, z)
+        } else {
+            lh_trichotomy(a, b)
+            b < a
+            lh_reverse(a, b, x)
+            lh_reverse(a, b, y)
+            lh_direction(b, a, x)
+            lh_direction(b, a, y)
+            b < x
+            y < a
+            lt_lte_trans(b, x, z)
+            lte_lt_trans(z, y, a)
+            b < z
+            z < a
+            lh_between(a, b, z)
+        }
+        lh_between(a, b, z)
+    }
+}
+
+theorem lh_inside(a: Real, b: Real) {
+    a != b implies
+    exists(x: Real) { lh_between(a, b, x) }
+} by {
+    if a != b {
+        if a < b {
+            rat_between_reals(a, b)
+            let e: Rat satisfy { a < Real.from_rat(e) and Real.from_rat(e) < b }
+            lh_between(a, b, Real.from_rat(e))
+            exists(x: Real) { lh_between(a, b, x) }
+        } else {
+            lh_trichotomy(a, b)
+            b < a
+            rat_between_reals(b, a)
+            let d: Rat satisfy { b < Real.from_rat(d) and Real.from_rat(d) < a }
+            lh_between(a, b, Real.from_rat(d))
+            exists(x: Real) { lh_between(a, b, x) }
+        }
+        exists(x: Real) { lh_between(a, b, x) }
+    }
+}

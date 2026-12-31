@@ -35,7 +35,8 @@ from number_theory import count_coprime_to, is_perfect
 from power_sums import positive_power_sum, faulhaber_form
 from pair import Pair
 from rat import Rat
-from real import Real
+from real import Real, converges_to
+from data.basic.functions import compose
 from real import finite_dot, finite_square_sum
 from real import harmonic
 from real import converges
@@ -191,6 +192,54 @@ theorem top100_060_bezouts_theorem(a: Int, b: Int) {
 /// Freek Top 100 #63: Cantor's theorem.
 theorem top100_063_cantor_theorem[T](f: T -> Set[T]) {
     not is_surjective_fn[T, Set[T]](f)
+}
+
+/// The punctured limit of f at a, expressed along all sequences avoiding a.
+define lhopital_limit_at(f: Real -> Real, a: Real, l: Real) -> Bool {
+    forall(q: Nat -> Real) {
+        (forall(n: Nat) { q(n) != a }) and converges_to(q, a)
+        implies converges_to(compose(f, q), l)
+    }
+}
+
+/// Freek Top 100 #64. L’Hôpital’s rule for 0/0 at a finite point.
+/// Take b on either side of a. The values and derivatives at a are unrestricted.
+theorem top100_064_lhopital(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real) {
+    Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+    Real.lh_limit(f, a, b, Real.0) and Real.lh_limit(g, a, b, Real.0) implies
+    Real.lh_limit(Real.quotient_fn(f, g), a, b, l)
+}
+
+/// Freek Top 100 #64. L’Hôpital’s rule when |g| tends to infinity.
+/// This includes infinity over infinity and needs no limit hypothesis on f.
+theorem top100_064_lhopital_infinity(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real) {
+    Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+    Real.lh_large(g, a, b) implies
+    Real.lh_limit(Real.quotient_fn(f, g), a, b, l)
+}
+
+/// Two-sided 0/0 form, with the usual sequential limit as conclusion.
+theorem top100_064_lhopital_two_sided(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, left: Real, right: Real, l: Real) {
+    left < a and a < right and
+    Real.lh_regular(f, g, df, dg, a, left) and Real.lh_limit(Real.quotient_fn(df, dg), a, left, l) and
+    Real.lh_limit(f, a, left, Real.0) and Real.lh_limit(g, a, left, Real.0) and
+    Real.lh_regular(f, g, df, dg, a, right) and Real.lh_limit(Real.quotient_fn(df, dg), a, right, l) and
+    Real.lh_limit(f, a, right, Real.0) and Real.lh_limit(g, a, right, Real.0) implies
+    lhopital_limit_at(Real.quotient_fn(f, g), a, l)
+}
+
+/// Two-sided form when the denominator grows without bound in magnitude.
+theorem top100_064_lhopital_infinity_two_sided(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, left: Real, right: Real, l: Real) {
+    left < a and a < right and
+    Real.lh_regular(f, g, df, dg, a, left) and Real.lh_limit(Real.quotient_fn(df, dg), a, left, l) and
+    Real.lh_large(g, a, left) and
+    Real.lh_regular(f, g, df, dg, a, right) and Real.lh_limit(Real.quotient_fn(df, dg), a, right, l) and
+    Real.lh_large(g, a, right) implies
+    lhopital_limit_at(Real.quotient_fn(f, g), a, l)
 }
 
 /// Freek Top 100 #66: the finite sum formula for a geometric series.

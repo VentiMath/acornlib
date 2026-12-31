@@ -1,0 +1,111 @@
+from real.real_base import Real
+from real.derivative_basic import has_derivative_at
+from real.lh_limits import lh_between, lh_limit, lh_regular, lh_large
+from real.lhopital import quotient_fn
+
+attributes Real {
+    /// The pointwise quotient of two real-valued functions.
+    let quotient_fn = function(f: Real -> Real, g: Real -> Real, x: Real) { f(x) / g(x) }
+
+    /// The open segment from a towards b, in either direction.
+    let lh_between = function(a: Real, b: Real, x: Real) {
+        (a < x and x < b) or (b < x and x < a)
+    }
+
+    /// The finite limit of f as x approaches a from the side containing b.
+    let lh_limit = function(f: Real -> Real, a: Real, b: Real, l: Real) {
+        forall(eps: Real) {
+            eps.is_positive implies exists(r: Real) {
+                Real.lh_between(a, b, r) and
+                forall(x: Real) { Real.lh_between(a, r, x) implies f(x).is_close(l, eps) }
+            }
+        }
+    }
+
+    /// The magnitude of g tends to infinity on the side containing b.
+    let lh_large = function(g: Real -> Real, a: Real, b: Real) {
+        forall(m: Real) {
+            exists(r: Real) {
+                Real.lh_between(a, b, r) and
+                forall(x: Real) { Real.lh_between(a, r, x) implies m < g(x).abs }
+            }
+        }
+    }
+
+    /// The derivative hypotheses strictly inside the segment. No endpoint data is used.
+    let lh_regular = function(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+                      a: Real, b: Real) {
+        forall(x: Real) {
+            Real.lh_between(a, b, x) implies
+            has_derivative_at(f, x, df(x)) and has_derivative_at(g, x, dg(x)) and dg(x) != Real.0
+        }
+    }
+}
+
+theorem lh_same_between(a: Real, b: Real, x: Real) {
+    Real.lh_between(a, b, x) = lh_between(a, b, x)
+}
+
+theorem lh_same_ratio(f: Real -> Real, g: Real -> Real) {
+    Real.quotient_fn(f, g) = quotient_fn(f, g)
+} by {
+    forall(x: Real) {
+        Real.quotient_fn(f, g, x) = f(x) / g(x)
+        quotient_fn(f, g, x) = f(x) / g(x)
+        Real.quotient_fn(f, g, x) = quotient_fn(f, g, x)
+    }
+}
+
+/// The segment predicate is an explicit parameter for substituting equal functions.
+define lh_limit_with(f: Real -> Real, a: Real, b: Real, l: Real, p: (Real, Real, Real) -> Bool) -> Bool {
+    forall(eps: Real) {
+        eps.is_positive implies exists(r: Real) {
+            p(a, b, r) and
+            forall(x: Real) { p(a, r, x) implies f(x).is_close(l, eps) }
+        }
+    }
+}
+
+theorem lh_same_limit(f: Real -> Real, a: Real, b: Real, l: Real) {
+    Real.lh_limit(f, a, b, l) = lh_limit(f, a, b, l)
+} by {
+    Real.lh_between = lh_between
+    Real.lh_limit(f, a, b, l) = lh_limit_with(f, a, b, l, Real.lh_between)
+    lh_limit(f, a, b, l) = lh_limit_with(f, a, b, l, lh_between)
+}
+
+/// The segment predicate is an explicit parameter for substituting equal functions.
+define lh_large_with(g: Real -> Real, a: Real, b: Real, p: (Real, Real, Real) -> Bool) -> Bool {
+    forall(m: Real) {
+        exists(r: Real) {
+            p(a, b, r) and
+            forall(x: Real) { p(a, r, x) implies m < g(x).abs }
+        }
+    }
+}
+
+theorem lh_same_large(g: Real -> Real, a: Real, b: Real) {
+    Real.lh_large(g, a, b) = lh_large(g, a, b)
+} by {
+    Real.lh_between = lh_between
+    Real.lh_large(g, a, b) = lh_large_with(g, a, b, Real.lh_between)
+    lh_large(g, a, b) = lh_large_with(g, a, b, lh_between)
+}
+
+/// The segment predicate is an explicit parameter for substituting equal functions.
+define lh_regular_with(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, p: (Real, Real, Real) -> Bool) -> Bool {
+    forall(x: Real) {
+        p(a, b, x) implies
+        has_derivative_at(f, x, df(x)) and has_derivative_at(g, x, dg(x)) and dg(x) != Real.0
+    }
+}
+
+theorem lh_same_regular(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real) {
+    Real.lh_regular(f, g, df, dg, a, b) = lh_regular(f, g, df, dg, a, b)
+} by {
+    Real.lh_between = lh_between
+    Real.lh_regular(f, g, df, dg, a, b) = lh_regular_with(f, g, df, dg, a, b, Real.lh_between)
+    lh_regular(f, g, df, dg, a, b) = lh_regular_with(f, g, df, dg, a, b, lh_between)
+}

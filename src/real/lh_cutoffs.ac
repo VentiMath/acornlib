@@ -1,0 +1,87 @@
+from data.basic.functions import compose
+from nat import Nat
+from real.real_base import Real
+from real.real_seq import converges_to, tail_bound
+from real.lhopital import quotient_fn
+from real.lh_limits import lh_between, lh_limit, lh_regular, lh_large
+from real.lh_export import lh_same_limit, lh_same_regular, lh_same_large, lh_same_ratio
+from real.lh_bounds import lh_near
+from real.lh_rule import lhopital_side
+from real.lh_two_sides import lh_join_sequence
+
+/// An interior cutoff past which the function ratio is within eps of l.
+let lhopital_cutoff(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real, eps: Real) -> r: Real satisfy {
+    Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+    ((Real.lh_limit(f, a, b, Real.0) and Real.lh_limit(g, a, b, Real.0)) or Real.lh_large(g, a, b)) and
+    eps.is_positive implies Real.lh_between(a, b, r) and
+    forall(x: Real) { Real.lh_between(a, r, x) implies Real.quotient_fn(f, g, x).is_close(l, eps) }
+} by {
+    if Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+        ((Real.lh_limit(f, a, b, Real.0) and Real.lh_limit(g, a, b, Real.0)) or Real.lh_large(g, a, b)) and eps.is_positive {
+        lh_same_ratio(f, g)
+        lh_same_ratio(df, dg)
+        lh_same_regular(f, g, df, dg, a, b)
+        lh_same_limit(f, a, b, Real.0)
+        lh_same_limit(g, a, b, Real.0)
+        lh_same_large(g, a, b)
+        lh_same_limit(Real.quotient_fn(df, dg), a, b, l)
+        lh_regular(f, g, df, dg, a, b)
+        lh_limit(quotient_fn(df, dg), a, b, l)
+        (lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0)) or lh_large(g, a, b)
+        lhopital_side(f, g, df, dg, a, b, l)
+        lh_limit(quotient_fn(f, g), a, b, l)
+        lh_near(quotient_fn(f, g), a, b, l, eps)
+        let s: Real satisfy {
+            lh_between(a, b, s) and
+            forall(x: Real) { lh_between(a, s, x) implies quotient_fn(f, g, x).is_close(l, eps) }
+        }
+        Real.lh_between = lh_between
+        Real.lh_between(a, b, s)
+        forall(x: Real) {
+            if Real.lh_between(a, s, x) {
+                lh_between(a, s, x)
+                quotient_fn(f, g, x).is_close(l, eps)
+                Real.quotient_fn(f, g, x).is_close(l, eps)
+            }
+        }
+        exists(t: Real) {
+            Real.lh_between(a, b, t) and
+            forall(x: Real) { Real.lh_between(a, t, x) implies Real.quotient_fn(f, g, x).is_close(l, eps) }
+        }
+    }
+}
+
+/// A tail index witnessing convergence along a sequence that avoids the endpoint.
+let lhopital_tail(f: Real -> Real, a: Real, left: Real, right: Real, l: Real, q: Nat -> Real,
+    eps: Real) -> n: Nat satisfy {
+    left < a and a < right and Real.lh_limit(f, a, left, l) and Real.lh_limit(f, a, right, l) and
+    (forall(i: Nat) { q(i) != a }) and converges_to(q, a) and eps.is_positive implies
+    tail_bound(compose(f, q), l, n, eps)
+} by {
+    if left < a and a < right and Real.lh_limit(f, a, left, l) and Real.lh_limit(f, a, right, l) and
+        (forall(i: Nat) { q(i) != a }) and converges_to(q, a) and eps.is_positive {
+        lh_same_limit(f, a, left, l)
+        lh_same_limit(f, a, right, l)
+        lh_limit(f, a, left, l)
+        lh_limit(f, a, right, l)
+        lh_join_sequence(f, a, left, right, l, q)
+        converges_to(compose(f, q), l)
+        converges_to(compose(f, q), l) = forall(e: Real) {
+            e.is_positive implies exists(m: Nat) { tail_bound(compose(f, q), l, m, e) }
+        }
+        let k: Nat satisfy { tail_bound(compose(f, q), l, k, eps) }
+        tail_bound(compose(f, q), l, k, eps)
+        exists(m: Nat) {
+            left < a and a < right and Real.lh_limit(f, a, left, l) and Real.lh_limit(f, a, right, l) and
+            (forall(i: Nat) { q(i) != a }) and converges_to(q, a) and eps.is_positive implies
+            tail_bound(compose(f, q), l, m, eps)
+        }
+    } else {
+        exists(m: Nat) {
+            left < a and a < right and Real.lh_limit(f, a, left, l) and Real.lh_limit(f, a, right, l) and
+            (forall(i: Nat) { q(i) != a }) and converges_to(q, a) and eps.is_positive implies
+            tail_bound(compose(f, q), l, m, eps)
+        }
+    }
+}

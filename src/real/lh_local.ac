@@ -1,0 +1,133 @@
+from order import lt_imp_lte
+from order_set import closed_interval_set, closed_interval_set_lower_le, closed_interval_set_le_upper
+from real.continuity_base import Real, continuous_at
+from real.derivative_basic import has_derivative_at
+from real.derivative_continuity import derivative_continuous_at
+from real.lh_cauchy import lh_cauchy_ratio
+from real.lh_interval import lh_between_closed
+from real.lh_limits import lh_between, lh_regular
+from real.lhopital import quotient_fn
+from real.mean_value import continuous_on_closed, is_derivative_on_open
+
+/// The derivative hypotheses at a point of the open segment.
+theorem lh_regular_at(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, x: Real) {
+    lh_regular(f, g, df, dg, a, b) and lh_between(a, b, x) implies
+    has_derivative_at(f, x, df(x)) and has_derivative_at(g, x, dg(x)) and dg(x) != Real.0
+} by {
+    if lh_regular(f, g, df, dg, a, b) and lh_between(a, b, x) {
+        lh_regular(f, g, df, dg, a, b) = forall(z: Real) {
+            lh_between(a, b, z) implies
+            has_derivative_at(f, z, df(z)) and has_derivative_at(g, z, dg(z)) and dg(z) != Real.0
+        }
+        has_derivative_at(f, x, df(x))
+        has_derivative_at(g, x, dg(x))
+        dg(x) != Real.0
+        has_derivative_at(f, x, df(x)) and has_derivative_at(g, x, dg(x)) and dg(x) != Real.0
+    }
+}
+
+theorem lh_subpoint(a: Real, b: Real, x: Real, y: Real, z: Real) {
+    lh_between(a, b, x) and lh_between(a, b, y) and x < z and z < y implies
+    lh_between(a, b, z)
+} by {
+    if lh_between(a, b, x) and lh_between(a, b, y) and x < z and z < y {
+        lt_imp_lte[Real](x, z)
+        x <= z
+        lt_imp_lte[Real](z, y)
+        z <= y
+        lh_between_closed(a, b, x, y, z)
+        lh_between(a, b, z)
+    }
+}
+
+/// The endpoints x, y of an interior secant lie strictly inside the original segment.
+theorem lh_secant_point(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, x: Real, y: Real) {
+    lh_regular(f, g, df, dg, a, b) and lh_between(a, b, x) and lh_between(a, b, y)
+    and x < y implies g(x) != g(y) and exists(c: Real) {
+        lh_between(a, b, c) and (f(y) - f(x)) / (g(y) - g(x)) = quotient_fn(df, dg, c)
+    }
+} by {
+    if lh_regular(f, g, df, dg, a, b) and lh_between(a, b, x) and lh_between(a, b, y)
+        and x < y {
+        forall(z: Real) {
+            if closed_interval_set(x, y).contains(z) {
+                closed_interval_set_lower_le[Real](x, y, z)
+                closed_interval_set_le_upper[Real](x, y, z)
+                x <= z and z <= y
+                lh_between_closed(a, b, x, y, z)
+                lh_between(a, b, z)
+                lh_regular_at(f, g, df, dg, a, b, z)
+                has_derivative_at(f, z, df(z))
+                derivative_continuous_at(f, z, df(z))
+                continuous_at(f, z)
+            }
+        }
+        continuous_on_closed(f, x, y) = forall(z: Real) {
+            closed_interval_set(x, y).contains(z) implies continuous_at(f, z)
+        }
+        continuous_on_closed(f, x, y)
+        forall(z: Real) {
+            if x < z and z < y {
+                lh_subpoint(a, b, x, y, z)
+                lh_between(a, b, z)
+                lh_regular_at(f, g, df, dg, a, b, z)
+                has_derivative_at(f, z, df(z))
+            }
+        }
+        is_derivative_on_open(f, df, x, y) = forall(z: Real) {
+            x < z and z < y implies has_derivative_at(f, z, df(z))
+        }
+        is_derivative_on_open(f, df, x, y)
+        forall(z: Real) {
+            if closed_interval_set(x, y).contains(z) {
+                closed_interval_set_lower_le[Real](x, y, z)
+                closed_interval_set_le_upper[Real](x, y, z)
+                x <= z and z <= y
+                lh_between_closed(a, b, x, y, z)
+                lh_between(a, b, z)
+                lh_regular_at(f, g, df, dg, a, b, z)
+                has_derivative_at(g, z, dg(z))
+                derivative_continuous_at(g, z, dg(z))
+                continuous_at(g, z)
+            }
+        }
+        continuous_on_closed(g, x, y) = forall(z: Real) {
+            closed_interval_set(x, y).contains(z) implies continuous_at(g, z)
+        }
+        continuous_on_closed(g, x, y)
+        forall(z: Real) {
+            if x < z and z < y {
+                lh_subpoint(a, b, x, y, z)
+                lh_between(a, b, z)
+                lh_regular_at(f, g, df, dg, a, b, z)
+                has_derivative_at(g, z, dg(z))
+            }
+        }
+        is_derivative_on_open(g, dg, x, y) = forall(z: Real) {
+            x < z and z < y implies has_derivative_at(g, z, dg(z))
+        }
+        is_derivative_on_open(g, dg, x, y)
+        forall(z: Real) {
+            if x < z and z < y {
+                lh_subpoint(a, b, x, y, z)
+                lh_between(a, b, z)
+                lh_regular_at(f, g, df, dg, a, b, z)
+                dg(z) != Real.0
+            }
+        }
+        lh_cauchy_ratio(f, g, df, dg, x, y)
+        g(x) != g(y)
+        let c: Real satisfy {
+            x < c and c < y and (f(y) - f(x)) / (g(y) - g(x)) = df(c) / dg(c)
+        }
+        lh_subpoint(a, b, x, y, c)
+        lh_between(a, b, c)
+        quotient_fn(df, dg, c) = df(c) / dg(c)
+        (f(y) - f(x)) / (g(y) - g(x)) = quotient_fn(df, dg, c)
+        g(x) != g(y) and exists(z: Real) {
+            lh_between(a, b, z) and (f(y) - f(x)) / (g(y) - g(x)) = quotient_fn(df, dg, z)
+        }
+    }
+}

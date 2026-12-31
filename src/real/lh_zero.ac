@@ -1,0 +1,95 @@
+from real.real_base import Real, neg_zero, add_zero_right
+from real.real_seq import neq_imp_abs_diff_pos
+from real.real_ring import mul_pos_pos
+from real.lh_limits import lh_between, lh_limit, lh_secants
+from real.lh_bounds import lh_slope
+from real.lh_interval import lh_order, lh_between_sub
+from real.lh_zero_pair import lh_avoid_zero, lh_zero_pair
+from real.lh_small import lh_small_zero
+from real.lh_witness import lh_witness, lh_select_end
+
+/// For fixed x, send the second point towards a until its two normalized terms are small.
+theorem lh_zero_step(f: Real -> Real, g: Real -> Real, a: Real, b: Real, l: Real, eta: Real, r: Real, x: Real) {
+    eta.is_positive and lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0) and
+    lh_between(a, b, r) and lh_secants(f, g, a, r, l, eta) and lh_between(a, r, x) and g(x) != Real.0 implies
+    exists(y: Real) {
+        g(x) != Real.0 and g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta) and
+        (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+    }
+} by {
+    if eta.is_positive and lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0) and
+        lh_between(a, b, r) and lh_secants(f, g, a, r, l, eta) and lh_between(a, r, x) and g(x) != Real.0 {
+        neq_imp_abs_diff_pos(g(x), Real.0)
+        (g(x) - Real.0).abs.is_positive
+        neg_zero
+        add_zero_right(g(x))
+        g(x) - Real.0 = g(x)
+        g(x).abs.is_positive
+        mul_pos_pos(eta, g(x).abs)
+        (eta * g(x).abs).is_positive
+        lh_between_sub(a, b, r, x)
+        lh_between(a, b, x)
+        lh_zero_pair(f, g, a, b, x, eta * g(x).abs)
+        let z: Real satisfy {
+            lh_between(a, x, z) and f(z).is_close(Real.0, eta * g(x).abs) and g(z).is_close(Real.0, eta * g(x).abs)
+        }
+        lh_order(a, x, z)
+        x != z
+        lh_between_sub(a, r, x, z)
+        lh_between(a, r, z)
+        lh_slope(f, g, a, r, l, eta, x, z)
+        g(x) != g(z)
+        ((f(x) - f(z)) / (g(x) - g(z))).is_close(l, eta)
+        lh_small_zero(f(z), g(x), eta)
+        (f(z) / g(x)).abs < eta
+        lh_small_zero(g(z), g(x), eta)
+        (g(z) / g(x)).abs < eta
+        exists(y: Real) {
+            g(x) != Real.0 and g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta) and
+            (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+        }
+    }
+}
+
+/// The 0/0 hypotheses provide suitable secants at every sufficiently near point.
+theorem lh_zero_end(f: Real -> Real, g: Real -> Real, a: Real, b: Real, l: Real, eta: Real, r: Real) {
+    eta.is_positive and lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0) and
+    lh_between(a, b, r) and lh_secants(f, g, a, r, l, eta) implies
+    exists(t: Real) {
+        lh_between(a, b, t) and forall(x: Real) {
+            lh_between(a, t, x) implies lh_witness(f, g, l, eta, x)
+        }
+    }
+} by {
+    if eta.is_positive and lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0) and
+        lh_between(a, b, r) and lh_secants(f, g, a, r, l, eta) {
+        lh_avoid_zero(f, g, a, b, l, eta, r)
+        let s: Real satisfy {
+            lh_between(a, b, s) and
+            forall(z: Real) { lh_between(a, s, z) implies lh_between(a, r, z) and g(z) != Real.0 }
+        }
+        forall(x: Real) {
+            if lh_between(a, s, x) {
+                lh_between(a, r, x)
+                g(x) != Real.0
+                lh_zero_step(f, g, a, b, l, eta, r, x)
+                lh_witness(f, g, l, eta, x) = exists(y: Real) {
+                    g(x) != Real.0 and g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta) and
+                    (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+                }
+                exists(y: Real) {
+                    g(x) != Real.0 and g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta) and
+                    (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+                }
+                lh_witness(f, g, l, eta, x)
+            }
+        }
+        lh_between(a, b, s)
+        lh_select_end(a, b, s, lh_witness(f, g, l, eta))
+        exists(t: Real) {
+            lh_between(a, b, t) and forall(x: Real) {
+                lh_between(a, t, x) implies lh_witness(f, g, l, eta, x)
+            }
+        }
+    }
+}

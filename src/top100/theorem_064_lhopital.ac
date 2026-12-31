@@ -1,0 +1,172 @@
+from data.basic.functions import compose
+from nat import Nat
+from real import Real, converges_to, tail_bound, lhopital_cutoff, lhopital_tail
+
+/// The punctured limit of f at a, expressed along all sequences avoiding a.
+define lhopital_limit_at(f: Real -> Real, a: Real, l: Real) -> Bool {
+    forall(q: Nat -> Real) {
+        (forall(n: Nat) { q(n) != a }) and converges_to(q, a)
+        implies converges_to(compose(f, q), l)
+    }
+}
+
+lemma lh_cutoff_spec(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real, eps: Real) {
+    Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+    ((Real.lh_limit(f, a, b, Real.0) and Real.lh_limit(g, a, b, Real.0)) or Real.lh_large(g, a, b)) and
+    eps.is_positive implies Real.lh_between(a, b, lhopital_cutoff(f, g, df, dg, a, b, l, eps)) and
+    forall(x: Real) {
+        Real.lh_between(a, lhopital_cutoff(f, g, df, dg, a, b, l, eps), x) implies
+        Real.quotient_fn(f, g, x).is_close(l, eps)
+    }
+}
+
+lemma lh_tail_spec(f: Real -> Real, a: Real, left: Real, right: Real, l: Real, q: Nat -> Real,
+    eps: Real) {
+    left < a and a < right and Real.lh_limit(f, a, left, l) and Real.lh_limit(f, a, right, l) and
+    (forall(i: Nat) { q(i) != a }) and converges_to(q, a) and eps.is_positive implies
+    tail_bound(compose(f, q), l, lhopital_tail(f, a, left, right, l, q, eps), eps)
+}
+
+lemma lhopital_side(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real) {
+    Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+    ((Real.lh_limit(f, a, b, Real.0) and Real.lh_limit(g, a, b, Real.0)) or Real.lh_large(g, a, b)) implies
+    Real.lh_limit(Real.quotient_fn(f, g), a, b, l)
+} by {
+    if Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+        ((Real.lh_limit(f, a, b, Real.0) and Real.lh_limit(g, a, b, Real.0)) or Real.lh_large(g, a, b)) {
+        if not Real.lh_limit(Real.quotient_fn(f, g), a, b, l) {
+            Real.lh_limit(Real.quotient_fn(f, g), a, b, l) = forall(e: Real) {
+                e.is_positive implies exists(t: Real) {
+                    Real.lh_between(a, b, t) and forall(x: Real) {
+                        Real.lh_between(a, t, x) implies Real.quotient_fn(f, g, x).is_close(l, e)
+                    }
+                }
+            }
+            let eps: Real satisfy {
+                eps.is_positive and not exists(t: Real) {
+                    Real.lh_between(a, b, t) and forall(x: Real) {
+                        Real.lh_between(a, t, x) implies Real.quotient_fn(f, g, x).is_close(l, eps)
+                    }
+                }
+            }
+            lh_cutoff_spec(f, g, df, dg, a, b, l, eps)
+            let r = lhopital_cutoff(f, g, df, dg, a, b, l, eps)
+            Real.lh_between(a, b, r)
+            (forall(x: Real) {
+                Real.lh_between(a, r, x) implies Real.quotient_fn(f, g, x).is_close(l, eps)
+            })
+            false
+        }
+        Real.lh_limit(Real.quotient_fn(f, g), a, b, l)
+    }
+}
+
+lemma lh_join(f: Real -> Real, a: Real, left: Real, right: Real, l: Real) {
+    left < a and a < right and Real.lh_limit(f, a, left, l) and Real.lh_limit(f, a, right, l) implies
+    lhopital_limit_at(f, a, l)
+} by {
+    if left < a and a < right and Real.lh_limit(f, a, left, l) and Real.lh_limit(f, a, right, l) {
+        forall(q: Nat -> Real) {
+            if (forall(n: Nat) { q(n) != a }) and converges_to(q, a) {
+                converges_to(compose(f, q), l) = forall(e: Real) {
+                    e.is_positive implies exists(m: Nat) { tail_bound(compose(f, q), l, m, e) }
+                }
+                if not converges_to(compose(f, q), l) {
+                    let eps: Real satisfy {
+                        eps.is_positive and forall(k: Nat) { not tail_bound(compose(f, q), l, k, eps) }
+                    }
+                    lh_tail_spec(f, a, left, right, l, q, eps)
+                    let j = lhopital_tail(f, a, left, right, l, q, eps)
+                    tail_bound(compose(f, q), l, j, eps)
+                    false
+                }
+                converges_to(compose(f, q), l)
+            }
+        }
+        lhopital_limit_at(f, a, l) = forall(q: Nat -> Real) {
+            (forall(n: Nat) { q(n) != a }) and converges_to(q, a)
+            implies converges_to(compose(f, q), l)
+        }
+        lhopital_limit_at(f, a, l)
+    }
+}
+
+/// Freek Top 100 #64. L’Hôpital’s rule for 0/0 at a finite point.
+/// Take b on either side of a. The values and derivatives at a are unrestricted.
+theorem top100_064_lhopital(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real) {
+    Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+    Real.lh_limit(f, a, b, Real.0) and Real.lh_limit(g, a, b, Real.0) implies
+    Real.lh_limit(Real.quotient_fn(f, g), a, b, l)
+} by {
+    if Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+        Real.lh_limit(f, a, b, Real.0) and Real.lh_limit(g, a, b, Real.0) {
+        lhopital_side(f, g, df, dg, a, b, l)
+        Real.lh_limit(Real.quotient_fn(f, g), a, b, l)
+    }
+}
+
+/// Freek Top 100 #64. L’Hôpital’s rule when |g| tends to infinity.
+/// This includes infinity over infinity and needs no limit hypothesis on f.
+theorem top100_064_lhopital_infinity(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real) {
+    Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+    Real.lh_large(g, a, b) implies
+    Real.lh_limit(Real.quotient_fn(f, g), a, b, l)
+} by {
+    if Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+        Real.lh_large(g, a, b) {
+        lhopital_side(f, g, df, dg, a, b, l)
+        Real.lh_limit(Real.quotient_fn(f, g), a, b, l)
+    }
+}
+
+/// Two-sided 0/0 form, with the usual sequential limit as conclusion.
+theorem top100_064_lhopital_two_sided(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, left: Real, right: Real, l: Real) {
+    left < a and a < right and
+    Real.lh_regular(f, g, df, dg, a, left) and Real.lh_limit(Real.quotient_fn(df, dg), a, left, l) and
+    Real.lh_limit(f, a, left, Real.0) and Real.lh_limit(g, a, left, Real.0) and
+    Real.lh_regular(f, g, df, dg, a, right) and Real.lh_limit(Real.quotient_fn(df, dg), a, right, l) and
+    Real.lh_limit(f, a, right, Real.0) and Real.lh_limit(g, a, right, Real.0) implies
+    lhopital_limit_at(Real.quotient_fn(f, g), a, l)
+} by {
+    if left < a and a < right and
+        Real.lh_regular(f, g, df, dg, a, left) and Real.lh_limit(Real.quotient_fn(df, dg), a, left, l) and
+        Real.lh_limit(f, a, left, Real.0) and Real.lh_limit(g, a, left, Real.0) and
+        Real.lh_regular(f, g, df, dg, a, right) and Real.lh_limit(Real.quotient_fn(df, dg), a, right, l) and
+        Real.lh_limit(f, a, right, Real.0) and Real.lh_limit(g, a, right, Real.0) {
+        top100_064_lhopital(f, g, df, dg, a, left, l)
+        Real.lh_limit(Real.quotient_fn(f, g), a, left, l)
+        top100_064_lhopital(f, g, df, dg, a, right, l)
+        Real.lh_limit(Real.quotient_fn(f, g), a, right, l)
+        lh_join(Real.quotient_fn(f, g), a, left, right, l)
+        lhopital_limit_at(Real.quotient_fn(f, g), a, l)
+    }
+}
+
+/// Two-sided form when the denominator grows without bound in magnitude.
+theorem top100_064_lhopital_infinity_two_sided(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, left: Real, right: Real, l: Real) {
+    left < a and a < right and
+    Real.lh_regular(f, g, df, dg, a, left) and Real.lh_limit(Real.quotient_fn(df, dg), a, left, l) and
+    Real.lh_large(g, a, left) and
+    Real.lh_regular(f, g, df, dg, a, right) and Real.lh_limit(Real.quotient_fn(df, dg), a, right, l) and
+    Real.lh_large(g, a, right) implies
+    lhopital_limit_at(Real.quotient_fn(f, g), a, l)
+} by {
+    if left < a and a < right and
+        Real.lh_regular(f, g, df, dg, a, left) and Real.lh_limit(Real.quotient_fn(df, dg), a, left, l) and
+        Real.lh_large(g, a, left) and
+        Real.lh_regular(f, g, df, dg, a, right) and Real.lh_limit(Real.quotient_fn(df, dg), a, right, l) and
+        Real.lh_large(g, a, right) {
+        top100_064_lhopital_infinity(f, g, df, dg, a, left, l)
+        Real.lh_limit(Real.quotient_fn(f, g), a, left, l)
+        top100_064_lhopital_infinity(f, g, df, dg, a, right, l)
+        Real.lh_limit(Real.quotient_fn(f, g), a, right, l)
+        lh_join(Real.quotient_fn(f, g), a, left, right, l)
+        lhopital_limit_at(Real.quotient_fn(f, g), a, l)
+    }
+}
