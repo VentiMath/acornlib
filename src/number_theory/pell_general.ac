@@ -1,0 +1,80 @@
+from nat import Nat
+from int import Int
+from pair import Pair, pair_new_first, pair_new_second
+from number_theory.pell import is_pell_solution
+from number_theory.pell_from_seed import pell_from_seed
+from number_theory.pell_matching import pell_matching_pair
+from number_theory.pell_quotient import pell_quotient
+
+numerals Nat
+
+/// Two matching approximations give one positive solution. The second
+/// coordinate cannot vanish since the denominators are strictly ordered.
+theorem pell_positive_solution(d: Nat) {
+    0 < d and (forall(t: Nat) { t * t != d }) implies exists(x: Nat, y: Nat) {
+        0 < x and 0 < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+    }
+} by {
+    if 0 < d and (forall(t: Nat) { t * t != d }) {
+        pell_matching_pair(d)
+        let (p: Nat, q: Nat, r: Nat, s: Nat, k: Nat) satisfy {
+            0 < p and 0 < r and 0 < q and q < s and 0 < k and
+            ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+                (d * (q * q) = p * p + k and d * (s * s) = r * r + k)) and
+            p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k)
+        }
+        0 < d and 0 < k and 0 < q and q < s and p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k) and
+            ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+                (d * (q * q) = p * p + k and d * (s * s) = r * r + k))
+        pell_quotient(d, p, q, r, s, k)
+        exists(x: Nat, y: Nat) {
+            0 < x and 0 < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+        }
+    }
+}
+
+/// For every positive nonsquare d, the equation x² − dy² = 1 has positive
+/// solutions with y larger than any prescribed natural number n.
+theorem pell_infinitely_many_solutions(d: Nat, n: Nat) {
+    0 < d and (forall(t: Nat) { t * t != d }) implies
+        exists(x: Nat, y: Nat) { 0 < x and n < y and x * x = d * (y * y) + 1 }
+} by {
+    if 0 < d and (forall(t: Nat) { t * t != d }) {
+        pell_positive_solution(d)
+        exists(x: Nat, y: Nat) {
+            0 < x and 0 < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+        }
+        pell_from_seed(d, n)
+        exists(x: Nat, y: Nat) { 0 < x and n < y and x * x = d * (y * y) + 1 }
+    }
+}
+
+/// A positive solution above the bound n for a positive nonsquare d.
+/// No minimality is required.
+let pell_solution_above(d: Nat, n: Nat) -> w: Pair[Nat, Nat] satisfy {
+    Nat.0 < d and (forall(t: Nat) { t * t != d }) implies
+        Nat.0 < w.first and n < w.second and w.first * w.first = d * (w.second * w.second) + Nat.1
+} by {
+    if Nat.0 < d and (forall(t: Nat) { t * t != d }) {
+        pell_infinitely_many_solutions(d, n)
+        let (x: Nat, y: Nat) satisfy { 0 < x and n < y and x * x = d * (y * y) + 1 }
+        pair_new_first[Nat, Nat](x, y)
+        pair_new_second[Nat, Nat](x, y)
+        let a = Pair.new(x, y)
+        a.first = x
+        a.second = y
+        0 < a.first
+        n < a.second
+        a.first * a.first = d * (a.second * a.second) + 1
+        0 < a.first and n < a.second and a.first * a.first = d * (a.second * a.second) + 1
+        exists(p: Pair[Nat, Nat]) {
+            0 < d and (forall(t: Nat) { t * t != d }) implies
+            0 < p.first and n < p.second and p.first * p.first = d * (p.second * p.second) + 1
+        }
+    } else {
+        exists(p: Pair[Nat, Nat]) {
+            0 < d and (forall(t: Nat) { t * t != d }) implies
+            0 < p.first and n < p.second and p.first * p.first = d * (p.second * p.second) + 1
+        }
+    }
+}

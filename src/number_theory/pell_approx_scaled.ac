@@ -1,0 +1,170 @@
+/// A natural-number version of Dirichlet's approximation argument for √d.
+/// Reduce the n + 1 integers ⌊in√d⌋ modulo n. Two agree, and their
+/// difference pn is within one of (j − i)n√d. Squaring gives a useful
+/// bound on the Pell norm even when n is much larger than q = j − i.
+from nat import Nat, lt_diff, add_mod, mod_lt, add_assoc, add_comm, lt_add_left,
+    lte_imp_not_lt, lt_and_lte, lt_mul_both, lt_cancel_mul, pos_of_ne_zero,
+    distrib_right, lte_trans
+from number_theory.pell_pigeon import pell_pigeon
+from number_theory.pell_approx_root import pell_root, pell_root_add, pell_root_size
+from number_theory.pell_approx_error import pell_rounded_scaled
+
+numerals Nat
+
+/// Equal residues force the difference to be a positive multiple of n.
+theorem pell_residue_gap(a: Nat, b: Nat, n: Nat) {
+    0 < n and a < b and a.mod(n) = b.mod(n) implies
+        exists(p: Nat) { 0 < p and a + p * n = b }
+} by {
+    if 0 < n and a < b and a.mod(n) = b.mod(n) {
+        add_mod(a, n)
+        let u: Nat satisfy { u * n + a.mod(n) = a }
+        add_mod(b, n)
+        let v: Nat satisfy { v * n + b.mod(n) = b }
+        u * n + a.mod(n) < v * n + a.mod(n)
+        if v * n <= u * n {
+            v * n + a.mod(n) <= u * n + a.mod(n)
+            lte_imp_not_lt(v * n + a.mod(n), u * n + a.mod(n))
+            false
+        }
+        u * n < v * n
+        n * u < n * v
+        n != 0
+        lt_cancel_mul(n, u, v)
+        u < v
+        lt_diff(u, v)
+        let p: Nat satisfy { u + p = v and p != 0 }
+        pos_of_ne_zero(p)
+        0 < p
+        distrib_right(u, p, n)
+        u * n + p * n = v * n
+        a + p * n = u * n + a.mod(n) + p * n
+        add_assoc(u * n, a.mod(n), p * n)
+        add_comm(a.mod(n), p * n)
+        add_assoc(u * n, p * n, a.mod(n))
+        u * n + a.mod(n) + p * n = u * n + p * n + a.mod(n)
+        u * n + p * n + a.mod(n) = b
+        a + p * n = b
+        exists(t: Nat) { 0 < t and a + t * n = b }
+    }
+}
+
+theorem pell_add_cancel_le(a: Nat, b: Nat, c: Nat) {
+    a + b <= a + c implies b <= c
+} by {
+    if a + b <= a + c {
+        if c < b {
+            lt_add_left(a, c, b)
+            a + c < a + b
+            lte_imp_not_lt(a + b, a + c)
+            false
+        }
+        b <= c
+    }
+}
+
+/// The floor difference for coinciding residues rounds y√d.
+theorem pell_round_from_residues(d: Nat, n: Nat, x: Nat, y: Nat) {
+    0 < d and 0 < n and 0 < y and
+    pell_root(d, x).mod(n) = pell_root(d, x + y).mod(n) implies
+        exists(p: Nat) { 0 < p and pell_root(d, y) <= p * n and p * n <= pell_root(d, y) + 1 }
+} by {
+    if 0 < d and 0 < n and 0 < y and
+        pell_root(d, x).mod(n) = pell_root(d, x + y).mod(n) {
+        pell_root_add(d, x, y)
+        pell_root(d, x) + pell_root(d, y) <= pell_root(d, x + y)
+        pell_root(d, x + y) <= pell_root(d, x) + (pell_root(d, y) + 1)
+        pell_root_size(d, y)
+        y <= pell_root(d, y)
+        lt_and_lte(0, y, pell_root(d, y))
+        0 < pell_root(d, y)
+        lt_add_left(pell_root(d, x), 0, pell_root(d, y))
+        pell_root(d, x) < pell_root(d, x) + pell_root(d, y)
+        lt_and_lte(pell_root(d, x), pell_root(d, x) + pell_root(d, y), pell_root(d, x + y))
+        pell_root(d, x) < pell_root(d, x + y)
+        pell_residue_gap(pell_root(d, x), pell_root(d, x + y), n)
+        let p: Nat satisfy { 0 < p and pell_root(d, x) + p * n = pell_root(d, x + y) }
+        pell_add_cancel_le(pell_root(d, x), pell_root(d, y), p * n)
+        pell_root(d, y) <= p * n
+        pell_add_cancel_le(pell_root(d, x), p * n, pell_root(d, y) + 1)
+        p * n <= pell_root(d, y) + 1
+        exists(t: Nat) { 0 < t and pell_root(d, y) <= t * n and t * n <= pell_root(d, y) + 1 }
+    }
+}
+
+/// The residue of the i-th integral part at scale n.
+define pell_root_residue(d: Nat, n: Nat, i: Nat) -> Nat {
+    pell_root(d, i * n).mod(n)
+}
+
+/// For some positive q ≤ n, an integral rounding of qn√d is divisible by n.
+theorem pell_round_exists(d: Nat, n: Nat) {
+    0 < d and 0 < n implies exists(p: Nat, q: Nat) {
+        0 < p and 0 < q and q <= n and pell_root(d, q * n) <= p * n and
+        p * n <= pell_root(d, q * n) + 1
+    }
+} by {
+    if 0 < d and 0 < n {
+        n != 0
+        forall(i: Nat) {
+            mod_lt(pell_root(d, i * n), n)
+            pell_root(d, i * n).mod(n) < n
+            pell_root_residue(d, n, i) < n
+        }
+        forall(i: Nat) { i <= n implies pell_root_residue(d, n, i) < n }
+        pell_pigeon(n, pell_root_residue(d, n))
+        let (i: Nat, j: Nat) satisfy {
+            i < j and j <= n and pell_root_residue(d, n, i) = pell_root_residue(d, n, j)
+        }
+        pell_root(d, i * n).mod(n) = pell_root(d, j * n).mod(n)
+        lt_diff(i, j)
+        let q: Nat satisfy { i + q = j and q != 0 }
+        pos_of_ne_zero(q)
+        0 < q
+        q + i = j
+        q <= j
+        lte_trans(q, j, n)
+        q <= n
+        lt_mul_both(q, 0, n)
+        q * 0 < q * n
+        q * 0 = 0
+        0 < q * n
+        distrib_right(i, q, n)
+        i * n + q * n = j * n
+        pell_root(d, i * n).mod(n) = pell_root(d, i * n + q * n).mod(n)
+        pell_round_from_residues(d, n, i * n, q * n)
+        let p: Nat satisfy {
+            0 < p and pell_root(d, q * n) <= p * n and p * n <= pell_root(d, q * n) + 1
+        }
+        exists(a: Nat, b: Nat) {
+            0 < a and 0 < b and b <= n and pell_root(d, b * n) <= a * n and
+            a * n <= pell_root(d, b * n) + 1
+        }
+    }
+}
+
+/// For every positive scale n there are positive p and q with q ≤ n and
+/// n|p² − dq²| ≤ (2d + 3)q. In particular |p² − dq²| ≤ 2d + 3.
+theorem pell_approx_scaled(d: Nat, n: Nat) {
+    0 < d and 0 < n implies exists(p: Nat, q: Nat) {
+        0 < p and 0 < q and q <= n and
+        p * p * n <= d * (q * q) * n + (d + d + 3) * q and
+        d * (q * q) * n <= p * p * n + (d + d + 3) * q
+    }
+} by {
+    if 0 < d and 0 < n {
+        pell_round_exists(d, n)
+        let (p: Nat, q: Nat) satisfy {
+            0 < p and 0 < q and q <= n and pell_root(d, q * n) <= p * n and
+            p * n <= pell_root(d, q * n) + 1
+        }
+        pell_rounded_scaled(d, n, p, q)
+        p * p * n <= d * (q * q) * n + (d + d + 3) * q
+        d * (q * q) * n <= p * p * n + (d + d + 3) * q
+        exists(a: Nat, b: Nat) {
+            0 < a and 0 < b and b <= n and
+            a * a * n <= d * (b * b) * n + (d + d + 3) * b and
+            d * (b * b) * n <= a * a * n + (d + d + 3) * b
+        }
+    }
+}

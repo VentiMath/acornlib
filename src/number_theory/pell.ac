@@ -9,12 +9,9 @@
 /// (x² + d·y², 2·x·y) is again a solution. Iterating this step generates
 /// infinitely many solutions.
 ///
-/// The classical estimate |p² - d·q²| < 2√d + 1 for a convergent p/q of the
-/// continued fraction of √d is stated below; its proof requires the
-/// convergence of the continued fraction of √d to √d as a real number, which
-/// the library's continued-fraction machinery (continued_fraction_convergents.ac)
-/// does not yet formalize, so the general estimate is left as a statement.
-/// The d = 2 instance is proved exactly: |3² - 2·2²| = 1.
+/// For general d, pell_approx.ac uses integer square roots to find
+/// approximations of bounded nonzero norm. The proof in pell_general.ac
+/// combines two of them to start the same squaring process.
 from int import Int, mul_neg_left, mul_neg_right, mul_neg_neg, neg_sub,
     mul_from_nat, add_from_nat
 from nat import Nat
@@ -417,30 +414,3 @@ theorem pell_two_fundamental_solution_from_convergents {
         Int.from_nat(continued_fraction_convergent_denominator(
             sqrt_two_continued_fraction_coefficients, Nat.1)))
 }
-
-// ============================================================================
-// Section 5: the classical estimate (statement)
-// ============================================================================
-
-// The classical estimate: if p/q is a convergent of the continued fraction of
-// √d (d a nonsquare positive integer), then |p² - d·q²| < 2·√d + 1.
-//
-// The library's continued-fraction machinery (continued_fraction_convergents.ac)
-// proves the adjacent-determinant identity p_{n+1}·q_n - p_n·q_{n+1} = ±1 and
-// the denominator growth bounds, which are the algebraic core of the estimate.
-// What is missing is the real-analysis statement that the continued fraction
-// of √d converges to √d as a real number, so the estimate is stated here but
-// not proved. The d = 2 instance is proved exactly above (Section 2): the
-// convergent 3/2 satisfies |3² - 2·2²| = 1, and 1 < 2·√2 + 1.
-
-// theorem pell_convergent_error_bound(d: Nat, p: Nat, q: Nat) {
-//     ... |p² - d·q²| < 2·√d + 1 for convergents of the continued fraction of √d ...
-// }
-
-// Pell's equation has infinitely many solutions for every nonsquare d: the
-// powers (x + y·√d)ⁿ of a nontrivial solution are again solutions, and the
-// y-coordinates grow strictly, so the solutions are infinitely many.
-
-// theorem pell_infinitely_many_solutions(d: Int) {
-//     ...
-// }

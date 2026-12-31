@@ -1,0 +1,142 @@
+from nat import Nat, lte_mul, lt_add_left, lt_and_lte, lte_and_lt,
+    lt_imp_lte_suc, lte_mul_right, mul_to_zero, add_to_zero, pos_of_ne_zero,
+    mul_comm, add_zero_right, alt_induction
+from int import Int, add_from_nat, mul_from_nat, sub_imp_add, abs, abs_from_nat
+from number_theory.pell import is_pell_solution, pell_next_x, pell_next_y, pell_solution_square
+
+numerals Nat
+
+/// The natural-number form of the norm equation avoids truncated subtraction.
+theorem pell_equation(d: Nat, x: Nat, y: Nat) {
+    is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y)) implies
+        x * x = d * (y * y) + 1
+} by {
+    if is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y)) {
+        mul_from_nat(x, x)
+        mul_from_nat(y, y)
+        mul_from_nat(d, y * y)
+        Int.from_nat(x) * Int.from_nat(x) -
+            Int.from_nat(d) * (Int.from_nat(y) * Int.from_nat(y)) = Int.1
+        Int.from_nat(x * x) - Int.from_nat(d * (y * y)) = Int.1
+        sub_imp_add(Int.from_nat(x * x), Int.from_nat(d * (y * y)), Int.1)
+        Int.from_nat(d * (y * y)) + Int.1 = Int.from_nat(x * x)
+        add_from_nat(d * (y * y), 1)
+        Int.from_nat(d * (y * y) + 1) = Int.from_nat(x * x)
+        abs_from_nat(x * x)
+        abs_from_nat(d * (y * y) + 1)
+        x * x = d * (y * y) + 1
+    }
+}
+
+/// Squaring x + y√d preserves norm one.
+lemma pell_square_nat(d: Nat, x: Nat, y: Nat) {
+    is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y)) implies
+        is_pell_solution(Int.from_nat(d), Int.from_nat(x * x + d * (y * y)), Int.from_nat(2 * x * y))
+} by {
+    let a = Int.from_nat(x)
+    let b = Int.from_nat(y)
+    let c = Int.from_nat(d)
+    if is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y)) {
+        is_pell_solution(c, a, b)
+        pell_solution_square(c, a, b)
+        is_pell_solution(c, pell_next_x(c, a, b), pell_next_y(c, a, b))
+        mul_from_nat(x, x)
+        mul_from_nat(y, y)
+        mul_from_nat(d, y * y)
+        add_from_nat(x * x, d * (y * y))
+        a * a + c * (b * b) = Int.from_nat(x * x + d * (y * y))
+        pell_next_x(c, a, b) = Int.from_nat(x * x + d * (y * y))
+        mul_from_nat(2, x)
+        mul_from_nat(2 * x, y)
+        Int.2 * a * b = Int.from_nat(2 * x * y)
+        pell_next_y(c, a, b) = Int.from_nat(2 * x * y)
+        is_pell_solution(c, Int.from_nat(x * x + d * (y * y)), Int.from_nat(2 * x * y))
+        is_pell_solution(Int.from_nat(d), Int.from_nat(x * x + d * (y * y)), Int.from_nat(2 * x * y))
+    }
+}
+
+/// Each squaring strictly increases the positive second coordinate.
+lemma pell_growth(d: Nat, x: Nat, y: Nat) {
+    0 < x and 0 < y implies 0 < x * x + d * (y * y) and y < 2 * x * y
+} by {
+    if 0 < x and 0 < y {
+        x != 0
+        mul_to_zero(x, x)
+        x * x != 0
+        add_to_zero(x * x, d * (y * y))
+        x * x + d * (y * y) != 0
+        pos_of_ne_zero(x * x + d * (y * y))
+        0 < x * x + d * (y * y)
+        lt_add_left(y, 0, y)
+        y < y + y
+        y + y = 2 * y
+        lte_mul(2, x)
+        2 <= 2 * x
+        lte_mul_right(y, 2, 2 * x)
+        2 * y <= 2 * x * y
+        lt_and_lte(y, 2 * y, 2 * x * y)
+        y < 2 * x * y
+        0 < x * x + d * (y * y) and y < 2 * x * y
+    }
+}
+
+/// A solution beyond the prescribed lower bound for the second coordinate.
+define pell_above(d: Nat, n: Nat) -> Bool {
+    exists(x: Nat, y: Nat) {
+        0 < x and n < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+    }
+}
+
+lemma pell_above_step(d: Nat, n: Nat) {
+    pell_above(d, n) implies pell_above(d, n.suc)
+} by {
+    if pell_above(d, n) {
+        let (x: Nat, y: Nat) satisfy {
+            0 < x and n < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+        }
+        y != 0
+        pos_of_ne_zero(y)
+        0 < y
+        pell_growth(d, x, y)
+        0 < x * x + d * (y * y) and y < 2 * x * y
+        let a = x * x + d * (y * y)
+        let b = 2 * x * y
+        0 < a
+        y < b
+        0 < a and y < b
+        lt_imp_lte_suc(n, y)
+        n.suc <= y
+        lte_and_lt(n.suc, y, b)
+        n.suc < b
+        pell_square_nat(d, x, y)
+        is_pell_solution(Int.from_nat(d), Int.from_nat(a), Int.from_nat(b))
+        0 < a and n.suc < b and is_pell_solution(Int.from_nat(d), Int.from_nat(a), Int.from_nat(b))
+        exists(u: Nat, v: Nat) {
+            0 < u and n.suc < v and is_pell_solution(Int.from_nat(d), Int.from_nat(u), Int.from_nat(v))
+        }
+        pell_above(d, n.suc)
+    }
+}
+
+/// One positive solution suffices to obtain solutions with unbounded y.
+theorem pell_unbounded(d: Nat) {
+    pell_above(d, 0) implies forall(n: Nat) { pell_above(d, n) }
+} by {
+    if pell_above(d, 0) {
+        let p = function(i: Nat) { pell_above(d, i) }
+        p(0)
+        forall(n: Nat) {
+            if p(n) {
+                pell_above(d, n)
+                pell_above_step(d, n)
+                pell_above(d, n.suc)
+                p(n.suc)
+            }
+        }
+        forall(n: Nat) { p(n) implies p(n.suc) }
+        p(0) and forall(n: Nat) { p(n) implies p(n.suc) }
+        alt_induction(p)
+        forall(n: Nat) { p(n) }
+        forall(n: Nat) { pell_above(d, n) }
+    }
+}

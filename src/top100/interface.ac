@@ -148,6 +148,15 @@ theorem top100_037_cubic_formula(a: Complex, b: Complex, c: Complex, d: Complex)
     }
 }
 
+/// Freek Top 100 #39. For every positive nonsquare d and any bound n,
+/// Pell's equation x² − dy² = 1 has a positive solution with y > n.
+/// The additive form of the equation is exact over the natural numbers.
+/// Lean counterpart: Pell.exists_of_not_isSquare gives a nontrivial solution.
+theorem top100_039_pell(d: Nat, n: Nat) {
+    Nat.0 < d and (forall(t: Nat) { t * t != d }) implies
+        exists(x: Nat, y: Nat) { Nat.0 < x and n < y and x * x = d * (y * y) + Nat.1 }
+}
+
 /// Freek Top 100 #44: the binomial theorem for commutative rings.
 theorem top100_044_binomial_theorem[R: CommRing](a: R, b: R, n: Nat) {
     (a + b).pow(n) = partial(binomial_term[R](a, b, n), n.suc)

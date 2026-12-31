@@ -1,0 +1,253 @@
+/// Integer bounds on multiples of a square root.
+from nat import Nat, add_comm, add_assoc, add_comm_4, distrib_left, lt_or_lte,
+    lte_mul, lt_and_lte, lte_trans, sum_lte, lt_suc, lte_mul_both, lte_mul_right,
+    lt_add_left, lte_imp_not_lt
+from number_theory.sum_of_two_squares import isqrt, isqrt_fuel,
+    isqrt_fuel_above, isqrt_sq_le, lte_sq
+from number_theory.four_squares import square_mul_square
+from number_theory.lattice_points import square_le_cancel, lt_imp_lte, lt_suc_iff_lte
+
+numerals Nat
+
+/// The converse bound for an integer square root, including zero.
+theorem pell_root_above(m: Nat, a: Nat) {
+    isqrt(m) < a implies m < a * a
+} by {
+    if isqrt(m) < a {
+        if a <= m {
+            isqrt(m) = isqrt_fuel(m, m)
+            isqrt_fuel_above(m, m, a)
+            m < a * a
+        }
+        if m < a {
+            a != 0
+            lte_mul(a, a)
+            a <= a * a
+            lt_and_lte(m, a, a * a)
+            m < a * a
+        }
+        lt_or_lte(m, a)
+        m < a * a
+    }
+}
+
+/// The integral part of x√d.
+define pell_root(d: Nat, x: Nat) -> Nat {
+    isqrt(d * (x * x))
+}
+
+theorem pell_root_bounds(d: Nat, x: Nat) {
+    pell_root(d, x) * pell_root(d, x) <= d * (x * x) and
+    d * (x * x) < (pell_root(d, x) + 1) * (pell_root(d, x) + 1)
+} by {
+    pell_root(d, x) = isqrt(d * (x * x))
+    isqrt_sq_le(d * (x * x))
+    pell_root(d, x) * pell_root(d, x) <= d * (x * x)
+    lt_suc(pell_root(d, x))
+    pell_root(d, x) < pell_root(d, x) + 1
+    pell_root_above(d * (x * x), pell_root(d, x) + 1)
+    d * (x * x) < (pell_root(d, x) + 1) * (pell_root(d, x) + 1)
+}
+
+theorem pell_product_le(a: Nat, b: Nat, c: Nat, e: Nat) {
+    a <= c and b <= e implies a * b <= c * e
+} by {
+    if a <= c and b <= e {
+        lte_mul_right(b, a, c)
+        a * b <= c * b
+        lte_mul_both(c, b, e)
+        c * b <= c * e
+        lte_trans(a * b, c * b, c * e)
+        a * b <= c * e
+    }
+}
+
+/// The cross term dxy has square (dx²)(dy²).
+theorem pell_root_cross(d: Nat, x: Nat, y: Nat) {
+    d * (x * y) * (d * (x * y)) = d * (x * x) * (d * (y * y))
+} by {
+    square_mul_square(d, x * y)
+    square_mul_square(x, y)
+    d * (x * y) * (d * (x * y)) = d * d * (x * x * (y * y))
+    d * d * (x * x * (y * y)) = d * d * (x * x) * (y * y)
+    d * d * (x * x) = d * (d * (x * x))
+    d * (d * (x * x)) = d * (x * x) * d
+    d * (x * x) * d * (y * y) = d * (x * x) * (d * (y * y))
+}
+
+/// Lower bounds on x√d and y√d also bound their product.
+theorem pell_cross_lower(d: Nat, x: Nat, y: Nat, a: Nat, b: Nat) {
+    a * a <= d * (x * x) and b * b <= d * (y * y)
+    implies a * b <= d * (x * y)
+} by {
+    if a * a <= d * (x * x) and b * b <= d * (y * y) {
+        pell_product_le(a * a, b * b, d * (x * x), d * (y * y))
+        a * a * (b * b) <= d * (x * x) * (d * (y * y))
+        square_mul_square(a, b)
+        pell_root_cross(d, x, y)
+        a * b * (a * b) <= d * (x * y) * (d * (x * y))
+        square_le_cancel(a * b, d * (x * y))
+        a * b <= d * (x * y)
+    }
+}
+
+/// The corresponding upper bound on the product.
+theorem pell_cross_upper(d: Nat, x: Nat, y: Nat, a: Nat, b: Nat) {
+    d * (x * x) <= a * a and d * (y * y) <= b * b
+    implies d * (x * y) <= a * b
+} by {
+    if d * (x * x) <= a * a and d * (y * y) <= b * b {
+        pell_product_le(d * (x * x), d * (y * y), a * a, b * b)
+        d * (x * x) * (d * (y * y)) <= a * a * (b * b)
+        square_mul_square(a, b)
+        pell_root_cross(d, x, y)
+        d * (x * y) * (d * (x * y)) <= a * b * (a * b)
+        square_le_cancel(d * (x * y), a * b)
+        d * (x * y) <= a * b
+    }
+}
+
+theorem pell_square_sum(a: Nat, b: Nat) {
+    (a + b) * (a + b) = a * a + b * b + (a * b + a * b)
+} by {
+    (a + b) * (a + b) = (a + b) * a + (a + b) * b
+    (a + b) * a = a * a + b * a
+    (a + b) * b = a * b + b * b
+    (a + b) * (a + b) = a * a + a * b + (b * b + a * b)
+    add_comm_4(a * a, a * b, b * b, a * b)
+}
+
+theorem pell_scaled_sum(d: Nat, x: Nat, y: Nat) {
+    d * ((x + y) * (x + y)) =
+        d * (x * x) + d * (y * y) + (d * (x * y) + d * (x * y))
+} by {
+    pell_square_sum(x, y)
+    d * ((x + y) * (x + y)) = d * (x * x + y * y + (x * y + x * y))
+    distrib_left(d, x * x + y * y, x * y + x * y)
+    distrib_left(d, x * x, y * y)
+    distrib_left(d, x * y, x * y)
+}
+
+theorem pell_sum_lower(d: Nat, x: Nat, y: Nat, a: Nat, b: Nat) {
+    a * a <= d * (x * x) and b * b <= d * (y * y)
+    implies a + b <= pell_root(d, x + y)
+} by {
+    if a * a <= d * (x * x) and b * b <= d * (y * y) {
+        pell_cross_lower(d, x, y, a, b)
+        a * b <= d * (x * y)
+        sum_lte(a * a, b * b, d * (x * x), d * (y * y))
+        a * a + b * b <= d * (x * x) + d * (y * y)
+        sum_lte(a * b, a * b, d * (x * y), d * (x * y))
+        a * b + a * b <= d * (x * y) + d * (x * y)
+        sum_lte(a * a + b * b, a * b + a * b, d * (x * x) + d * (y * y),
+            d * (x * y) + d * (x * y))
+        pell_square_sum(a, b)
+        pell_scaled_sum(d, x, y)
+        (a + b) * (a + b) <= d * ((x + y) * (x + y))
+        if pell_root(d, x + y) < a + b {
+            pell_root(d, x + y) = isqrt(d * ((x + y) * (x + y)))
+            pell_root_above(d * ((x + y) * (x + y)), a + b)
+            d * ((x + y) * (x + y)) < (a + b) * (a + b)
+            lte_imp_not_lt((a + b) * (a + b), d * ((x + y) * (x + y)))
+            false
+        }
+        a + b <= pell_root(d, x + y)
+    }
+}
+
+theorem pell_strict_sum(a: Nat, b: Nat, c: Nat, e: Nat) {
+    a < c and b <= e implies a + b < c + e
+} by {
+    if a < c and b <= e {
+        lt_add_left(b, a, c)
+        a + b < c + b
+        c + b <= c + e
+        lt_and_lte(a + b, c + b, c + e)
+        a + b < c + e
+    }
+}
+
+theorem pell_sum_upper(d: Nat, x: Nat, y: Nat, a: Nat, b: Nat) {
+    d * (x * x) < a * a and d * (y * y) < b * b
+    implies pell_root(d, x + y) < a + b
+} by {
+    if d * (x * x) < a * a and d * (y * y) < b * b {
+        lt_imp_lte(d * (x * x), a * a)
+        d * (x * x) <= a * a
+        lt_imp_lte(d * (y * y), b * b)
+        d * (y * y) <= b * b
+        pell_cross_upper(d, x, y, a, b)
+        d * (x * y) <= a * b
+        pell_strict_sum(d * (x * x), d * (y * y), a * a, b * b)
+        d * (x * x) + d * (y * y) < a * a + b * b
+        sum_lte(d * (x * y), d * (x * y), a * b, a * b)
+        d * (x * y) + d * (x * y) <= a * b + a * b
+        pell_strict_sum(d * (x * x) + d * (y * y), d * (x * y) + d * (x * y),
+            a * a + b * b, a * b + a * b)
+        pell_square_sum(a, b)
+        pell_scaled_sum(d, x, y)
+        d * ((x + y) * (x + y)) < (a + b) * (a + b)
+        pell_root_bounds(d, x + y)
+        if a + b <= pell_root(d, x + y) {
+            lte_sq(a + b, pell_root(d, x + y))
+            (a + b) * (a + b) <= pell_root(d, x + y) * pell_root(d, x + y)
+            lte_trans((a + b) * (a + b), pell_root(d, x + y) * pell_root(d, x + y), d * ((x + y) * (x + y)))
+            (a + b) * (a + b) <= d * ((x + y) * (x + y))
+            lte_imp_not_lt((a + b) * (a + b), d * ((x + y) * (x + y)))
+            false
+        }
+        pell_root(d, x + y) < a + b
+    }
+}
+
+/// Integral parts add with a possible carry of one.
+theorem pell_root_add(d: Nat, x: Nat, y: Nat) {
+    pell_root(d, x) + pell_root(d, y) <= pell_root(d, x + y) and
+    pell_root(d, x + y) <= pell_root(d, x) + (pell_root(d, y) + 1)
+} by {
+    pell_root_bounds(d, x)
+    pell_root_bounds(d, y)
+    pell_sum_lower(d, x, y, pell_root(d, x), pell_root(d, y))
+    pell_root(d, x) + pell_root(d, y) <= pell_root(d, x + y)
+    pell_sum_upper(d, x, y, pell_root(d, x) + 1, pell_root(d, y) + 1)
+    pell_root(d, x + y) < pell_root(d, x) + 1 + (pell_root(d, y) + 1)
+    add_assoc(pell_root(d, x), 1, pell_root(d, y) + 1)
+    add_comm(1, pell_root(d, y) + 1)
+    add_assoc(pell_root(d, x), pell_root(d, y) + 1, 1)
+    pell_root(d, x) + 1 + (pell_root(d, y) + 1) =
+        pell_root(d, x) + (pell_root(d, y) + 1) + 1
+    pell_root(d, x + y) < (pell_root(d, x) + (pell_root(d, y) + 1)).suc
+    lt_suc_iff_lte(pell_root(d, x + y), pell_root(d, x) + (pell_root(d, y) + 1))
+    pell_root(d, x + y) <= pell_root(d, x) + (pell_root(d, y) + 1)
+}
+
+/// Elementary bounds x ≤ ⌊x√d⌋ ≤ dx for positive d.
+theorem pell_root_size(d: Nat, x: Nat) {
+    0 < d implies (x <= pell_root(d, x) and pell_root(d, x) <= d * x)
+} by {
+    if 0 < d {
+        d != 0
+        lte_mul(x * x, d)
+        x * x <= d * (x * x)
+        if pell_root(d, x) < x {
+            pell_root(d, x) = isqrt(d * (x * x))
+            pell_root_above(d * (x * x), x)
+            d * (x * x) < x * x
+            lte_imp_not_lt(x * x, d * (x * x))
+            false
+        }
+        x <= pell_root(d, x)
+        lte_mul(d, d)
+        d <= d * d
+        lte_mul_right(x * x, d, d * d)
+        d * (x * x) <= d * d * (x * x)
+        square_mul_square(d, x)
+        d * (x * x) <= d * x * (d * x)
+        pell_root_bounds(d, x)
+        lte_trans(pell_root(d, x) * pell_root(d, x), d * (x * x), d * x * (d * x))
+        pell_root(d, x) * pell_root(d, x) <= d * x * (d * x)
+        square_le_cancel(pell_root(d, x), d * x)
+        pell_root(d, x) <= d * x
+        x <= pell_root(d, x) and pell_root(d, x) <= d * x
+    }
+}

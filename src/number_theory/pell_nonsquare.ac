@@ -1,0 +1,74 @@
+from nat import Nat, cofactor, gcd_nonzero_left, gcd_divides_left, gcd_divides_right,
+    divides_gcd, divides_self, mul_to_one, mul_to_zero, mul_cancel_right, mul_one_right,
+    mul_comm, mul_assoc
+from data.nat.nat_mul_rearrange import mul_self_mul_self
+from number_theory.coprime import coprime_mul
+
+numerals Nat
+
+/// In lowest terms a rational square root of an integer has denominator one.
+lemma reduced_denominator(d: Nat, a: Nat, b: Nat) {
+    b.coprime(a) and a * a = d * (b * b) implies b = 1
+} by {
+    if b.coprime(a) and a * a = d * (b * b) {
+        coprime_mul(b, a, a)
+        b.gcd(a * a) = 1
+        b * (b * d) = (b * b) * d
+        (b * b) * d = d * (b * b)
+        b * (b * d) = a * a
+        b.divides(a * a)
+        divides_self(b)
+        divides_gcd(b, b, a * a)
+        b.divides(1)
+        let (c: Nat) satisfy { b * c = 1 }
+        mul_to_one(b, c)
+        b = 1
+    }
+}
+
+lemma cancel_common_square(d: Nat, a: Nat, b: Nat, g: Nat) {
+    g != 0 and (a * g) * (a * g) = d * ((b * g) * (b * g)) implies a * a = d * (b * b)
+} by {
+    if g != 0 and (a * g) * (a * g) = d * ((b * g) * (b * g)) {
+        mul_self_mul_self(a, g)
+        mul_self_mul_self(b, g)
+        (a * a) * (g * g) = d * ((b * b) * (g * g))
+        mul_assoc(d, b * b, g * g)
+        (a * a) * (g * g) = (d * (b * b)) * (g * g)
+        mul_to_zero(g, g)
+        g * g != 0
+        mul_cancel_right(g * g, a * a, d * (b * b))
+        a * a = d * (b * b)
+    }
+}
+
+/// A nonsquare has no rational square root, in cleared-denominator form.
+theorem pell_nonsquare(d: Nat, p: Nat, q: Nat) {
+    (forall(t: Nat) { t * t != d }) and 0 < q implies p * p != d * (q * q)
+} by {
+    if (forall(t: Nat) { t * t != d }) and 0 < q and p * p = d * (q * q) {
+        let g = q.gcd(p)
+        q != 0
+        g != 0
+        gcd_divides_left(q, p)
+        gcd_divides_right(q, p)
+        let (a: Nat) satisfy { g * a = p }
+        let (b: Nat) satisfy { g * b = q }
+        a * g = p
+        b * g = q
+        q.gcd(p) != 0
+        b * q.gcd(p) = q
+        a * q.gcd(p) = p
+        q.gcd(p) != 0 and b * q.gcd(p) = q and a * q.gcd(p) = p
+        cofactor(q, p, b, a)
+        b.gcd(a) = 1
+        b.coprime(a)
+        cancel_common_square(d, a, b, g)
+        a * a = d * (b * b)
+        reduced_denominator(d, a, b)
+        b = 1
+        a * a = d
+        a * a != d
+        false
+    }
+}

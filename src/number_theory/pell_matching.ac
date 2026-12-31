@@ -1,0 +1,34 @@
+from nat import Nat
+from number_theory.pell_approx import pell_approx
+from number_theory.pell_collision import pell_collision
+
+numerals Nat
+
+/// Two approximations have equal nonzero signed norms and agree in both
+/// coordinates modulo the magnitude of that norm.
+theorem pell_matching_pair(d: Nat) {
+    0 < d and (forall(t: Nat) { t * t != d }) implies
+    exists(p: Nat, q: Nat, r: Nat, s: Nat, k: Nat) {
+        0 < p and 0 < r and 0 < q and q < s and 0 < k and
+        ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+            (d * (q * q) = p * p + k and d * (s * s) = r * r + k)) and
+        p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k)
+    }
+} by {
+    if 0 < d and (forall(t: Nat) { t * t != d }) {
+        forall(n: Nat) {
+            pell_approx(d, n)
+            exists(p: Nat, q: Nat, k: Nat) {
+                0 < p and n < q and 0 < k and k <= d + d + 3 and
+                (p * p = d * (q * q) + k or d * (q * q) = p * p + k)
+            }
+        }
+        pell_collision(d, d + d + 3)
+        exists(p: Nat, q: Nat, r: Nat, s: Nat, k: Nat) {
+            0 < p and 0 < r and 0 < q and q < s and 0 < k and
+            ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+                (d * (q * q) = p * p + k and d * (s * s) = r * r + k)) and
+            p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k)
+        }
+    }
+}

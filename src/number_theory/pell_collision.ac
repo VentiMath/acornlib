@@ -1,0 +1,341 @@
+from nat import Nat, alt_induction, only_zero_lte_zero, lt_suc_right, lte_and_lt, mod_lt, add_comm
+
+numerals Nat
+
+/// Pairs with arbitrarily large second coordinate.
+define pell_cofinal(a: (Nat, Nat) -> Bool) -> Bool {
+    forall(n: Nat) { exists(p: Nat, q: Nat) { n < q and a(p, q) } }
+}
+
+theorem pell_cofinal_get(a: (Nat, Nat) -> Bool, n: Nat) {
+    pell_cofinal(a) implies exists(p: Nat, q: Nat) { n < q and a(p, q) }
+} by {
+    pell_cofinal(a) = forall(m: Nat) { exists(p: Nat, q: Nat) { m < q and a(p, q) } }
+}
+
+theorem pell_cofinal_intro(a: (Nat, Nat) -> Bool) {
+    (forall(n: Nat) { exists(p: Nat, q: Nat) { n < q and a(p, q) } }) implies pell_cofinal(a)
+} by {
+    pell_cofinal(a) = forall(m: Nat) { exists(p: Nat, q: Nat) { m < q and a(p, q) } }
+}
+
+theorem pell_cofinal_bound(a: (Nat, Nat) -> Bool) {
+    not pell_cofinal(a) implies exists(n: Nat) { forall(p: Nat, q: Nat) { n < q implies not a(p, q) } }
+} by {
+    pell_cofinal(a) = forall(m: Nat) { exists(p: Nat, q: Nat) { m < q and a(p, q) } }
+}
+
+/// The union of classes indexed from 0 to b has unbounded second coordinates.
+define pell_union(f: (Nat, Nat, Nat) -> Bool, b: Nat) -> Bool {
+    forall(n: Nat) {
+        exists(p: Nat, q: Nat, i: Nat) { n < q and i <= b and f(i, p, q) }
+    }
+}
+
+theorem pell_union_get(f: (Nat, Nat, Nat) -> Bool, b: Nat, n: Nat) {
+    pell_union(f, b) implies
+        exists(p: Nat, q: Nat, i: Nat) { n < q and i <= b and f(i, p, q) }
+} by {
+    pell_union(f, b) = forall(m: Nat) {
+        exists(p: Nat, q: Nat, i: Nat) { m < q and i <= b and f(i, p, q) }
+    }
+}
+
+theorem pell_union_intro(f: (Nat, Nat, Nat) -> Bool, b: Nat) {
+    (forall(n: Nat) {
+        exists(p: Nat, q: Nat, i: Nat) { n < q and i <= b and f(i, p, q) }
+    }) implies pell_union(f, b)
+} by {
+    pell_union(f, b) = forall(m: Nat) {
+        exists(p: Nat, q: Nat, i: Nat) { m < q and i <= b and f(i, p, q) }
+    }
+}
+
+/// Deleting a bounded last class leaves an unbounded family.
+theorem pell_union_lower(f: (Nat, Nat, Nat) -> Bool, b: Nat) {
+    pell_union(f, b.suc) and not pell_cofinal(f(b.suc)) implies pell_union(f, b)
+} by {
+    if pell_union(f, b.suc) and not pell_cofinal(f(b.suc)) {
+        pell_cofinal_bound(f(b.suc))
+        let m: Nat satisfy { forall(x: Nat, y: Nat) { m < y implies not f(b.suc, x, y) } }
+        forall(n: Nat) {
+            pell_union_get(f, b.suc, m + n)
+            let (p: Nat, q: Nat, i: Nat) satisfy { m + n < q and i <= b.suc and f(i, p, q) }
+            m <= m + n
+            add_comm(m, n)
+            n <= m + n
+            lte_and_lt(m, m + n, q)
+            m < q
+            lte_and_lt(n, m + n, q)
+            n < q
+            not f(b.suc, p, q)
+            i != b.suc
+            i < b.suc
+            lt_suc_right(i, b)
+            i <= b
+            exists(x: Nat, y: Nat, j: Nat) { n < y and j <= b and f(j, x, y) }
+        }
+        pell_union_intro(f, b)
+        pell_union(f, b)
+    }
+}
+
+/// In a finite family with unbounded union, some class is unbounded.
+theorem pell_infinite_pigeon(f: (Nat, Nat, Nat) -> Bool, b: Nat) {
+    pell_union(f, b) implies exists(i: Nat) { pell_cofinal(f(i)) }
+} by {
+    define pred(k: Nat) -> Bool {
+        pell_union(f, k) implies exists(i: Nat) { pell_cofinal(f(i)) }
+    }
+    if pell_union(f, 0) {
+        forall(n: Nat) {
+            pell_union_get(f, 0, n)
+            let (p: Nat, q: Nat, i: Nat) satisfy { n < q and i <= 0 and f(i, p, q) }
+            only_zero_lte_zero(i)
+            i = 0
+            f(0, p, q)
+            exists(x: Nat, y: Nat) { n < y and f(0, x, y) }
+        }
+        pell_cofinal_intro(f(0))
+        pell_cofinal(f(0))
+        exists(i: Nat) { pell_cofinal(f(i)) }
+    }
+    pred(0)
+    forall(k: Nat) {
+        if pred(k) and pell_union(f, k.suc) {
+            if pell_cofinal(f(k.suc)) {
+                exists(i: Nat) { pell_cofinal(f(i)) }
+            } else {
+                pell_union_lower(f, k)
+                pell_union(f, k)
+                pell_union(f, k) implies exists(i: Nat) { pell_cofinal(f(i)) }
+                exists(i: Nat) { pell_cofinal(f(i)) }
+            }
+        }
+        pred(k) implies pred(k.suc)
+    }
+    alt_induction(pred)
+    pred(b)
+}
+
+/// A single color class of a relation on pairs.
+define pell_class(a: (Nat, Nat) -> Bool, f: (Nat, Nat) -> Nat, i: Nat, p: Nat, q: Nat) -> Bool {
+    a(p, q) and f(p, q) = i
+}
+
+/// Thinning by a bounded color preserves unboundedness for at least one color.
+theorem pell_thin(a: (Nat, Nat) -> Bool, f: (Nat, Nat) -> Nat, b: Nat) {
+    pell_cofinal(a) and (forall(p: Nat, q: Nat) { a(p, q) implies f(p, q) <= b }) implies
+        exists(i: Nat) { pell_cofinal(pell_class(a, f, i)) }
+} by {
+    if pell_cofinal(a) and (forall(p: Nat, q: Nat) { a(p, q) implies f(p, q) <= b }) {
+        forall(n: Nat) {
+            pell_cofinal_get(a, n)
+            let (p: Nat, q: Nat) satisfy { n < q and a(p, q) }
+            f(p, q) <= b
+            pell_class(a, f, f(p, q), p, q)
+            exists(x: Nat, y: Nat, i: Nat) { n < y and i <= b and pell_class(a, f, i, x, y) }
+        }
+        pell_union_intro(pell_class(a, f), b)
+        pell_union(pell_class(a, f), b)
+        pell_infinite_pigeon(pell_class(a, f), b)
+        exists(i: Nat) { pell_cofinal(pell_class(a, f, i)) }
+    }
+}
+
+/// Two pairs with distinct positive second coordinates agree in both
+/// coordinates modulo a prescribed positive integer.
+theorem pell_residue_pair(a: (Nat, Nat) -> Bool, k: Nat) {
+    0 < k and pell_cofinal(a) implies
+        exists(p: Nat, q: Nat, r: Nat, s: Nat) {
+            0 < q and q < s and a(p, q) and a(r, s) and
+            p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k)
+        }
+} by {
+    if 0 < k and pell_cofinal(a) {
+        k != 0
+        define first(p: Nat, q: Nat) -> Nat { p.mod(k) }
+        define second(p: Nat, q: Nat) -> Nat { q.mod(k) }
+        forall(x: Nat, y: Nat) {
+            mod_lt(x, k)
+            x.mod(k) < k
+            first(x, y) <= k
+            a(x, y) implies first(x, y) <= k
+        }
+        pell_thin(a, first, k)
+        let i: Nat satisfy { pell_cofinal(pell_class(a, first, i)) }
+        forall(x: Nat, y: Nat) {
+            mod_lt(y, k)
+            y.mod(k) < k
+            second(x, y) <= k
+            pell_class(a, first, i, x, y) implies second(x, y) <= k
+        }
+        pell_thin(pell_class(a, first, i), second, k)
+        let j: Nat satisfy { pell_cofinal(pell_class(pell_class(a, first, i), second, j)) }
+
+        pell_cofinal_get(pell_class(pell_class(a, first, i), second, j), 0)
+        let (p: Nat, q: Nat) satisfy {
+            0 < q and pell_class(pell_class(a, first, i), second, j, p, q)
+        }
+        pell_cofinal_get(pell_class(pell_class(a, first, i), second, j), q)
+        let (r: Nat, s: Nat) satisfy {
+            q < s and pell_class(pell_class(a, first, i), second, j, r, s)
+        }
+        pell_class(a, first, i, p, q) and second(p, q) = j
+        pell_class(a, first, i, r, s) and second(r, s) = j
+        a(p, q) and first(p, q) = i
+        a(r, s) and first(r, s) = i
+        p.mod(k) = r.mod(k)
+        q.mod(k) = s.mod(k)
+        exists(u: Nat, v: Nat, x: Nat, y: Nat) {
+            0 < v and v < y and a(u, v) and a(x, y) and
+            u.mod(k) = x.mod(k) and v.mod(k) = y.mod(k)
+        }
+    }
+}
+
+/// A positive numerator with the prescribed nonzero absolute norm.
+define pell_error(d: Nat, k: Nat, p: Nat, q: Nat) -> Bool {
+    0 < p and 0 < k and (p * p = d * (q * q) + k or d * (q * q) = p * p + k)
+}
+
+/// The two possible signs of a fixed absolute norm, indexed by zero and one.
+define pell_side(d: Nat, k: Nat, i: Nat, p: Nat, q: Nat) -> Bool {
+    0 < p and ((i = 0 and p * p = d * (q * q) + k) or
+        (i = 1 and d * (q * q) = p * p + k))
+}
+
+theorem pell_error_split(d: Nat, k: Nat) {
+    pell_cofinal(pell_error(d, k)) implies
+        0 < k and exists(i: Nat) { pell_cofinal(pell_side(d, k, i)) }
+} by {
+    if pell_cofinal(pell_error(d, k)) {
+        pell_cofinal_get(pell_error(d, k), 0)
+        let (u: Nat, v: Nat) satisfy { 0 < v and pell_error(d, k, u, v) }
+        pell_error(d, k, u, v) =
+            (0 < u and 0 < k and (u * u = d * (v * v) + k or d * (v * v) = u * u + k))
+        0 < k
+        forall(n: Nat) {
+            pell_cofinal_get(pell_error(d, k), n)
+            let (p: Nat, q: Nat) satisfy { n < q and pell_error(d, k, p, q) }
+            pell_error(d, k, p, q) =
+                (0 < p and 0 < k and (p * p = d * (q * q) + k or d * (q * q) = p * p + k))
+            0 < p
+            p * p = d * (q * q) + k or d * (q * q) = p * p + k
+            if p * p = d * (q * q) + k {
+                0 <= 1
+                pell_side(d, k, 0, p, q) =
+                    (0 < p and ((0 = 0 and p * p = d * (q * q) + k) or (0 = 1 and d * (q * q) = p * p + k)))
+                pell_side(d, k, 0, p, q)
+                exists(x: Nat, y: Nat, i: Nat) { n < y and i <= 1 and pell_side(d, k, i, x, y) }
+            } else {
+                d * (q * q) = p * p + k
+                1 <= 1
+                pell_side(d, k, 1, p, q) =
+                    (0 < p and ((1 = 0 and p * p = d * (q * q) + k) or (1 = 1 and d * (q * q) = p * p + k)))
+                pell_side(d, k, 1, p, q)
+                exists(x: Nat, y: Nat, i: Nat) { n < y and i <= 1 and pell_side(d, k, i, x, y) }
+            }
+        }
+        pell_union_intro(pell_side(d, k), 1)
+        pell_union(pell_side(d, k), 1)
+        pell_infinite_pigeon(pell_side(d, k), 1)
+        exists(i: Nat) { pell_cofinal(pell_side(d, k, i)) }
+        0 < k and exists(i: Nat) { pell_cofinal(pell_side(d, k, i)) }
+    }
+}
+
+/// Equal sign labels give exactly equal signed norms.
+theorem pell_side_equal(d: Nat, k: Nat, i: Nat, p: Nat, q: Nat, r: Nat, s: Nat) {
+    pell_side(d, k, i, p, q) and pell_side(d, k, i, r, s) implies
+        0 < p and 0 < r and
+        ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+            (d * (q * q) = p * p + k and d * (s * s) = r * r + k))
+} by {
+    if pell_side(d, k, i, p, q) and pell_side(d, k, i, r, s) {
+        pell_side(d, k, i, p, q) =
+            (0 < p and ((i = 0 and p * p = d * (q * q) + k) or (i = 1 and d * (q * q) = p * p + k)))
+        pell_side(d, k, i, r, s) =
+            (0 < r and ((i = 0 and r * r = d * (s * s) + k) or (i = 1 and d * (s * s) = r * r + k)))
+        0 < p and 0 < r
+        0 != 1
+        if i = 0 {
+            i != 1
+            p * p = d * (q * q) + k
+            r * r = d * (s * s) + k
+            (p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+                (d * (q * q) = p * p + k and d * (s * s) = r * r + k)
+        } else {
+            d * (q * q) = p * p + k
+            d * (s * s) = r * r + k
+            (p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+                (d * (q * q) = p * p + k and d * (s * s) = r * r + k)
+        }
+        (p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+            (d * (q * q) = p * p + k and d * (s * s) = r * r + k)
+        0 < p and 0 < r and
+            ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+                (d * (q * q) = p * p + k and d * (s * s) = r * r + k))
+    }
+}
+
+/// If the absolute Pell norm stays bounded and nonzero at arbitrarily
+/// large denominators, two pairs have the same signed norm and agree
+/// coordinatewise modulo its absolute value.
+theorem pell_collision(d: Nat, b: Nat) {
+    (forall(n: Nat) {
+        exists(p: Nat, q: Nat, k: Nat) {
+            0 < p and n < q and 0 < k and k <= b and
+            (p * p = d * (q * q) + k or d * (q * q) = p * p + k)
+        }
+    }) implies exists(p: Nat, q: Nat, r: Nat, s: Nat, k: Nat) {
+        0 < p and 0 < r and 0 < q and q < s and 0 < k and
+        ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+            (d * (q * q) = p * p + k and d * (s * s) = r * r + k)) and
+        p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k)
+    }
+} by {
+    if forall(n: Nat) {
+        exists(p: Nat, q: Nat, k: Nat) {
+            0 < p and n < q and 0 < k and k <= b and
+            (p * p = d * (q * q) + k or d * (q * q) = p * p + k)
+        }
+    } {
+        forall(n: Nat) {
+            let (p: Nat, q: Nat, k: Nat) satisfy {
+                0 < p and n < q and 0 < k and k <= b and
+                (p * p = d * (q * q) + k or d * (q * q) = p * p + k)
+            }
+            pell_error(d, k, p, q) =
+                (0 < p and 0 < k and (p * p = d * (q * q) + k or d * (q * q) = p * p + k))
+            pell_error(d, k, p, q)
+            exists(x: Nat, y: Nat, i: Nat) { n < y and i <= b and pell_error(d, i, x, y) }
+        }
+        pell_union_intro(pell_error(d), b)
+        pell_union(pell_error(d), b)
+        pell_infinite_pigeon(pell_error(d), b)
+        let k: Nat satisfy { pell_cofinal(pell_error(d, k)) }
+        pell_error_split(d, k)
+        0 < k and exists(i: Nat) { pell_cofinal(pell_side(d, k, i)) }
+        let i: Nat satisfy { pell_cofinal(pell_side(d, k, i)) }
+        pell_residue_pair(pell_side(d, k, i), k)
+        let (p: Nat, q: Nat, r: Nat, s: Nat) satisfy {
+            0 < q and q < s and pell_side(d, k, i, p, q) and pell_side(d, k, i, r, s) and
+            p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k)
+        }
+        pell_side_equal(d, k, i, p, q, r, s)
+        0 < p and 0 < r and
+            ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+                (d * (q * q) = p * p + k and d * (s * s) = r * r + k))
+        0 < p and 0 < r and 0 < q and q < s and 0 < k and
+            ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+                (d * (q * q) = p * p + k and d * (s * s) = r * r + k)) and
+            p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k)
+        exists(u: Nat, v: Nat, x: Nat, y: Nat, m: Nat) {
+            0 < u and 0 < x and 0 < v and v < y and 0 < m and
+            ((u * u = d * (v * v) + m and x * x = d * (y * y) + m) or
+                (d * (v * v) = u * u + m and d * (y * y) = x * x + m)) and
+            u.mod(m) = x.mod(m) and v.mod(m) = y.mod(m)
+        }
+    }
+}

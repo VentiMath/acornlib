@@ -1,0 +1,107 @@
+from nat import Nat, add_comm, mul_comm, lte_mul, lte_mul_both,
+    lt_mul_both, lt_and_lte, lte_trans, lt_or_lte,
+    lte_imp_not_lt, trichotomy, distrib_right, sub_pos, add_sub
+
+from number_theory.pell_approx_scaled import pell_add_cancel_le
+
+numerals Nat
+
+/// With q at most n, every positive error k satisfying kn ≤ cq is at most c.
+/// If n > cb, integrality of k also forces q past the prescribed threshold b.
+lemma error_bounds(k: Nat, n: Nat, c: Nat, q: Nat, b: Nat) {
+    0 < k and c * b < n and q <= n and k * n <= c * q implies k <= c and b < q
+} by {
+    if 0 < k and c * b < n and q <= n and k * n <= c * q {
+        k != 0
+        lte_mul(n, k)
+        n <= k * n
+        lte_trans(n, k * n, c * q)
+        lt_and_lte(c * b, n, c * q)
+        c * b < c * q
+        if q <= b {
+            lte_mul_both(c, q, b)
+            c * q <= c * b
+            lte_imp_not_lt(c * q, c * b)
+            false
+        }
+        lt_or_lte(b, q)
+        b < q
+        lte_mul_both(c, q, n)
+        c * q <= c * n
+        lte_trans(k * n, c * q, c * n)
+        k * n <= c * n
+        if c < k {
+            n != 0
+            lt_mul_both(n, c, k)
+            n * c < n * k
+            c * n < k * n
+            lte_imp_not_lt(k * n, c * n)
+            false
+        }
+        lt_or_lte(c, k)
+        k <= c
+        k <= c and b < q
+    }
+}
+
+lemma error_gap(a: Nat, z: Nat, n: Nat, c: Nat, q: Nat, b: Nat) {
+    z < a and c * b < n and q <= n and a * n <= z * n + c * q implies
+        b < q and exists(k: Nat) { 0 < k and k <= c and a = z + k }
+} by {
+    if z < a and c * b < n and q <= n and a * n <= z * n + c * q {
+        let k = a - z
+        a > z
+        sub_pos(a, z)
+        a - z > 0
+        0 < a - z
+        0 < k
+        z <= a
+        add_sub(a, z)
+        k + z = a
+        a = z + k
+        distrib_right(z, k, n)
+        z * n + k * n = a * n
+        z * n + k * n <= z * n + c * q
+        pell_add_cancel_le(z * n, k * n, c * q)
+        k * n <= c * q
+        error_bounds(k, n, c, q, b)
+        b < q
+        k <= c
+        exists(t: Nat) { 0 < t and t <= c and a = z + t }
+        b < q and exists(t: Nat) { 0 < t and t <= c and a = z + t }
+    }
+}
+
+/// The error may have either sign.
+theorem pell_approx_bounds(a: Nat, z: Nat, n: Nat, c: Nat, q: Nat, b: Nat) {
+    a != z and c * b < n and q <= n and a * n <= z * n + c * q and z * n <= a * n + c * q
+    implies b < q and exists(k: Nat) { 0 < k and k <= c and (a = z + k or z = a + k) }
+} by {
+    if a != z and c * b < n and q <= n and a * n <= z * n + c * q and z * n <= a * n + c * q {
+        trichotomy(a, z)
+        a < z or z < a
+        if a < z {
+            a < z and c * b < n and q <= n and z * n <= a * n + c * q
+            error_gap(z, a, n, c, q, b)
+            b < q and exists(t: Nat) { 0 < t and t <= c and z = a + t }
+            b < q
+            let k: Nat satisfy { 0 < k and k <= c and z = a + k }
+            0 < k and k <= c and (a = z + k or z = a + k)
+            exists(t: Nat) { 0 < t and t <= c and (a = z + t or z = a + t) }
+            b < q and exists(t: Nat) { 0 < t and t <= c and (a = z + t or z = a + t) }
+        }
+        if z < a {
+            z < a and c * b < n and q <= n and a * n <= z * n + c * q
+            error_gap(a, z, n, c, q, b)
+            b < q and exists(t: Nat) { 0 < t and t <= c and a = z + t }
+            b < q
+            let k: Nat satisfy { 0 < k and k <= c and a = z + k }
+            0 < k and k <= c and (a = z + k or z = a + k)
+            exists(t: Nat) { 0 < t and t <= c and (a = z + t or z = a + t) }
+            b < q and exists(t: Nat) { 0 < t and t <= c and (a = z + t or z = a + t) }
+        }
+        b < q
+        exists(t: Nat) { 0 < t and t <= c and (a = z + t or z = a + t) }
+        b < q and exists(t: Nat) { 0 < t and t <= c and (a = z + t or z = a + t) }
+    }
+}
