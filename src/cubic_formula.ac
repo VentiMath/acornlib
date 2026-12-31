@@ -1,0 +1,125 @@
+from nat import Nat
+from complex import Complex
+from cubic_roots import cubic_two_nonzero, cubic_three_nonzero
+from cubic_radicals import cardano_radicals_exist
+from algebra.field.field import Field
+from cubic_factor import cubic_factorization
+from cubic_shift import cubic_h, cubic_p, cubic_q, cubic_shift
+from cubic_pair import cardano_radicals, cubic_radicand_sum
+from cubic_zero import cubic_linear_factors
+
+/// Substitution of a compatible pair of radicals gives a full factorization
+/// of the depressed cubic, before undoing the translation.
+theorem cardano_depressed_factors[F: Field](p: F, q: F, r: F, u: F, v: F, w: F, y: F) {
+    cardano_radicals(p, q, r, u, v, w) implies
+    y.pow(Nat.3) + -(((F.1 + F.1 + F.1) * p) * y) + -(q + q) =
+        (y + -(u + v)) * (y + -(w * u + (w * w) * v)) * (y + -((w * w) * u + w * v))
+} by {
+    cardano_radicals[F](p, q, r, u, v, w) = (
+        r * r = q * q + -p.pow(Nat.3) and
+        u.pow(Nat.3) = q + r and v.pow(Nat.3) = q + -r and u * v = p and
+        w * w + w + F.1 = F.0)
+    u.pow(Nat.3) = q + r
+    v.pow(Nat.3) = q + -r
+    u * v = p
+    w * w + w + F.1 = F.0
+    cubic_radicand_sum[F](q, r)
+    u.pow(Nat.3) + v.pow(Nat.3) = q + q
+    cubic_factorization[F](w, u, v, y)
+    (y + -(u + v)) * (y + -(w * u + (w * w) * v)) * (y + -((w * w) * u + w * v)) =
+        y.pow(Nat.3) + -(((F.1 + F.1 + F.1) * (u * v)) * y) + -(u.pow(Nat.3) + v.pow(Nat.3))
+}
+
+/// A choice of radicals gives three linear factors of the original cubic,
+/// counted with multiplicity. No assumption on the discriminant is needed.
+theorem cardano_factorization[F: Field](a: F, b: F, c: F, d: F, r: F, u: F, v: F, w: F, x: F) {
+    a != F.0 and F.1 + F.1 != F.0 and F.1 + F.1 + F.1 != F.0 and
+        cardano_radicals(cubic_p(a, b, c), cubic_q(a, b, c, d), r, u, v, w) implies
+    a * x.pow(Nat.3) + b * x.pow(Nat.2) + c * x + d =
+        a * ((x + cubic_h(a, b) + -(u + v)) *
+            (x + cubic_h(a, b) + -(w * u + (w * w) * v)) *
+            (x + cubic_h(a, b) + -((w * w) * u + w * v)))
+} by {
+    let y = x + cubic_h(a, b)
+    let p = cubic_p(a, b, c)
+    let q = cubic_q(a, b, c, d)
+    a != F.0
+    F.1 + F.1 != F.0
+    F.1 + F.1 + F.1 != F.0
+    cubic_shift[F](a, b, c, d, x)
+    a * x.pow(Nat.3) + b * x.pow(Nat.2) + c * x + d =
+        a * ((x + cubic_h(a, b)).pow(Nat.3) +
+            -(((F.1 + F.1 + F.1) * cubic_p(a, b, c)) * (x + cubic_h(a, b))) +
+            -(cubic_q(a, b, c, d) + cubic_q(a, b, c, d)))
+    a * x.pow(Nat.3) + b * x.pow(Nat.2) + c * x + d =
+        a * (y.pow(Nat.3) + -(((F.1 + F.1 + F.1) * p) * y) + -(q + q))
+    cardano_radicals(p, q, r, u, v, w)
+    cardano_depressed_factors[F](p, q, r, u, v, w, y)
+    y.pow(Nat.3) + -(((F.1 + F.1 + F.1) * p) * y) + -(q + q) =
+        (y + -(u + v)) * (y + -(w * u + (w * w) * v)) * (y + -((w * w) * u + w * v))
+}
+
+/// Cardano's formula over any field of characteristic other than two or
+/// three, whenever the radicals exist. Every compatible choice gives
+/// exactly the roots of the cubic.
+theorem cubic_eq_zero_iff[F: Field](a: F, b: F, c: F, d: F, r: F, u: F, v: F, w: F, x: F) {
+    a != F.0 and F.1 + F.1 != F.0 and F.1 + F.1 + F.1 != F.0 and
+        cardano_radicals(cubic_p(a, b, c), cubic_q(a, b, c, d), r, u, v, w) implies
+    (a * x.pow(Nat.3) + b * x.pow(Nat.2) + c * x + d = F.0) =
+        (x = u + v - cubic_h(a, b) or
+         x = w * u + (w * w) * v - cubic_h(a, b) or
+         x = (w * w) * u + w * v - cubic_h(a, b))
+} by {
+    a != F.0
+    F.1 + F.1 != F.0
+    F.1 + F.1 + F.1 != F.0
+    cardano_radicals(cubic_p(a, b, c), cubic_q(a, b, c, d), r, u, v, w)
+    cardano_factorization[F](a, b, c, d, r, u, v, w, x)
+    a * x.pow(Nat.3) + b * x.pow(Nat.2) + c * x + d =
+        a * ((x + cubic_h(a, b) + -(u + v)) *
+            (x + cubic_h(a, b) + -(w * u + (w * w) * v)) *
+            (x + cubic_h(a, b) + -((w * w) * u + w * v)))
+    cubic_linear_factors[F](a, x, cubic_h(a, b), u + v,
+        w * u + (w * w) * v, (w * w) * u + w * v)
+    (a * ((x + cubic_h(a, b) + -(u + v)) *
+            (x + cubic_h(a, b) + -(w * u + (w * w) * v)) *
+            (x + cubic_h(a, b) + -((w * w) * u + w * v))) = F.0) =
+        (x = u + v - cubic_h(a, b) or
+         x = w * u + (w * w) * v - cubic_h(a, b) or
+         x = (w * w) * u + w * v - cubic_h(a, b))
+}
+
+/// Over the complex numbers the radicals always exist. A single choice
+/// of radicals describes every root, even at a repeated or triple root.
+theorem complex_cubic_formula(a: Complex, b: Complex, c: Complex, d: Complex) {
+    a != Complex.0 implies exists(r: Complex, u: Complex, v: Complex, w: Complex) {
+        cardano_radicals(cubic_p(a, b, c), cubic_q(a, b, c, d), r, u, v, w) and
+        forall(x: Complex) {
+            (a * x.pow(Nat.3) + b * x.pow(Nat.2) + c * x + d = Complex.0) =
+                (x = u + v - cubic_h(a, b) or
+                 x = w * u + (w * w) * v - cubic_h(a, b) or
+                 x = (w * w) * u + w * v - cubic_h(a, b))
+        }
+    }
+} by {
+    cubic_two_nonzero
+    cubic_three_nonzero
+    cardano_radicals_exist(cubic_p(a, b, c), cubic_q(a, b, c, d))
+    let (r: Complex, u: Complex, v: Complex, w: Complex) satisfy {
+        cardano_radicals(cubic_p(a, b, c), cubic_q(a, b, c, d), r, u, v, w)
+    }
+    forall(x: Complex) {
+        cubic_eq_zero_iff[Complex](a, b, c, d, r, u, v, w, x)
+        (a * x.pow(Nat.3) + b * x.pow(Nat.2) + c * x + d = Complex.0) =
+            (x = u + v - cubic_h(a, b) or
+             x = w * u + (w * w) * v - cubic_h(a, b) or
+             x = (w * w) * u + w * v - cubic_h(a, b))
+    }
+    cardano_radicals(cubic_p(a, b, c), cubic_q(a, b, c, d), r, u, v, w) and
+        forall(x: Complex) {
+            (a * x.pow(Nat.3) + b * x.pow(Nat.2) + c * x + d = Complex.0) =
+                (x = u + v - cubic_h(a, b) or
+                 x = w * u + (w * w) * v - cubic_h(a, b) or
+                 x = (w * w) * u + w * v - cubic_h(a, b))
+        }
+}

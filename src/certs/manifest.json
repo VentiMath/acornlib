@@ -207,6 +207,13 @@
     "chart.ac": "b9076fea902ead9d57852344668f042ab9edec0afe1b34dd649e8615f5a1fa18",
     "chart_operations.ac": "1000d33a4a5ebef6c5ef5ea2b20bdaafdff069a34af40a27ef0b6e261a929b3a",
     "charted_space.ac": "0637fdcb97d49c42e25d3bf362e44acdf5180e0bf2c6421eda175cdeebcd93a9",
+    "cubic_factor.ac": "7c91cc1788d6d49da1b83df6e164baaa27ea8744b66e13b35d4a79fd8e15a2d8",
+    "cubic_formula.ac": "f581539484656957370354e3c90e7567115b990e2b16fe046058e7f204c20e99",
+    "cubic_pair.ac": "366d0587fedea50a7bfb8d3fc6260f82c331f607acbf7e154ca26d1be1b696cf",
+    "cubic_radicals.ac": "65327e0b4cbb7968dd16143884da9034644aff266b752ae8aa1a14e64ac68827",
+    "cubic_roots.ac": "efd1838040f5096504d30489b8eaf3b3e784fa73eee98a75a668595959e55089",
+    "cubic_shift.ac": "8007fdebdaffb1df7ed0f93cd53ac2d1be1c4fc940950d263e42f83a0cb8ee4f",
+    "cubic_zero.ac": "10a70fd3d4ce2dc327cb09083ef151545308ef222f137a6ce9e7aad37a7cce77",
     "data/basic/equivalence.ac": "400761f65e14c247319aa19c153ed272966c42189c8a54503d5dae74f0e003aa",
     "data/basic/function_algebra.ac": "119ab1622acc00668de0b04d18ef0c9771a825d2959352fd8319ae3b799c3fcd",
     "data/basic/function_even_odd.ac": "3ce9fcbabf7edcee8981216342e67722410d4953d80242887e5b851b920f58a1",
@@ -532,7 +539,7 @@
   "dependencies": {
     "analysis": "3d5f7cd6b1796a7572a76816dc447906131482416d9460d37ca928be13512972",
     "combinatorics": "2346488da1573f4c598f6ad0754197349e254a26a3722095e14a89f80c7b3f59",
-    "comm_ring": "818668ab17caa3161aaf997274bccaa5e3e608ee2cf390718b03ece7be137c62",
+    "comm_ring": "157bde9c39adf55dcf432dbff4e39a07b059daaa0d4131227934fd4a2e9489e6",
     "complex": "896ddda22b30b0a48323445404dbffb98f128440e81bb3f17a464567ec05c6f0",
     "finite_group": "6f68b6846bac16827a101ba7508de121a9e3693a73c0ec4f7c90d0bc09fa426e",
     "finite_set": "b6979734b07c0c56981aeae955467c95d07dfd5d827e69d74712bddb543445c1",
@@ -551,7 +558,7 @@
     "real": "cb35ddb616b3a622a7f6e338ce7ba7b797c5d94074c3cd2be58d8c4cb752742c",
     "semiring": "dc54b951669d380b048f3908d8c7e82fd16ed8cfa9534441827786ae764746e6",
     "sum_type": "76c7060f010e1a0fc1896c1407a92be3a6d37df28bbcfebc10f8a42062d84a6d",
-    "top100": "ccfc565be1187a6ffe98bbd6a6608fffb8b100287e7610d56917a5bdcec6b5d2",
+    "top100": "4c23f7f9a500388ccd615884a17a0460f571a67306cbc7ffe6f59b526e58a74e",
     "zmod": "0e437179af3023e23884a2a73601f440ee6827036dcd2f4022bc95f564b92918"
   }
 }

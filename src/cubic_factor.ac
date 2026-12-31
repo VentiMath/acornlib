@@ -1,0 +1,220 @@
+from nat import Nat
+from comm_ring import CommRing, pow_three_mul_comm_ring, cube_add_cardano_comm_ring
+from algebra.add_comm_monoid_rearrange import add_swap_inner, add_shift_left
+from algebra.comm_monoid_rearrange import mul_swap_inner
+from algebra.ring.ring import mul_neg_left, mul_neg_neg
+from algebra.add_group import inverse_left, inverse_add, inverse_inverse, right_cancel
+
+/// A root of the third cyclotomic polynomial has cube one.
+theorem cubic_unity_cube[F: CommRing](w: F) {
+    w * w + w + F.1 = F.0 implies w * w * w = F.1
+} by {
+    (w * w + w + F.1) * w = F.0
+    (w * w + w) * w = w * w * w + w * w
+    (w * w + w) * w + w = F.0
+    w * w * w + (w * w + w) = F.0
+    F.1 + (w * w + w) = F.0
+    right_cancel[F](w * w + w, w * w * w, F.1)
+}
+
+/// The first two nonconstant terms of the cyclotomic polynomial.
+theorem cubic_unity_sum[F: CommRing](w: F) {
+    w * w + w + F.1 = F.0 implies w * w + w = -F.1
+} by {
+    inverse_left[F](F.1)
+    -F.1 + F.1 = F.0
+    right_cancel[F](F.1, w * w + w, -F.1)
+}
+
+/// The sum of the two rotated Cardano expressions is the negative of the first.
+theorem cubic_rotated_sum[F: CommRing](w: F, u: F, v: F) {
+    w * w + w + F.1 = F.0 implies
+    (w * u + (w * w) * v) + ((w * w) * u + w * v) = -(u + v)
+} by {
+    let h = w * w
+    add_swap_inner[F](w * u, h * v, h * u, w * v)
+    (w * u + h * v) + (h * u + w * v) = (w * u + h * u) + (h * v + w * v)
+    cubic_unity_sum[F](w)
+    h + w = -F.1
+    w * u + h * u = (h + w) * u
+    h * v + w * v = (h + w) * v
+    (h + w) * u + (h + w) * v = (h + w) * (u + v)
+    mul_neg_left[F](F.1, u + v)
+    -F.1 * (u + v) = -(u + v)
+}
+
+/// Group the two diagonal terms of a binomial product.
+theorem cubic_pair_expansion[F: CommRing](a: F, b: F, c: F, d: F) {
+    (a + b) * (c + d) = (a * c + b * d) + (a * d + b * c)
+} by {
+    (a + b) * (c + d) = (a * c + a * d) + (b * c + b * d)
+    b * c + b * d = b * d + b * c
+    add_swap_inner[F](a * c, a * d, b * d, b * c)
+}
+
+/// The product of the rotated expressions is u² + v² − uv.
+theorem cubic_rotated_product[F: CommRing](w: F, u: F, v: F) {
+    w * w + w + F.1 = F.0 implies
+    (w * u + (w * w) * v) * ((w * w) * u + w * v) = (u * u + v * v) + -(u * v)
+} by {
+    let h = w * w
+    cubic_unity_cube[F](w)
+    h * w = F.1
+    h * h = (h * w) * w
+    h * h = w
+    cubic_unity_sum[F](w)
+    h + w = -F.1
+    mul_swap_inner[F](w, u, h, u)
+    (w * u) * (h * u) = u * u
+    mul_swap_inner[F](h, v, w, v)
+    (h * v) * (w * v) = v * v
+    mul_swap_inner[F](w, u, w, v)
+    (w * u) * (w * v) = h * (u * v)
+    mul_swap_inner[F](h, v, h, u)
+    (h * v) * (h * u) = (h * h) * (v * u)
+    (h * v) * (h * u) = w * (u * v)
+    h * (u * v) + w * (u * v) = (h + w) * (u * v)
+    mul_neg_left[F](F.1, u * v)
+    (h + w) * (u * v) = -(u * v)
+    cubic_pair_expansion[F](w * u, h * v, h * u, w * v)
+}
+
+/// Express the product u² + v² − uv in terms of the first root u + v.
+theorem cubic_square_shift[F: CommRing](u: F, v: F) {
+    (u * u + v * v) + -(u * v) =
+    (u + v) * (u + v) + -((F.1 + F.1 + F.1) * (u * v))
+} by {
+    let a = u * u + v * v
+    let b = u * v
+    cubic_pair_expansion[F](u, v, u, v)
+    (u + v) * (u + v) = a + (b + b)
+    (F.1 + F.1) * b = b + b
+    (F.1 + F.1 + F.1) * b = (b + b) + b
+    inverse_add[F](b + b, b)
+    -((b + b) + b) = -b + -(b + b)
+    -((b + b) + b) = -(b + b) + -b
+    (b + b) + (-(b + b) + -b) = ((b + b) + -(b + b)) + -b
+    (b + b) + -((b + b) + b) = -b
+    (a + (b + b)) + -((b + b) + b) = a + -b
+}
+
+/// The product of the two factors with roots a and b.
+theorem cubic_quadratic_pair[F: CommRing](a: F, b: F, y: F) {
+    (y + -a) * (y + -b) = y * y + (a * b) + -(a + b) * y
+} by {
+    cubic_pair_expansion[F](y, -a, y, -b)
+    (y + -a) * (y + -b) = (y * y + -a * -b) + (y * -b + -a * y)
+    mul_neg_neg[F](a, b)
+    inverse_add[F](a, b)
+    y * -b + -a * y = (-b + -a) * y
+    (-b + -a) * y = -(a + b) * y
+}
+
+/// The two rotated roots give a quadratic depending only on the first
+/// root and the product of the radicals.
+theorem cubic_rotated_factors[F: CommRing](w: F, u: F, v: F, y: F) {
+    w * w + w + F.1 = F.0 implies
+    (y + -(w * u + (w * w) * v)) * (y + -((w * w) * u + w * v)) =
+        y * y + (u + v) * y + (u + v) * (u + v) + -((F.1 + F.1 + F.1) * (u * v))
+} by {
+    let a = w * u + (w * w) * v
+    let b = (w * w) * u + w * v
+    let s = u + v
+    let q = (F.1 + F.1 + F.1) * (u * v)
+    cubic_rotated_sum[F](w, u, v)
+    (w * u + (w * w) * v) + ((w * w) * u + w * v) = -(u + v)
+    a + b = -s
+    inverse_inverse[F](s)
+    -(a + b) = s
+    cubic_rotated_product[F](w, u, v)
+    cubic_square_shift[F](u, v)
+    a * b = s * s + -q
+    cubic_quadratic_pair[F](a, b, y)
+    (y + -a) * (y + -b) = y * y + (a * b) + s * y
+    add_shift_left[F](y * y, a * b, s * y)
+    y * y + (a * b) + s * y = y * y + s * y + (a * b)
+    y * y + s * y + (a * b) = y * y + s * y + s * s + -q
+}
+
+/// A common summand drops out of a difference.
+theorem cubic_cancel_middle[F: CommRing](a: F, b: F, c: F) {
+    (a + b) + -(b + c) = a + -c
+} by {
+    inverse_add[F](c, b)
+    -(b + c) = -b + -c
+    (a + b) + (-b + -c) = (a + b + -b) + -c
+    a + b + -b = a + (b + -b)
+}
+
+/// The difference of two cubes factors over any commutative ring.
+theorem cubic_difference[F: CommRing](y: F, s: F) {
+    (y + -s) * (y * y + s * y + s * s) = y.pow(Nat.3) + -s.pow(Nat.3)
+} by {
+    let t = y * y + s * y + s * s
+    let m = s * y * y + s * s * y
+    y * (y * y + s * y) = y * (y * y) + y * (s * y)
+    y * (s * y) = s * y * y
+    y * (s * s) = s * s * y
+    s * (y * y + s * y) = s * (y * y) + s * (s * y)
+    s * (y * y) = s * y * y
+    s * (s * y) = s * s * y
+    pow_three_mul_comm_ring[F](y)
+    pow_three_mul_comm_ring[F](s)
+    y * t = y * (y * y + s * y) + y * (s * s)
+    y * (y * y) = y.pow(Nat.3)
+    y * t = y.pow(Nat.3) + s * y * y + s * s * y
+    y * t = y.pow(Nat.3) + m
+    s * t = s * (y * y + s * y) + s * (s * s)
+    s * (s * s) = s.pow(Nat.3)
+    s * (y * y + s * y) = m
+    s * t = m + s.pow(Nat.3)
+    mul_neg_left[F](s, t)
+    (y + -s) * t = y * t + -(s * t)
+    cubic_cancel_middle[F](y.pow(Nat.3), m, s.pow(Nat.3))
+}
+
+/// Translating the quadratic factor by q corrects the linear coefficient.
+theorem cubic_linear_correction[F: CommRing](y: F, s: F, q: F, c: F) {
+    s.pow(Nat.3) = c + q * s implies
+    (y + -s) * (y * y + s * y + s * s + -q) = y.pow(Nat.3) + -(q * y) + -c
+} by {
+    let t = y * y + s * y + s * s
+    cubic_difference[F](y, s)
+    (y + -s) * t = y.pow(Nat.3) + -s.pow(Nat.3)
+    mul_neg_left[F](q, y)
+    mul_neg_neg[F](s, q)
+    (y + -s) * -q = -(q * y) + q * s
+    (y + -s) * (t + -q) = (y + -s) * t + (y + -s) * -q
+    add_swap_inner[F](y.pow(Nat.3), -s.pow(Nat.3), -(q * y), q * s)
+    (y + -s) * (t + -q) = (y.pow(Nat.3) + -(q * y)) + (-s.pow(Nat.3) + q * s)
+    inverse_add[F](q * s, c)
+    -s.pow(Nat.3) = -c + -(q * s)
+    inverse_left[F](q * s)
+    -(q * s) + q * s = F.0
+    -c + -(q * s) + q * s = -c + (-(q * s) + q * s)
+    -s.pow(Nat.3) + q * s = -c
+}
+
+/// The three Cardano expressions give all linear factors, including
+/// repeated factors, without any restriction on the two radicals.
+theorem cubic_factorization[F: CommRing](w: F, u: F, v: F, y: F) {
+    w * w + w + F.1 = F.0 implies
+    (y + -(u + v)) * (y + -(w * u + (w * w) * v)) * (y + -((w * w) * u + w * v)) =
+        y.pow(Nat.3) + -(((F.1 + F.1 + F.1) * (u * v)) * y) + -(u.pow(Nat.3) + v.pow(Nat.3))
+} by {
+    let s = u + v
+    let a = w * u + (w * w) * v
+    let b = (w * w) * u + w * v
+    let q = (F.1 + F.1 + F.1) * (u * v)
+    let c = u.pow(Nat.3) + v.pow(Nat.3)
+    cube_add_cardano_comm_ring[F](u, v)
+    (F.1 + F.1 + F.1) * u * v = q
+    s.pow(Nat.3) = c + q * s
+    cubic_linear_correction[F](y, s, q, c)
+    (y + -s) * (y * y + s * y + s * s + -q) = y.pow(Nat.3) + -(q * y) + -c
+    cubic_rotated_factors[F](w, u, v, y)
+    (y + -(w * u + (w * w) * v)) * (y + -((w * w) * u + w * v)) =
+        y * y + (u + v) * y + (u + v) * (u + v) + -((F.1 + F.1 + F.1) * (u * v))
+    (y + -a) * (y + -b) = y * y + s * y + s * s + -q
+    (y + -s) * (y + -a) * (y + -b) = (y + -s) * ((y + -a) * (y + -b))
+}

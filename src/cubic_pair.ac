@@ -1,0 +1,77 @@
+from nat import Nat, pow_distrib_mul
+from algebra.field.field import Field, mul_inverse_right, pow_not_zero
+from algebra.field.field_deep import field_mul_cancel_left, field_pow_eq_zero_iff
+from algebra.add_comm_monoid_rearrange import add_swap_inner
+from algebra.add_group import inverse_inverse, inverse_add
+from algebra.ring.ring import mul_zero_left, mul_neg_right
+
+/// Cardano's radicals for y³ − 3py − 2q. The cube roots must be
+/// paired so that uv = p. The last equation selects a primitive
+/// cube root of unity in characteristic different from three.
+define cardano_radicals[F: Field](p: F, q: F, r: F, u: F, v: F, w: F) -> Bool {
+    r * r = q * q + -p.pow(Nat.3) and
+    u.pow(Nat.3) = q + r and v.pow(Nat.3) = q + -r and u * v = p and
+    w * w + w + F.1 = F.0
+}
+
+/// The two radicands have product p³.
+theorem cubic_radicand_product[F: Field](p: F, q: F, r: F) {
+    r * r = q * q + -p.pow(Nat.3) implies
+        (q + r) * (q + -r) = p.pow(Nat.3)
+} by {
+    let t = p.pow(Nat.3)
+    mul_neg_right(r, r)
+    mul_neg_right(q, r)
+    (q + r) * q = q * q + r * q
+    (q + r) * -r = -(q * r) + -(r * r)
+    (q + r) * (q + -r) = (q + r) * q + (q + r) * -r
+    r * q = q * r
+    (q * q + r * q) + (-(q * r) + -(r * r)) = q * q + (r * q + -(q * r)) + -(r * r)
+    r * q + -(q * r) = F.0
+    (q + r) * (q + -r) = q * q + -(r * r)
+    r * r = q * q + -t
+    inverse_add(q * q, -t)
+    inverse_inverse(t)
+    -(r * r) = t + -(q * q)
+    -(r * r) = -(q * q) + t
+    q * q + -(r * r) = (q * q + -(q * q)) + t
+}
+
+/// The sum of the two radicands is 2q.
+theorem cubic_radicand_sum[F: Field](q: F, r: F) {
+    (q + r) + (q + -r) = q + q
+} by {
+    add_swap_inner(q, r, q, -r)
+    r + -r = F.0
+}
+
+/// Once a nonzero cube root u has been chosen, p/u is the compatible
+/// cube root of the other radicand.
+theorem cubic_pair_nonzero[F: Field](p: F, u: F, b: F) {
+    u != F.0 and u.pow(Nat.3) * b = p.pow(Nat.3) implies
+        u * (p * u.inverse) = p and (p * u.inverse).pow(Nat.3) = b
+} by {
+    mul_inverse_right(u)
+    u * u.inverse = F.1
+    u * (p * u.inverse) = (u * u.inverse) * p
+    u * (p * u.inverse) = p
+    pow_distrib_mul(u, (p * u.inverse), Nat.3)
+    u.pow(Nat.3) * (p * u.inverse).pow(Nat.3) = p.pow(Nat.3)
+    pow_not_zero(u, Nat.3)
+    u.pow(Nat.3) != F.0
+    u.pow(Nat.3) * (p * u.inverse).pow(Nat.3) = u.pow(Nat.3) * b
+    field_mul_cancel_left(u.pow(Nat.3), (p * u.inverse).pow(Nat.3), b)
+    (p * u.inverse).pow(Nat.3) = b
+    u * (p * u.inverse) = p and (p * u.inverse).pow(Nat.3) = b
+}
+
+/// A zero radicand forces p to vanish, so every choice of the other
+/// cube root gives the required product.
+theorem cubic_pair_zero[F: Field](p: F, b: F) {
+    F.0 * b = p.pow(Nat.3) implies p = F.0
+} by {
+    mul_zero_left(b)
+    p.pow(Nat.3) = F.0
+    Nat.3 != Nat.0
+    field_pow_eq_zero_iff(p, Nat.3)
+}

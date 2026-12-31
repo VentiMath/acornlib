@@ -1,0 +1,198 @@
+from algebra.field.field import Field
+from algebra.add_group import inverse_add, inverse_inverse
+from algebra.add_comm_monoid_rearrange import add_swap_inner
+from algebra.ring.ring import mul_neg_left
+from comm_ring import cube_add_cardano_comm_ring, pow_two_mul_comm_ring
+from nat import Nat
+
+/// The translation h = b/(3a) that eliminates the quadratic term.
+define cubic_h[F: Field](a: F, b: F) -> F {
+    (F.1 + F.1 + F.1).inverse * (a.inverse * b)
+}
+
+/// The depressed cubic has linear coefficient -3p.
+define cubic_p[F: Field](a: F, b: F, c: F) -> F {
+    let h = cubic_h(a, b)
+    let t = F.1 + F.1 + F.1
+    t.inverse * (t * h * h + -(a.inverse * c))
+}
+
+/// The depressed cubic has constant term -2q.
+define cubic_q[F: Field](a: F, b: F, c: F, d: F) -> F {
+    let h = cubic_h(a, b)
+    let t = F.1 + F.1 + F.1
+    (F.1 + F.1).inverse * (h.pow(Nat.3) + -(t * cubic_p(a, b, c) * h) + -(a.inverse * d))
+}
+
+/// Multiplying a quotient by its nonzero denominator recovers its numerator.
+lemma cubic_scale[F: Field](a: F, b: F) {
+    a != F.0 implies a * (a.inverse * b) = b
+} by {
+    F.field_inverse(a)
+    a * a.inverse = F.1
+    F.1 * b = b
+    a * (a.inverse * b) = a * a.inverse * b
+}
+
+/// Subtracting the difference of two coefficients recovers the second.
+lemma cubic_recover[F: Field](a: F, b: F) {
+    a + -(a + -b) = b
+} by {
+    inverse_add[F](a, -b)
+    inverse_inverse[F](b)
+    -(a + -b) = -a + b
+    a + (-a + b) = (a + -a) + b
+}
+
+/// The shift restores the original quadratic coefficient after normalizing.
+lemma cubic_quadratic[F: Field](a: F, b: F) {
+    F.1 + F.1 + F.1 != F.0 implies (F.1 + F.1 + F.1) * cubic_h(a, b) = a.inverse * b
+} by {
+    cubic_scale[F](F.1 + F.1 + F.1, a.inverse * b)
+}
+
+/// The coefficient 3h² - 3p equals c/a.
+lemma cubic_linear[F: Field](a: F, b: F, c: F) {
+    F.1 + F.1 + F.1 != F.0 implies
+    (F.1 + F.1 + F.1) * cubic_h(a, b) * cubic_h(a, b) +
+        -((F.1 + F.1 + F.1) * cubic_p(a, b, c)) = a.inverse * c
+} by {
+    let h = cubic_h(a, b)
+    let t = F.1 + F.1 + F.1
+    let v = t * h * h
+    t != F.0
+    cubic_p(a, b, c) = t.inverse * (v + -(a.inverse * c))
+    cubic_scale[F](t, v + -(a.inverse * c))
+    t * cubic_p(a, b, c) = v + -(a.inverse * c)
+    cubic_recover[F](v, a.inverse * c)
+}
+
+/// The coefficient h³ - 3ph - 2q equals d/a.
+lemma cubic_constant[F: Field](a: F, b: F, c: F, d: F) {
+    F.1 + F.1 != F.0 implies
+    cubic_h(a, b).pow(Nat.3) + -((F.1 + F.1 + F.1) * cubic_p(a, b, c) * cubic_h(a, b)) +
+        -(cubic_q(a, b, c, d) + cubic_q(a, b, c, d)) = a.inverse * d
+} by {
+    let h = cubic_h(a, b)
+    let t = F.1 + F.1 + F.1
+    let q = cubic_q(a, b, c, d)
+    let v = h.pow(Nat.3) + -(t * cubic_p(a, b, c) * h)
+    q = (F.1 + F.1).inverse * (v + -(a.inverse * d))
+    cubic_scale[F](F.1 + F.1, v + -(a.inverse * d))
+    (F.1 + F.1) * q = v + -(a.inverse * d)
+    (F.1 + F.1) * q = q + q
+    cubic_recover[F](v, a.inverse * d)
+}
+
+/// Collect the mixed terms of a cube according to the powers of x.
+lemma cubic_mixed[F: Field](t: F, x: F, h: F) {
+    t * x * h * (x + h) = t * h * x.pow(Nat.2) + t * h * h * x
+} by {
+    t * x * h = t * h * x
+    t * x * h * (x + h) = t * h * x * x + t * h * x * h
+    pow_two_mul_comm_ring[F](x)
+    t * h * x * x = t * h * x.pow(Nat.2)
+    t * h * x * h = t * h * (x * h)
+    x * h = h * x
+    t * h * (h * x) = t * h * h * x
+}
+
+/// Expansion of the shifted cube, with the two middle terms in descending order.
+lemma cubic_expand[F: Field](x: F, h: F) {
+    (x + h).pow(Nat.3) =
+    (x.pow(Nat.3) + (F.1 + F.1 + F.1) * h * x.pow(Nat.2)) +
+    ((F.1 + F.1 + F.1) * h * h * x + h.pow(Nat.3))
+} by {
+    let t = F.1 + F.1 + F.1
+    let b = t * h * x.pow(Nat.2)
+    let c = t * h * h * x
+    cube_add_cardano_comm_ring[F](x, h)
+    (x + h).pow(Nat.3) = x.pow(Nat.3) + h.pow(Nat.3) + t * x * h * (x + h)
+    cubic_mixed[F](t, x, h)
+    t * x * h * (x + h) = b + c
+    add_swap_inner[F](x.pow(Nat.3), h.pow(Nat.3), b, c)
+    h.pow(Nat.3) + c = c + h.pow(Nat.3)
+}
+
+/// Collect the linear and constant terms of the translated polynomial.
+lemma cubic_collect[F: Field](u: F, v: F, w: F, r: F, x: F, h: F, s: F) {
+    u + (v * x + w) + -(r * (x + h)) + -s =
+    u + (v + -r) * x + (w + -(r * h) + -s)
+} by {
+    r * (x + h) = r * x + r * h
+    inverse_add[F](r * x, r * h)
+    -(r * (x + h)) = -(r * x) + -(r * h)
+    mul_neg_left[F](r, x)
+    (v + -r) * x = v * x + -(r * x)
+    add_swap_inner[F](v * x, w, -(r * x), -(r * h))
+    (v * x + w) + -(r * (x + h)) = (v + -r) * x + (w + -(r * h))
+    u + (v * x + w) + -(r * (x + h)) = u + ((v * x + w) + -(r * (x + h)))
+    u + ((v + -r) * x + (w + -(r * h))) = u + (v + -r) * x + (w + -(r * h))
+}
+
+/// The translated polynomial has coefficients 1, b/a, c/a and d/a.
+lemma cubic_monic[F: Field](a: F, b: F, c: F, d: F, x: F) {
+    F.1 + F.1 != F.0 and F.1 + F.1 + F.1 != F.0 implies
+    (x + cubic_h(a, b)).pow(Nat.3) +
+        -(((F.1 + F.1 + F.1) * cubic_p(a, b, c)) * (x + cubic_h(a, b))) +
+        -(cubic_q(a, b, c, d) + cubic_q(a, b, c, d)) =
+    x.pow(Nat.3) + (a.inverse * b) * x.pow(Nat.2) + (a.inverse * c) * x + a.inverse * d
+} by {
+    let h = cubic_h(a, b)
+    let t = F.1 + F.1 + F.1
+    let u = x.pow(Nat.3) + t * h * x.pow(Nat.2)
+    let v = t * h * h
+    let w = h.pow(Nat.3)
+    let r = t * cubic_p(a, b, c)
+    let q = cubic_q(a, b, c, d)
+    cubic_expand[F](x, h)
+    (x + h).pow(Nat.3) = u + (v * x + w)
+    cubic_collect[F](u, v, w, r, x, h, q + q)
+    (x + h).pow(Nat.3) + -(r * (x + h)) + -(q + q) =
+        u + (v + -r) * x + (w + -(r * h) + -(q + q))
+    F.1 + F.1 + F.1 != F.0
+    F.1 + F.1 != F.0
+    cubic_quadratic[F](a, b)
+    t * h = a.inverse * b
+    cubic_linear[F](a, b, c)
+    (F.1 + F.1 + F.1) * cubic_h(a, b) * cubic_h(a, b) +
+        -((F.1 + F.1 + F.1) * cubic_p(a, b, c)) = a.inverse * c
+    v + -r = a.inverse * c
+    cubic_constant[F](a, b, c, d)
+    cubic_h(a, b).pow(Nat.3) + -((F.1 + F.1 + F.1) * cubic_p(a, b, c) * cubic_h(a, b)) +
+        -(cubic_q(a, b, c, d) + cubic_q(a, b, c, d)) = a.inverse * d
+    w + -(r * h) + -(q + q) = a.inverse * d
+}
+
+/// Translating x by h and dividing by a gives y^3 - 3py - 2q.
+theorem cubic_shift[F: Field](a: F, b: F, c: F, d: F, x: F) {
+    a != F.0 and F.1 + F.1 != F.0 and F.1 + F.1 + F.1 != F.0 implies
+    a * x.pow(Nat.3) + b * x.pow(Nat.2) + c * x + d =
+        a * ((x + cubic_h(a, b)).pow(Nat.3) +
+            -(((F.1 + F.1 + F.1) * cubic_p(a, b, c)) * (x + cubic_h(a, b))) +
+            -(cubic_q(a, b, c, d) + cubic_q(a, b, c, d)))
+} by {
+    let u = x.pow(Nat.3)
+    let v = (a.inverse * b) * x.pow(Nat.2)
+    let w = (a.inverse * c) * x
+    let z = a.inverse * d
+    F.1 + F.1 != F.0
+    F.1 + F.1 + F.1 != F.0
+    cubic_monic[F](a, b, c, d, x)
+    (x + cubic_h(a, b)).pow(Nat.3) +
+        -(((F.1 + F.1 + F.1) * cubic_p(a, b, c)) * (x + cubic_h(a, b))) +
+        -(cubic_q(a, b, c, d) + cubic_q(a, b, c, d)) =
+        x.pow(Nat.3) + (a.inverse * b) * x.pow(Nat.2) + (a.inverse * c) * x + a.inverse * d
+    cubic_scale[F](a, b)
+    a * (a.inverse * b) = b
+    a * v = a * (a.inverse * b) * x.pow(Nat.2)
+    a * v = b * x.pow(Nat.2)
+    cubic_scale[F](a, c)
+    a * (a.inverse * c) = c
+    a * w = c * x
+    cubic_scale[F](a, d)
+    a * z = d
+    a * (u + v + w + z) = a * (u + v + w) + a * z
+    a * (u + v + w) = a * (u + v) + a * w
+    a * (u + v) = a * u + a * v
+}
