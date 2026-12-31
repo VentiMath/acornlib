@@ -1,0 +1,72 @@
+from real.continuity_base import Real
+from real.convex import neg_div_neg_eq
+from real.derivative_basic import sub_ne_zero_of_ne
+from real.lh_interval import lh_trichotomy
+from real.lh_limits import lh_between, lh_regular, lh_secants
+from real.lh_local import lh_secant_point
+from real.lhopital import quotient_fn, neg_sub_distrib
+from real.real_base import add_comm
+
+/// Reversing the secant reverses both increments.
+theorem lh_secant_swap(u: Real, v: Real, p: Real, q: Real) {
+    p != q implies (v - u) / (q - p) = (u - v) / (p - q)
+} by {
+    if p != q {
+        sub_ne_zero_of_ne(p, q)
+        p - q != Real.0
+        neg_div_neg_eq(u - v, p - q)
+        (-(u - v)) / (-(p - q)) = (u - v) / (p - q)
+        neg_sub_distrib(u, v)
+        add_comm(-u, v)
+        -(u - v) = v - u
+        neg_sub_distrib(p, q)
+        add_comm(-p, q)
+        -(p - q) = q - p
+        (v - u) / (q - p) = (u - v) / (p - q)
+    }
+}
+
+/// A bound on the derivative quotient controls all interior secants in either direction.
+theorem lh_secant_bound(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real, eta: Real) {
+    lh_regular(f, g, df, dg, a, b) and
+    (forall(t: Real) { lh_between(a, b, t) implies quotient_fn(df, dg, t).is_close(l, eta) })
+    implies lh_secants(f, g, a, b, l, eta)
+} by {
+    if lh_regular(f, g, df, dg, a, b) and
+        (forall(t: Real) { lh_between(a, b, t) implies quotient_fn(df, dg, t).is_close(l, eta) }) {
+        forall(x: Real, y: Real) {
+            if lh_between(a, b, x) and lh_between(a, b, y) and x != y {
+                if x < y {
+                    lh_secant_point(f, g, df, dg, a, b, x, y)
+                    g(x) != g(y)
+                    let c: Real satisfy {
+                        lh_between(a, b, c) and
+                        (f(y) - f(x)) / (g(y) - g(x)) = quotient_fn(df, dg, c)
+                    }
+                    quotient_fn(df, dg, c).is_close(l, eta)
+                    lh_secant_swap(f(y), f(x), g(y), g(x))
+                    (f(x) - f(y)) / (g(x) - g(y)) = (f(y) - f(x)) / (g(y) - g(x))
+                    g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta)
+                } else {
+                    lh_trichotomy(x, y)
+                    y < x
+                    lh_secant_point(f, g, df, dg, a, b, y, x)
+                    g(x) != g(y)
+                    let d: Real satisfy {
+                        lh_between(a, b, d) and
+                        (f(x) - f(y)) / (g(x) - g(y)) = quotient_fn(df, dg, d)
+                    }
+                    quotient_fn(df, dg, d).is_close(l, eta)
+                    g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta)
+                }
+                g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta)
+            }
+        }
+        lh_secants(f, g, a, b, l, eta) = forall(x: Real, y: Real) {
+            lh_between(a, b, x) and lh_between(a, b, y) and x != y implies
+            g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta)
+        }
+        lh_secants(f, g, a, b, l, eta)
+    }
+}

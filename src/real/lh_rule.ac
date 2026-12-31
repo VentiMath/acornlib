@@ -1,0 +1,70 @@
+from real.real_base import Real
+from real.lhopital import quotient_fn
+from real.lh_limits import lh_between, lh_limit, lh_large, lh_regular, lh_secants
+from real.lh_estimate import lh_estimate
+from real.lh_near_secants import lh_near_secants
+from real.lh_witness import lh_witness
+from real.lh_zero import lh_zero_end
+from real.lh_infinity import lh_infinity_end
+from real.lh_transfer import lh_ratio_bound
+
+/// L'Hôpital's rule for either side of a finite point and a finite limiting derivative ratio.
+/// Only the choice of the second secant point depends on the indeterminate form.
+theorem lhopital_side(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real) {
+    lh_regular(f, g, df, dg, a, b) and lh_limit(quotient_fn(df, dg), a, b, l) and
+    ((lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0)) or lh_large(g, a, b)) implies
+    lh_limit(quotient_fn(f, g), a, b, l)
+} by {
+    if lh_regular(f, g, df, dg, a, b) and lh_limit(quotient_fn(df, dg), a, b, l) and
+        ((lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0)) or lh_large(g, a, b)) {
+        if not lh_limit(quotient_fn(f, g), a, b, l) {
+            lh_limit(quotient_fn(f, g), a, b, l) = forall(e: Real) {
+                e.is_positive implies exists(t: Real) {
+                    lh_between(a, b, t) and forall(x: Real) {
+                        lh_between(a, t, x) implies quotient_fn(f, g, x).is_close(l, e)
+                    }
+                }
+            }
+            let eps: Real satisfy {
+                eps.is_positive and not exists(t: Real) {
+                    lh_between(a, b, t) and forall(x: Real) {
+                        lh_between(a, t, x) implies quotient_fn(f, g, x).is_close(l, eps)
+                    }
+                }
+            }
+            lh_estimate(l, eps)
+            let eta: Real satisfy {
+                eta.is_positive and forall(x: Real, y: Real, u: Real, v: Real) {
+                    y != Real.0 and y != v and ((x - u) / (y - v)).is_close(l, eta) and
+                    (u / y).abs < eta and (v / y).abs < eta implies (x / y).is_close(l, eps)
+                }
+            }
+            lh_near_secants(f, g, df, dg, a, b, l, eta)
+            let r: Real satisfy { lh_between(a, b, r) and lh_secants(f, g, a, r, l, eta) }
+            if lh_large(g, a, b) {
+                lh_infinity_end(f, g, a, b, l, eta, r)
+                exists(t: Real) {
+                    lh_between(a, b, t) and forall(x: Real) { lh_between(a, t, x) implies lh_witness(f, g, l, eta, x) }
+                }
+            } else {
+                lh_limit(f, a, b, Real.0) and lh_limit(g, a, b, Real.0)
+                lh_zero_end(f, g, a, b, l, eta, r)
+                exists(t: Real) {
+                    lh_between(a, b, t) and forall(x: Real) { lh_between(a, t, x) implies lh_witness(f, g, l, eta, x) }
+                }
+            }
+            exists(t: Real) {
+                lh_between(a, b, t) and forall(x: Real) { lh_between(a, t, x) implies lh_witness(f, g, l, eta, x) }
+            }
+            lh_ratio_bound(f, g, a, b, l, eta, eps)
+            exists(t: Real) {
+                lh_between(a, b, t) and forall(x: Real) {
+                    lh_between(a, t, x) implies quotient_fn(f, g, x).is_close(l, eps)
+                }
+            }
+            false
+        }
+        lh_limit(quotient_fn(f, g), a, b, l)
+    }
+}

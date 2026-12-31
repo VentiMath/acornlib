@@ -1,0 +1,15 @@
+from real.real_base import Real
+from real.lh_limits import lh_between
+
+/// A second point whose secant and two endpoint corrections meet the same tolerance.
+define lh_witness(f: Real -> Real, g: Real -> Real, l: Real, eta: Real, x: Real) -> Bool {
+    exists(y: Real) {
+        g(x) != Real.0 and g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta) and
+        (f(y) / g(x)).abs < eta and (g(y) / g(x)).abs < eta
+    }
+}
+
+theorem lh_select_end(a: Real, b: Real, t: Real, p: Real -> Bool) {
+    lh_between(a, b, t) and (forall(x: Real) { lh_between(a, t, x) implies p(x) }) implies
+    exists(u: Real) { lh_between(a, b, u) and forall(x: Real) { lh_between(a, u, x) implies p(x) } }
+}

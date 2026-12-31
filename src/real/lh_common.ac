@@ -1,0 +1,59 @@
+from real.real_base import Real
+from real.lh_limits import lh_between
+from real.lh_interval import lh_trichotomy, lh_inside, lh_order, lh_direction, lh_reverse, lh_between_sub
+
+theorem lh_common(a: Real, b: Real, s: Real, t: Real) {
+    lh_between(a, b, s) and lh_between(a, b, t) implies
+    exists(r: Real) { lh_between(a, s, r) and lh_between(a, t, r) }
+} by {
+    if lh_between(a, b, s) and lh_between(a, b, t) {
+        lh_order(a, b, s)
+        lh_order(a, b, t)
+        lh_trichotomy(a, b)
+        lh_trichotomy(s, t)
+        if a < b {
+            lh_direction(a, b, s)
+            lh_direction(a, b, t)
+            a < s
+            a < t
+            if s < t {
+                lh_between(a, t, s)
+            }
+            if t < s {
+                lh_between(a, s, t)
+            }
+            s = t or lh_between(a, t, s) or lh_between(a, s, t)
+        } else {
+            b < a
+            lh_reverse(a, b, s)
+            lh_reverse(a, b, t)
+            lh_direction(b, a, s)
+            lh_direction(b, a, t)
+            s < a
+            t < a
+            if s < t {
+                lh_between(a, s, t)
+            }
+            if t < s {
+                lh_between(a, t, s)
+            }
+            s = t or lh_between(a, t, s) or lh_between(a, s, t)
+        }
+        s = t or lh_between(a, t, s) or lh_between(a, s, t)
+        if lh_between(a, s, t) {
+            lh_inside(a, t)
+            let u: Real satisfy { lh_between(a, t, u) }
+            lh_between_sub(a, s, t, u)
+            lh_between(a, s, u)
+            exists(r: Real) { lh_between(a, s, r) and lh_between(a, t, r) }
+        } else {
+            s = t or lh_between(a, t, s)
+            lh_inside(a, s)
+            let v: Real satisfy { lh_between(a, s, v) }
+            lh_between_sub(a, t, s, v)
+            lh_between(a, t, v)
+            exists(r: Real) { lh_between(a, s, r) and lh_between(a, t, r) }
+        }
+        exists(r: Real) { lh_between(a, s, r) and lh_between(a, t, r) }
+    }
+}

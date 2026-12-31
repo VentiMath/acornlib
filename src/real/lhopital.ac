@@ -14,8 +14,9 @@
 ///     if f and g vanish at a, g stays nonzero away from a, and f' and g' are
 ///     continuous at a with g'(a) != 0, then lim_{x -> a} f(x)/g(x) = f'(a)/g'(a).
 ///
-/// The general statement of the rule (with the limit of df/dg given abstractly)
-/// is stated in a comment at the end of the file but not proved.
+/// See real/lh_rule.ac for the local theorem with an arbitrary finite limit of df/dg.
+/// The two-sided result in top100/theorem_064_lhopital.ac uses the sequential
+/// limit below and requires no value or derivative at the endpoint.
 
 from data.basic.function_algebra import pointwise_add, pointwise_mul
 from data.basic.functions import compose, function_extensionality,
@@ -890,19 +891,3 @@ theorem lhopital_continuous_derivatives(f: Real -> Real, g: Real -> Real,
         }
     }
 }
-
-/// L'Hôpital's rule, general 0/0 form: if the ratio of derivatives has limit l
-/// at a, then the ratio of functions has limit l at a.
-///
-/// The proof would transfer the limit of df/dg along the Cauchy mean value
-/// theorem witness c(x) between a and x (see `lhopital_ratio_cauchy_mvt`),
-/// which requires sequential machinery for choosing and squeezing that witness;
-/// it is left as future work.
-// theorem lhopital_general(f: Real -> Real, g: Real -> Real, df: Real -> Real,
-//     dg: Real -> Real, a: Real, l: Real) {
-//     is_derivative_fn(f, df) and is_derivative_fn(g, dg) and
-//     f(a) = Real.0 and g(a) = Real.0 and
-//     (forall(x: Real) { x != a implies g(x) != Real.0 }) and
-//     limit_at(quotient_fn(df, dg), a, l)
-//     implies limit_at(quotient_fn(f, g), a, l)
-// }

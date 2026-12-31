@@ -1,7 +1,9 @@
 /// L'Hôpital's rule for the ∞/∞ indeterminate form (one-sided, x -> a+).
 ///
-/// This file states and proves L'Hôpital's rule for the indeterminate form
-/// ∞/∞ at a point `a`, in the one-sided form x -> a+:
+/// The legacy statements below assume global continuity, which precludes
+/// divergence at a finite endpoint. For the local rule on either side of a,
+/// use lhopital_side in real/lh_rule.ac or top100_064_lhopital_infinity.
+/// The original right-limit definitions and lemmas are retained here.
 ///
 ///   * `limit_at_right`: the ε-δ right-limit predicate (every tolerance is
 ///     met on a punctured right neighborhood (a, a + delta) contained in

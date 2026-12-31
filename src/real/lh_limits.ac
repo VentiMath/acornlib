@@ -1,0 +1,44 @@
+from real.continuity_base import Real
+from real.derivative_basic import has_derivative_at
+
+/// The open segment from a towards b, in either direction.
+define lh_between(a: Real, b: Real, x: Real) -> Bool {
+    (a < x and x < b) or (b < x and x < a)
+}
+
+/// The finite limit of f as x approaches a from the side containing b.
+define lh_limit(f: Real -> Real, a: Real, b: Real, l: Real) -> Bool {
+    forall(eps: Real) {
+        eps.is_positive implies exists(r: Real) {
+            lh_between(a, b, r) and
+            forall(x: Real) { lh_between(a, r, x) implies f(x).is_close(l, eps) }
+        }
+    }
+}
+
+/// The magnitude of g tends to infinity on the side containing b.
+define lh_large(g: Real -> Real, a: Real, b: Real) -> Bool {
+    forall(m: Real) {
+        exists(r: Real) {
+            lh_between(a, b, r) and
+            forall(x: Real) { lh_between(a, r, x) implies m < g(x).abs }
+        }
+    }
+}
+
+/// The derivative hypotheses strictly inside the segment. No endpoint data is used.
+define lh_regular(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+                  a: Real, b: Real) -> Bool {
+    forall(x: Real) {
+        lh_between(a, b, x) implies
+        has_derivative_at(f, x, df(x)) and has_derivative_at(g, x, dg(x)) and dg(x) != Real.0
+    }
+}
+
+/// Every secant in the segment has a defined slope within eta of l.
+define lh_secants(f: Real -> Real, g: Real -> Real, a: Real, b: Real, l: Real, eta: Real) -> Bool {
+    forall(x: Real, y: Real) {
+        lh_between(a, b, x) and lh_between(a, b, y) and x != y implies
+        g(x) != g(y) and ((f(x) - f(y)) / (g(x) - g(y))).is_close(l, eta)
+    }
+}

@@ -2930,3 +2930,61 @@ theorem mean_value_theorem(f: Real -> Real, df: Real -> Real, a: Real, b: Real) 
         a < c and c < b and has_derivative_at(f, c, secant_slope(f, a, b))
     }
 }
+
+// L'Hôpital's rule. The cutoff and tail index allow callers to use the bounds directly.
+
+attributes Real {
+    /// The pointwise quotient of two real-valued functions.
+    let quotient_fn = function(f: Real -> Real, g: Real -> Real, x: Real) { f(x) / g(x) }
+
+    /// The open segment from a towards b, in either direction.
+    let lh_between = function(a: Real, b: Real, x: Real) {
+        (a < x and x < b) or (b < x and x < a)
+    }
+
+    /// The finite limit of f as x approaches a from the side containing b.
+    let lh_limit = function(f: Real -> Real, a: Real, b: Real, l: Real) {
+        forall(eps: Real) {
+            eps.is_positive implies exists(r: Real) {
+                Real.lh_between(a, b, r) and
+                forall(x: Real) { Real.lh_between(a, r, x) implies f(x).is_close(l, eps) }
+            }
+        }
+    }
+
+    /// The magnitude of g tends to infinity on the side containing b.
+    let lh_large = function(g: Real -> Real, a: Real, b: Real) {
+        forall(m: Real) {
+            exists(r: Real) {
+                Real.lh_between(a, b, r) and
+                forall(x: Real) { Real.lh_between(a, r, x) implies m < g(x).abs }
+            }
+        }
+    }
+
+    /// The derivative hypotheses strictly inside the segment. No endpoint data is used.
+    let lh_regular = function(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+                      a: Real, b: Real) {
+        forall(x: Real) {
+            Real.lh_between(a, b, x) implies
+            has_derivative_at(f, x, df(x)) and has_derivative_at(g, x, dg(x)) and dg(x) != Real.0
+        }
+    }
+}
+
+/// An interior cutoff past which the function ratio is within eps of l.
+let lhopital_cutoff(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real, eps: Real) -> r: Real satisfy {
+    Real.lh_regular(f, g, df, dg, a, b) and Real.lh_limit(Real.quotient_fn(df, dg), a, b, l) and
+    ((Real.lh_limit(f, a, b, Real.0) and Real.lh_limit(g, a, b, Real.0)) or Real.lh_large(g, a, b)) and
+    eps.is_positive implies Real.lh_between(a, b, r) and
+    forall(x: Real) { Real.lh_between(a, r, x) implies Real.quotient_fn(f, g, x).is_close(l, eps) }
+}
+
+/// A tail index witnessing convergence along a sequence that avoids the endpoint.
+let lhopital_tail(f: Real -> Real, a: Real, left: Real, right: Real, l: Real, q: Nat -> Real,
+    eps: Real) -> n: Nat satisfy {
+    left < a and a < right and Real.lh_limit(f, a, left, l) and Real.lh_limit(f, a, right, l) and
+    (forall(i: Nat) { q(i) != a }) and converges_to(q, a) and eps.is_positive implies
+    tail_bound(compose(f, q), l, n, eps)
+}

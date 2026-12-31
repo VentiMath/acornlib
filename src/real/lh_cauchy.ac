@@ -1,0 +1,103 @@
+from real.continuity_base import Real
+from real.derivative_basic import has_derivative_at, has_derivative_at_unique, sub_ne_zero_of_ne
+from real.lh_combination import lh_combination_continuous, lh_combination_derivative
+from real.lhopital import cauchy_combination, cauchy_combination_derivative,
+    cauchy_combination_endpoints_equal
+from real.mean_value import continuous_on_closed, is_derivative_on_open,
+    is_derivative_on_open_imp_differentiable_on_open, differentiable_on_open, rolle_theorem
+from real.real_field import prod_eq_to_div_eq
+from real.real_ring import real_mul_comm
+from real.real_seq import sub_zero_imp_eq
+
+/// Rolle's theorem with a specified derivative on the open interval.
+theorem lh_rolle(f: Real -> Real, df: Real -> Real, a: Real, b: Real) {
+    a < b and continuous_on_closed(f, a, b) and is_derivative_on_open(f, df, a, b)
+    and f(a) = f(b)
+    implies exists(c: Real) { a < c and c < b and df(c) = Real.0 }
+} by {
+    if a < b and continuous_on_closed(f, a, b) and is_derivative_on_open(f, df, a, b)
+        and f(a) = f(b) {
+        is_derivative_on_open_imp_differentiable_on_open(f, df, a, b)
+        differentiable_on_open(f, a, b)
+        rolle_theorem(f, a, b)
+        let c: Real satisfy { a < c and c < b and has_derivative_at(f, c, Real.0) }
+        is_derivative_on_open(f, df, a, b) = forall(x: Real) {
+            a < x and x < b implies has_derivative_at(f, x, df(x))
+        }
+        has_derivative_at(f, c, df(c))
+        has_derivative_at_unique(f, c, df(c), Real.0)
+        df(c) = Real.0
+        exists(y: Real) { a < y and y < b and df(y) = Real.0 }
+    }
+}
+
+/// Cauchy's mean value theorem in product form, including stationary denominators.
+theorem lh_cauchy_product(f: Real -> Real, g: Real -> Real,
+    df: Real -> Real, dg: Real -> Real, a: Real, b: Real) {
+    a < b and continuous_on_closed(f, a, b) and continuous_on_closed(g, a, b)
+    and is_derivative_on_open(f, df, a, b) and is_derivative_on_open(g, dg, a, b)
+    implies exists(c: Real) {
+        a < c and c < b and (f(b) - f(a)) * dg(c) = (g(b) - g(a)) * df(c)
+    }
+} by {
+    if a < b and continuous_on_closed(f, a, b) and continuous_on_closed(g, a, b)
+        and is_derivative_on_open(f, df, a, b) and is_derivative_on_open(g, dg, a, b) {
+        lh_combination_continuous(f, g, a, b)
+        continuous_on_closed(cauchy_combination(f, g, a, b), a, b)
+        lh_combination_derivative(f, g, df, dg, a, b)
+        is_derivative_on_open(cauchy_combination(f, g, a, b),
+            cauchy_combination_derivative(f, g, df, dg, a, b), a, b)
+        cauchy_combination_endpoints_equal(f, g, a, b)
+        lh_rolle(cauchy_combination(f, g, a, b),
+            cauchy_combination_derivative(f, g, df, dg, a, b), a, b)
+        let c: Real satisfy {
+            a < c and c < b and cauchy_combination_derivative(f, g, df, dg, a, b, c) = Real.0
+        }
+        cauchy_combination_derivative(f, g, df, dg, a, b, c) =
+            (f(b) - f(a)) * dg(c) - (g(b) - g(a)) * df(c)
+        (f(b) - f(a)) * dg(c) - (g(b) - g(a)) * df(c) = Real.0
+        sub_zero_imp_eq((f(b) - f(a)) * dg(c), (g(b) - g(a)) * df(c))
+        (f(b) - f(a)) * dg(c) = (g(b) - g(a)) * df(c)
+        exists(y: Real) {
+            a < y and y < b and (f(b) - f(a)) * dg(y) = (g(b) - g(a)) * df(y)
+        }
+    }
+}
+
+/// A nonvanishing interior derivative makes g's endpoint values distinct.
+/// Cauchy's theorem then identifies the ratio of increments at an interior point.
+theorem lh_cauchy_ratio(f: Real -> Real, g: Real -> Real,
+    df: Real -> Real, dg: Real -> Real, a: Real, b: Real) {
+    a < b and continuous_on_closed(f, a, b) and continuous_on_closed(g, a, b)
+    and is_derivative_on_open(f, df, a, b) and is_derivative_on_open(g, dg, a, b)
+    and (forall(z: Real) { a < z and z < b implies dg(z) != Real.0 })
+    implies g(a) != g(b) and exists(c: Real) {
+        a < c and c < b and (f(b) - f(a)) / (g(b) - g(a)) = df(c) / dg(c)
+    }
+} by {
+    if a < b and continuous_on_closed(f, a, b) and continuous_on_closed(g, a, b)
+        and is_derivative_on_open(f, df, a, b) and is_derivative_on_open(g, dg, a, b)
+        and (forall(z: Real) { a < z and z < b implies dg(z) != Real.0 }) {
+        if g(a) = g(b) {
+            lh_rolle(g, dg, a, b)
+            let y: Real satisfy { a < y and y < b and dg(y) = Real.0 }
+            dg(y) != Real.0
+            false
+        }
+        g(a) != g(b)
+        sub_ne_zero_of_ne(g(b), g(a))
+        g(b) - g(a) != Real.0
+        lh_cauchy_product(f, g, df, dg, a, b)
+        let c: Real satisfy {
+            a < c and c < b and (f(b) - f(a)) * dg(c) = (g(b) - g(a)) * df(c)
+        }
+        dg(c) != Real.0
+        real_mul_comm(g(b) - g(a), df(c))
+        (f(b) - f(a)) * dg(c) = df(c) * (g(b) - g(a))
+        prod_eq_to_div_eq(f(b) - f(a), dg(c), df(c), g(b) - g(a))
+        (f(b) - f(a)) / (g(b) - g(a)) = df(c) / dg(c)
+        g(a) != g(b) and exists(y: Real) {
+            a < y and y < b and (f(b) - f(a)) / (g(b) - g(a)) = df(y) / dg(y)
+        }
+    }
+}

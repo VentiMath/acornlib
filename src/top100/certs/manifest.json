@@ -1,5 +1,5 @@
 {
-  "interface": "2375eeda6aba9ca037391a72fd80e3352a18b523f9320a6d1c8f172c03f397ad",
+  "interface": "e0718fa4d5028bb9d68abea032e4680abea2b570f9caa11bd21b7721a37b705d",
   "implementation": {
     "theorem_001_sqrt2_irrational.ac": "054ce7cd6a2d9fa3826381746ca453e52832fd9a4f7a61b14f94033ca55622a3",
     "theorem_002_fundamental_theorem_of_algebra.ac": "1adaec2f7c399dba3d2ef5a6c9a913e873fab0c6ac24be5ee9dcfbd9c5ff8eed",
@@ -26,6 +26,7 @@
     "theorem_060_bezouts_theorem.ac": "5018d2b75d279a126227e25b005292e873f3d6de90e2cc3627c43320a32a4a74",
     "theorem_063_cantor_corollaries.ac": "75d3404e57ec0833a2e91a7a8a0db4d1717e585277547c659ec21eef1db6fdbb",
     "theorem_063_cantor_theorem.ac": "a99e93e74ef230c2d4cfb1f02f613315e959a558f21ba59021e589c541ffa786",
+    "theorem_064_lhopital.ac": "142b360dd6a3948c17be0f6a2d4a1ef27ea6824fe4dccf06663f991e16e7e9c2",
     "theorem_066_geometric_series.ac": "4acce066ec4e7061a135c0c97c93966d66b3f176632560cc5a8f3c6e60e8103f",
     "theorem_068_arithmetic_series.ac": "db69f94f38f12c7f7f7e654615f9e9d4cf4edd4bf40728b0b1a500338a345917",
     "theorem_069_greatest_common_divisor_algorithm.ac": "dc1e6929089ca3e59d207d564bde28737dcad2ca9b52a608402286c031f5d9e1",
@@ -212,7 +213,7 @@
     "ramsey_step": "102d6cb88d40703b6a8b490cb63d452a143e49b3e7218e842eb6b6eeed64a193",
     "ramsey_thin": "538db2727209ddf063ef7cef86e24015fe46d963099a5fe7200b794f296b90e9",
     "rat": "b8f3edaad1bcb45fb42104c5ac468c20f0d0c62893507a32fa0faa8c7d824d05",
-    "real": "cb35ddb616b3a622a7f6e338ce7ba7b797c5d94074c3cd2be58d8c4cb752742c",
+    "real": "182f10aa7ac6b8ab609437304490bd632204fd86b3aa214c1fac7f1a07eeec30",
     "semiring": "dc54b951669d380b048f3908d8c7e82fd16ed8cfa9534441827786ae764746e6",
     "zmod": "0e437179af3023e23884a2a73601f440ee6827036dcd2f4022bc95f564b92918"
   }

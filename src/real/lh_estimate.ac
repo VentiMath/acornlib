@@ -1,0 +1,168 @@
+from real.real_base import Real, add_zero_right, abs_neg, abs_not_neg, abs_gte_zero, lt_add_one,
+    gt_zero_imp_pos, lte_lt_trans, lt_trans
+from real.real_seq import sub_zero_imp_eq, add_close, abs_lt_imp_close_to_zero, close_and_lt_imp_close,
+    eps_smaller_than_both, find_less_than_a_third
+from real.real_ring import mul_abs, mul_assoc, mul_distrib_right, mul_sub_distrib_right, real_mul_comm,
+    mul_sub_distrib_left, exists_small_mul_variant_2
+from real.real_field import mul_left_cancel, mul_div_cancel
+from real.prod_seq import abs_le_abs_add_eps, mul_le_lt_of_nonneg_pos
+
+/// Express the ratio in terms of a secant slope and the two normalized endpoint values.
+theorem lh_secant_identity(x: Real, y: Real, u: Real, v: Real, s: Real) {
+    y != Real.0 and y != v and s = (x - u) / (y - v) implies
+        x / y = s - (v / y) * s + u / y
+} by {
+    if y != Real.0 and y != v and s = (x - u) / (y - v) {
+        sub_zero_imp_eq(y, v)
+        y - v != Real.0
+        mul_div_cancel(x - u, y - v)
+        (y - v) * s = x - u
+        mul_div_cancel(v, y)
+        y * (v / y) = v
+        mul_assoc(y, v / y, s)
+        y * ((v / y) * s) = v * s
+        mul_sub_distrib_right(y, s, (v / y) * s)
+        y * (s - (v / y) * s) = y * s - v * s
+        mul_sub_distrib_left(y, v, s)
+        y * s - v * s = (y - v) * s
+        y * (s - (v / y) * s) = x - u
+        mul_div_cancel(u, y)
+        y * (u / y) = u
+        mul_distrib_right(y, s - (v / y) * s, u / y)
+        y * (s - (v / y) * s + u / y) = (x - u) + u
+        (x - u) + u = x
+        x = y * (s - (v / y) * s + u / y)
+        mul_left_cancel(x, y, s - (v / y) * s + u / y)
+        x / y = s - (v / y) * s + u / y
+    }
+}
+
+/// A slope within one unit of l stays bounded by |l| + 1.
+theorem lh_secant_correction(s: Real, l: Real, b: Real, q: Real, r: Real) {
+    s.is_close(l, Real.1) and q.is_positive and b.abs < q and q * (l.abs + Real.1) < r implies
+        (-(b * s)).is_close(Real.0, r)
+} by {
+    if s.is_close(l, Real.1) and q.is_positive and b.abs < q and q * (l.abs + Real.1) < r {
+        let m = l.abs + Real.1
+        abs_gte_zero(l)
+        lt_add_one(l.abs)
+        l.abs < m
+        lte_lt_trans(Real.0, l.abs, m)
+        Real.0 < m
+        gt_zero_imp_pos(m)
+        m.is_positive
+        abs_le_abs_add_eps(s, l, Real.1)
+        s.abs <= m
+        abs_not_neg(s)
+        abs_not_neg(b)
+        mul_le_lt_of_nonneg_pos(s.abs, m, b.abs, q)
+        s.abs * b.abs < m * q
+        real_mul_comm(m, q)
+        m * q < r
+        lt_trans(s.abs * b.abs, m * q, r)
+        s.abs * b.abs < r
+        mul_abs(b, s)
+        real_mul_comm(b.abs, s.abs)
+        (b * s).abs = s.abs * b.abs
+        abs_neg(b * s)
+        (-(b * s)).abs < r
+        abs_lt_imp_close_to_zero(-(b * s), r)
+        (-(b * s)).is_close(Real.0, r)
+    }
+}
+
+/// The errors from the slope and both endpoint corrections are each smaller than r.
+theorem lh_secant_perturbation(s: Real, l: Real, a: Real, b: Real, q: Real, r: Real, eta: Real) {
+    q.is_positive and q * (l.abs + Real.1) < r and eta < Real.1 and eta < q and eta < r and
+        s.is_close(l, eta) and a.abs < eta and b.abs < eta implies
+        (s - b * s + a).is_close(l, r + r + r)
+} by {
+    if q.is_positive and q * (l.abs + Real.1) < r and eta < Real.1 and eta < q and eta < r and
+        s.is_close(l, eta) and a.abs < eta and b.abs < eta {
+        close_and_lt_imp_close(s, l, eta, Real.1)
+        s.is_close(l, Real.1)
+        lt_trans(b.abs, eta, q)
+        b.abs < q
+        lh_secant_correction(s, l, b, q, r)
+        (-(b * s)).is_close(Real.0, r)
+        close_and_lt_imp_close(s, l, eta, r)
+        s.is_close(l, r)
+        add_close(s, -(b * s), l, Real.0, r, r)
+        (s + -(b * s)).is_close(l + Real.0, r + r)
+        add_zero_right(l)
+        l + Real.0 = l
+        s - b * s = s + -(b * s)
+        (s - b * s).is_close(l, r + r)
+        lt_trans(a.abs, eta, r)
+        a.abs < r
+        abs_lt_imp_close_to_zero(a, r)
+        a.is_close(Real.0, r)
+        add_close(s - b * s, a, l, Real.0, r + r, r)
+        (s - b * s + a).is_close(l, r + r + r)
+    }
+}
+
+/// A sufficiently accurate secant slope controls the ratio when the two
+/// endpoint values are small compared with the denominator.
+theorem lh_estimate(l: Real, eps: Real) {
+    eps.is_positive implies exists(eta: Real) {
+        eta.is_positive and forall(x: Real, y: Real, u: Real, v: Real) {
+            y != Real.0 and y != v and ((x - u) / (y - v)).is_close(l, eta) and
+                (u / y).abs < eta and (v / y).abs < eta implies (x / y).is_close(l, eps)
+        }
+    }
+} by {
+    if eps.is_positive {
+        find_less_than_a_third(eps)
+        let r: Real satisfy { r.is_positive and r + r + r < eps }
+        abs_gte_zero(l)
+        lt_add_one(l.abs)
+        lte_lt_trans(Real.0, l.abs, l.abs + Real.1)
+        Real.0 < l.abs + Real.1
+        gt_zero_imp_pos(l.abs + Real.1)
+        (l.abs + Real.1).is_positive
+        exists_small_mul_variant_2(l.abs + Real.1, r)
+        let q: Real satisfy { q.is_positive and q * (l.abs + Real.1) < r }
+        q.is_positive
+        q * (l.abs + Real.1) < r
+        eps_smaller_than_both(q, r)
+        let t: Real satisfy { t.is_positive and t < q and t < r }
+        Real.1.is_positive
+        eps_smaller_than_both(t, Real.1)
+        let eta: Real satisfy { eta.is_positive and eta < t and eta < Real.1 }
+        eta < Real.1
+        lt_trans(eta, t, q)
+        eta < q
+        lt_trans(eta, t, r)
+        eta < r
+        forall(x: Real, y: Real, u: Real, v: Real) {
+            if y != Real.0 and y != v and ((x - u) / (y - v)).is_close(l, eta) and
+                (u / y).abs < eta and (v / y).abs < eta {
+                let s = (x - u) / (y - v)
+                y != Real.0
+                y != v
+                s = (x - u) / (y - v)
+                lh_secant_identity(x, y, u, v, s)
+                x / y = s - (v / y) * s + u / y
+                s.is_close(l, eta)
+                (u / y).abs < eta
+                (v / y).abs < eta
+                lh_secant_perturbation(s, l, u / y, v / y, q, r, eta)
+                (s - (v / y) * s + u / y).is_close(l, r + r + r)
+                (x / y).is_close(l, r + r + r)
+                close_and_lt_imp_close(x / y, l, r + r + r, eps)
+                (x / y).is_close(l, eps)
+            }
+        }
+        eta.is_positive and forall(x: Real, y: Real, u: Real, v: Real) {
+            y != Real.0 and y != v and ((x - u) / (y - v)).is_close(l, eta) and
+                (u / y).abs < eta and (v / y).abs < eta implies (x / y).is_close(l, eps)
+        }
+        exists(e: Real) {
+            e.is_positive and forall(x: Real, y: Real, u: Real, v: Real) {
+                y != Real.0 and y != v and ((x - u) / (y - v)).is_close(l, e) and
+                    (u / y).abs < e and (v / y).abs < e implies (x / y).is_close(l, eps)
+            }
+        }
+    }
+}

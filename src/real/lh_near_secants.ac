@@ -1,0 +1,44 @@
+from real.real_base import Real
+from real.derivative_basic import has_derivative_at
+from real.lhopital import quotient_fn
+from real.lh_limits import lh_regular, lh_between, lh_limit, lh_secants
+from real.lh_interval import lh_between_sub
+from real.lh_local import lh_regular_at
+from real.lh_secant import lh_secant_bound
+from real.lh_bounds import lh_near
+
+/// The derivative ratio controls all secants on a sufficiently small segment.
+theorem lh_near_secants(f: Real -> Real, g: Real -> Real, df: Real -> Real, dg: Real -> Real,
+    a: Real, b: Real, l: Real, eta: Real) {
+    lh_regular(f, g, df, dg, a, b) and lh_limit(quotient_fn(df, dg), a, b, l) and eta.is_positive implies
+    exists(r: Real) { lh_between(a, b, r) and lh_secants(f, g, a, r, l, eta) }
+} by {
+    if lh_regular(f, g, df, dg, a, b) and lh_limit(quotient_fn(df, dg), a, b, l) and eta.is_positive {
+        lh_near(quotient_fn(df, dg), a, b, l, eta)
+        let t: Real satisfy {
+            lh_between(a, b, t) and forall(z: Real) {
+                lh_between(a, t, z) implies quotient_fn(df, dg, z).is_close(l, eta)
+            }
+        }
+        forall(x: Real) {
+            if lh_between(a, t, x) {
+                lh_between_sub(a, b, t, x)
+                lh_between(a, b, x)
+                lh_regular_at(f, g, df, dg, a, b, x)
+                has_derivative_at(f, x, df(x))
+                has_derivative_at(g, x, dg(x))
+                dg(x) != Real.0
+                has_derivative_at(f, x, df(x)) and has_derivative_at(g, x, dg(x)) and dg(x) != Real.0
+            }
+        }
+        lh_regular(f, g, df, dg, a, t) = forall(x: Real) {
+            lh_between(a, t, x) implies
+            has_derivative_at(f, x, df(x)) and has_derivative_at(g, x, dg(x)) and dg(x) != Real.0
+        }
+        lh_regular(f, g, df, dg, a, t)
+        lh_secant_bound(f, g, df, dg, a, t, l, eta)
+        lh_secants(f, g, a, t, l, eta)
+        lh_between(a, b, t) and lh_secants(f, g, a, t, l, eta)
+        exists(r: Real) { lh_between(a, b, r) and lh_secants(f, g, a, r, l, eta) }
+    }
+}
