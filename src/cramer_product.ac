@@ -1,0 +1,88 @@
+from comm_ring import CommRing
+from algebra.ring.ring import Ring
+from data.fin.fin_matrix import determinant_list
+from data.fin.fin_matrix_det import determinant_list_pointwise, flip_entry
+from data.fin.fin_matrix_deep import det_row_replace_entry, determinant_list_equal_rows_mem
+from data.basic.functions import binary_function_extensionality
+from list import List, map, sum, sum_map_of_pointwise
+from cramer_defs import cramer_inner
+
+/// The vector obtained by applying the array a to b over the ordered indices xs.
+define cramer_product[R: Ring, I](a: (I, I) -> R, xs: List[I], b: I -> R, i: I) -> R {
+    sum[R](map[I, R](xs, cramer_inner[R, I](b, a, i)))
+}
+
+/// Reversing the two indices twice leaves every entry unchanged.
+theorem cramer_flip_twice[R: Ring, I](a: (I, I) -> R) {
+    flip_entry[R, I](flip_entry[R, I](a)) = a
+} by {
+    forall(i: I, j: I) {
+        flip_entry[R, I](flip_entry[R, I](a), i, j) = flip_entry[R, I](a, j, i)
+        flip_entry[R, I](a, j, i) = a(i, j)
+        flip_entry[R, I](flip_entry[R, I](a), i, j) = a(i, j)
+    }
+    binary_function_extensionality(flip_entry[R, I](flip_entry[R, I](a)), a)
+}
+
+/// Products depend only on the given entries and coordinates.
+theorem cramer_product_congr[R: Ring, I](a: (I, I) -> R, d: (I, I) -> R, xs: List[I],
+    b: I -> R, v: I -> R, i: I) {
+    (forall(j: I) { xs.contains(j) implies a(i, j) = d(i, j) and b(j) = v(j) }) implies
+        cramer_product[R, I](a, xs, b, i) = cramer_product[R, I](d, xs, v, i)
+} by {
+    if forall(j: I) { xs.contains(j) implies a(i, j) = d(i, j) and b(j) = v(j) } {
+        forall(j: I) {
+            if xs.contains(j) {
+                a(i, j) = d(i, j)
+                b(j) = v(j)
+                cramer_inner[R, I](b, a, i, j) = b(j) * a(i, j)
+                cramer_inner[R, I](v, d, i, j) = v(j) * d(i, j)
+                cramer_inner[R, I](b, a, i, j) = cramer_inner[R, I](v, d, i, j)
+            }
+        }
+        sum_map_of_pointwise[I, R](xs, cramer_inner[R, I](b, a, i), cramer_inner[R, I](v, d, i))
+        sum[R](map[I, R](xs, cramer_inner[R, I](b, a, i))) =
+            sum[R](map[I, R](xs, cramer_inner[R, I](v, d, i)))
+        cramer_product[R, I](a, xs, b, i) = sum[R](map[I, R](xs, cramer_inner[R, I](b, a, i)))
+        cramer_product[R, I](d, xs, v, i) = sum[R](map[I, R](xs, cramer_inner[R, I](v, d, i)))
+        cramer_product[R, I](a, xs, b, i) = cramer_product[R, I](d, xs, v, i)
+    }
+}
+
+/// Replacing a row by itself leaves the determinant unchanged.
+theorem cramer_same_row[R: Ring, I](a: (I, I) -> R, xs: List[I], i: I) {
+    determinant_list[R, I](det_row_replace_entry[R, I](a, i, a(i)), xs, xs) = determinant_list[R, I](a, xs, xs)
+} by {
+    forall(j: I, k: I) {
+        if j = i {
+            det_row_replace_entry[R, I](a, i, a(i), j, k) = a(i, k)
+        } else {
+            det_row_replace_entry[R, I](a, i, a(i), j, k) = a(j, k)
+        }
+        det_row_replace_entry[R, I](a, i, a(i), j, k) = a(j, k)
+    }
+    determinant_list_pointwise[R, I](det_row_replace_entry[R, I](a, i, a(i)), a, xs, xs)
+}
+
+/// Copying a different row creates two equal rows.
+theorem cramer_copy_row[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, j: I) {
+    xs.is_unique and xs.contains(i) and xs.contains(j) and i != j implies
+        determinant_list[R, I](det_row_replace_entry[R, I](a, j, a(i)), xs, xs) = R.0
+} by {
+    let valid = xs.is_unique and xs.contains(i) and xs.contains(j) and i != j
+    let d = det_row_replace_entry[R, I](a, j, a(i))
+    if valid {
+        xs.is_unique
+        xs.contains(i)
+        xs.contains(j)
+        i != j
+        forall(k: I) {
+            d(i, k) = a(i, k)
+            d(j, k) = a(i, k)
+            d(i, k) = d(j, k)
+        }
+        determinant_list_equal_rows_mem[R, I](d, xs, xs, i, j)
+        determinant_list[R, I](d, xs, xs) = R.0
+    }
+    valid implies determinant_list[R, I](d, xs, xs) = R.0
+}

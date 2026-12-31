@@ -1,0 +1,208 @@
+from nat import Nat, not_lt_zero
+from data.fin.fin import Fin, new_self, fin_of_nat_suc_new_of_lt
+from data.fin.fin_enum import fin_enum_suc, fin_enum_suc_length, fin_enum_suc_get_idx,
+    fin_enum_suc_is_unique
+from data.fin.fin_sum import fin_sum, fin_sum_zero_of_bound_zero
+from data.fin.fin_sum_enum import fin_sum_suc_eq_sum_fin_enum_suc
+from comm_ring import CommRing
+from list import List, sum, map, list_extensionality
+
+/// The list of finite indices in increasing order.
+define cramer_ordered(n: Nat, xs: List[Fin[n]]) -> Bool {
+    xs.length = n and (forall(k: Nat) { k < n implies xs.get_idx(k) = Fin[n].new(k) })
+}
+
+/// The canonical order extends to dimension zero with the empty list.
+theorem cramer_order_exists(n: Nat) {
+    exists(xs: List[Fin[n]]) { cramer_ordered(n, xs) }
+} by {
+    define p(m: Nat) -> Bool {
+        exists(xs: List[Fin[m]]) { cramer_ordered(m, xs) }
+    }
+    let empty = List.nil[Fin[Nat.0]]
+    empty.length = Nat.0
+    forall(k: Nat) {
+        not_lt_zero(k)
+    }
+    cramer_ordered(Nat.0, empty)
+    p(Nat.0)
+    forall(m: Nat) {
+        fin_enum_suc_length(m)
+        forall(k: Nat) {
+            if k < m.suc {
+                fin_enum_suc_get_idx(m, k)
+                fin_of_nat_suc_new_of_lt(m, k)
+                fin_enum_suc(m).get_idx(k) = Fin[m.suc].new(k)
+            }
+        }
+        cramer_ordered(m.suc, fin_enum_suc(m))
+        p(m.suc)
+    }
+    p(Nat.0) and (forall(m: Nat) { p(m) implies p(m.suc) })
+    Nat.induction(p)
+    (forall(m: Nat) { p(m) })
+    p(n)
+}
+
+/// All indices of a square matrix, including the empty list in dimension zero.
+let cramer_indices(n: Nat) -> xs: List[Fin[n]] satisfy {
+    cramer_ordered(n, xs)
+} by {
+    cramer_order_exists(n)
+}
+
+/// Successor dimensions use the standard finite-index enumeration.
+theorem cramer_indices_suc(n: Nat) {
+    cramer_indices(n.suc) = fin_enum_suc(n)
+} by {
+    let xs = cramer_indices(n.suc)
+    cramer_ordered(n.suc, xs)
+    cramer_ordered(n.suc, xs) = (xs.length = n.suc and
+        (forall(k: Nat) { k < n.suc implies xs.get_idx(k) = Fin[n.suc].new(k) }))
+    xs.length = n.suc
+    (forall(k: Nat) { k < n.suc implies xs.get_idx(k) = Fin[n.suc].new(k) })
+    fin_enum_suc_length(n)
+    forall(k: Nat) {
+        if k < xs.length {
+            k < n.suc
+            xs.get_idx(k) = Fin[n.suc].new(k)
+            fin_of_nat_suc_new_of_lt(n, k)
+            fin_enum_suc_get_idx(n, k)
+            xs.get_idx(k) = fin_enum_suc(n).get_idx(k)
+        }
+    }
+    xs.length = fin_enum_suc(n).length
+    (forall(k: Nat) { k < xs.length implies xs.get_idx(k) = fin_enum_suc(n).get_idx(k) })
+    list_extensionality[Fin[n.suc]](xs, fin_enum_suc(n))
+    xs = fin_enum_suc(n)
+}
+
+/// There are no finite indices in dimension zero.
+theorem cramer_indices_zero {
+    cramer_indices(Nat.0) = List.nil[Fin[Nat.0]]
+} by {
+    let xs = cramer_indices(Nat.0)
+    let empty = List.nil[Fin[Nat.0]]
+    cramer_ordered(Nat.0, xs)
+    xs.length = Nat.0
+    xs.length = empty.length
+    forall(k: Nat) {
+        not_lt_zero(k)
+    }
+    (forall(k: Nat) { k < xs.length implies xs.get_idx(k) = empty.get_idx(k) })
+    list_extensionality[Fin[Nat.0]](xs, empty)
+    xs = empty
+}
+
+/// Each index occurs at most once.
+theorem cramer_indices_unique(n: Nat) {
+    cramer_indices(n).is_unique
+} by {
+    define p(m: Nat) -> Bool { cramer_indices(m).is_unique }
+    cramer_indices_zero
+    List.nil[Fin[Nat.0]].is_unique
+    p(Nat.0)
+    forall(m: Nat) {
+        cramer_indices_suc(m)
+        fin_enum_suc_is_unique(m)
+        cramer_indices(m.suc).is_unique
+        p(m.suc)
+    }
+    p(Nat.0) and (forall(m: Nat) { p(m) implies p(m.suc) })
+    Nat.induction(p)
+    (forall(m: Nat) { p(m) })
+    p(n)
+}
+
+/// Any entry returned by indexing belongs to the list.
+lemma get_idx_contains[T](xs: List[T], i: Nat, x: T) {
+    xs.get_idx(i) = Option.some(x) implies xs.contains(x)
+} by {
+    define p(ys: List[T]) -> Bool {
+        forall(k: Nat) { ys.get_idx(k) = Option.some(x) implies ys.contains(x) }
+    }
+    Option.none[T] != Option.some(x)
+    forall(k: Nat) {
+        List.nil[T].get_idx(k) = Option.none[T]
+        List.nil[T].get_idx(k) != Option.some(x)
+    }
+    p(List.nil[T])
+    forall(h: T, t: List[T]) {
+        if p(t) {
+            forall(k: Nat) {
+                if List.cons(h, t).get_idx(k) = Option.some(x) {
+                    if k > Nat.0 {
+                        List.cons(h, t).get_idx(k) = t.get_idx(k - Nat.1)
+                        t.get_idx(k - Nat.1) = Option.some(x)
+                        t.contains(x)
+                        List.cons(h, t).contains(x)
+                    } else {
+                        List.cons(h, t).get_idx(k) = Option.some(h)
+                        some_injective[T](h, x)
+                        h = x
+                        List.cons(h, t).contains(x)
+                    }
+                    List.cons(h, t).contains(x)
+                }
+            }
+            p(List.cons(h, t))
+        }
+    }
+    p(List.nil[T]) and (forall(h: T, t: List[T]) { p(t) implies p(List.cons(h, t)) })
+    List.induction(p)
+    (forall(ys: List[T]) { p(ys) })
+    p(xs)
+}
+
+/// Each finite index occurs in the enumeration.
+theorem cramer_indices_contains(n: Nat, i: Fin[n]) {
+    cramer_indices(n).contains(i)
+} by {
+    let xs = cramer_indices(n)
+    cramer_ordered(n, xs)
+    cramer_ordered(n, xs) = (xs.length = n and
+        (forall(k: Nat) { k < n implies xs.get_idx(k) = Fin[n].new(k) }))
+    (forall(k: Nat) { k < n implies xs.get_idx(k) = Fin[n].new(k) })
+    i.value < n
+    xs.get_idx(i.value) = Fin[n].new(i.value)
+    new_self(n, i)
+    xs.get_idx(i.value) = Option.some(i)
+    get_idx_contains[Fin[n]](xs, i.value, i)
+}
+
+/// Summing over the list of indices gives the usual finite sum.
+theorem cramer_fin_sum[R: CommRing](n: Nat, f: Fin[n] -> R) {
+    fin_sum[R](n, f) = sum[R](map[Fin[n], R](cramer_indices(n), f))
+} by {
+    define p(m: Nat) -> Bool {
+        forall(g: Fin[m] -> R) {
+            fin_sum[R](m, g) = sum[R](map[Fin[m], R](cramer_indices(m), g))
+        }
+    }
+    cramer_indices_zero
+    forall(g: Fin[Nat.0] -> R) {
+        fin_sum_zero_of_bound_zero[R](Nat.0, g)
+        fin_sum[R](Nat.0, g) = R.0
+        map[Fin[Nat.0], R](cramer_indices(Nat.0), g) = List.nil[R]
+        sum[R](List.nil[R]) = R.0
+        fin_sum[R](Nat.0, g) = sum[R](map[Fin[Nat.0], R](cramer_indices(Nat.0), g))
+    }
+    p(Nat.0)
+    forall(m: Nat) {
+        cramer_indices_suc(m)
+        forall(g: Fin[m.suc] -> R) {
+            fin_sum_suc_eq_sum_fin_enum_suc[R](m, g)
+            fin_sum[R](m.suc, g) = sum[R](map[Fin[m.suc], R](fin_enum_suc(m), g))
+            fin_sum[R](m.suc, g) = sum[R](map[Fin[m.suc], R](cramer_indices(m.suc), g))
+        }
+        p(m.suc)
+    }
+    p(Nat.0) and (forall(m: Nat) { p(m) implies p(m.suc) })
+    Nat.induction(p)
+    (forall(m: Nat) { p(m) })
+    p(n)
+    p(n) = forall(g: Fin[n] -> R) {
+        fin_sum[R](n, g) = sum[R](map[Fin[n], R](cramer_indices(n), g))
+    }
+    (forall(g: Fin[n] -> R) { fin_sum[R](n, g) = sum[R](map[Fin[n], R](cramer_indices(n), g)) })
+}

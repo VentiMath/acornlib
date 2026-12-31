@@ -1643,9 +1643,7 @@ theorem determinant_list_pointwise[R: Ring, I](e1: (I, I) -> R, e2: (I, I) -> R,
     }
 }
 
-/// The determinant-list expansion is invariant under exchanging the roles of
-/// rows and columns: `det(entry, rows, cols) = det(flip_entry, cols, rows)`
-/// for row and column lists of equal length.
+/// Successor equality cancels.
 theorem nat_suc_eq_cancel(a: Nat, b: Nat) {
     a.suc = b.suc implies a = b
 } by {
@@ -1661,6 +1659,7 @@ theorem nat_suc_eq_cancel(a: Nat, b: Nat) {
     }
 }
 
+/// Exchanging the middle factors of a four-fold product.
 theorem prod_exchange_comm[R: CommRing](a: R, b: R, s1: R, s2: R, s3: R, s4: R) {
     s1 * s2 = s3 * s4 implies (a * s1) * (b * s2) = (b * s3) * (a * s4)
 } by {
@@ -1691,24 +1690,8 @@ theorem det_transpose_step[R: CommRing, I](entry: (I, I) -> R, k: Nat) {
     true_below(det_transpose_pred[R, I](entry), k) implies
         forall(rows2: List[I], cols2: List[I]) {
             if rows2.length = cols2.length and rows2.length <= k and rows2.is_unique and cols2.is_unique {
-                match rows2 {
-                    List.nil {
-                        determinant_list[R, I](entry, List.nil[I], cols2) =
-                            determinant_list[R, I](flip_entry[R, I](entry), cols2, List.nil[I])
-                    }
-                    List.cons(head, tail) {
-                        match cols2 {
-                            List.nil {
-                                determinant_list[R, I](entry, List.cons(head, tail), List.nil[I]) =
-                                    determinant_list[R, I](flip_entry[R, I](entry), List.nil[I], List.cons(head, tail))
-                            }
-                            List.cons(c, cs) {
-                                determinant_list[R, I](entry, List.cons(head, tail), List.cons(c, cs)) =
-                                    determinant_list[R, I](flip_entry[R, I](entry), List.cons(c, cs), List.cons(head, tail))
-                            }
-                        }
-                    }
-                }
+                determinant_list[R, I](entry, rows2, cols2) =
+                    determinant_list[R, I](flip_entry[R, I](entry), cols2, rows2)
             }
         }
 } by {
@@ -1725,6 +1708,8 @@ theorem det_transpose_step[R: CommRing, I](entry: (I, I) -> R, k: Nat) {
                                 determinant_list[R, I](flip_entry[R, I](entry), List.nil[I], List.nil[I]) = R.1
                                 determinant_list[R, I](entry, List.nil[I], cols2) =
                                     determinant_list[R, I](flip_entry[R, I](entry), cols2, List.nil[I])
+                                determinant_list[R, I](entry, rows2, cols2) =
+                                    determinant_list[R, I](flip_entry[R, I](entry), cols2, rows2)
                             }
                             List.cons(c2, cs2) {
                                 cols2.length = cs2.length.suc
@@ -1733,6 +1718,8 @@ theorem det_transpose_step[R: CommRing, I](entry: (I, I) -> R, k: Nat) {
                                 false
                             }
                         }
+                        determinant_list[R, I](entry, rows2, cols2) =
+                            determinant_list[R, I](flip_entry[R, I](entry), cols2, rows2)
                     }
                     List.cons(head, tail) {
                         match cols2 {
@@ -2472,43 +2459,24 @@ theorem det_transpose_step[R: CommRing, I](entry: (I, I) -> R, k: Nat) {
                                                 }))
                                         determinant_list[R, I](entry, List.cons(head, tail), List.cons(c, cs)) =
                                             determinant_list[R, I](flip_entry[R, I](entry), List.cons(c, cs), List.cons(head, tail))
-
+                                        determinant_list[R, I](entry, rows2, cols2) =
+                                            determinant_list[R, I](flip_entry[R, I](entry), cols2, rows2)
                                     }
                                 }
+                                determinant_list[R, I](entry, rows2, cols2) =
+                                    determinant_list[R, I](flip_entry[R, I](entry), cols2, rows2)
                             }
                         }
+                        determinant_list[R, I](entry, rows2, cols2) =
+                            determinant_list[R, I](flip_entry[R, I](entry), cols2, rows2)
                     }
                 }
+                determinant_list[R, I](entry, rows2, cols2) =
+                    determinant_list[R, I](flip_entry[R, I](entry), cols2, rows2)
             }
         }
     }
 }
-
-/// The determinant-list expansion is invariant under exchanging the roles of
-/// rows and columns: `det(entry, rows, cols) = det(flip_entry, cols, rows)`
-/// for row and column lists of equal length.
-/// The strong-induction step in the clean (non-expanded) form.
-/// TODO(det_general): The strong-induction step `det_transpose_step` is fully
-/// proved.  To finish the matrix-level theorem `det(A^T) = det(A)` one still needs
-/// the prover to close the strong-induction step `true_below(pred, k) implies
-/// pred(entry, k)` from the step theorem's conclusion.  The missing link is that
-/// the search cannot re-derive a `forall`-shaped goal whose conclusion is the
-/// determinant equality from the closed `forall`-block (the case analysis is not
-/// replayed); equivalently, one needs a prover improvement (or a manual proof of
-/// the forall-instantiation) connecting `det_transpose_step`'s conclusion to the
-/// predicate `det_transpose_pred`.  Once that connects, `strong_induction` over
-/// `det_transpose_pred` and the per-instance instantiation below complete the proof:
-///
-///     forall(k: Nat) { det_transpose_step(entry, k) }
-///     strong_induction(det_transpose_pred(entry))
-///     det_transpose_pred(entry, rows.length)
-///     ... unfold pred at rows.length, instantiate at (rows, cols) ...
-///
-
-
-/// Successor equality cancels.
-
-/// Exchanging the middle factors of a four-fold product.
 
 /// The product of the position-wise diagonal pairs of two row and column lists.
 define determinant_diagonal[R: Ring, I](entry: (I, I) -> R, rows: List[I], cols: List[I]) -> R {

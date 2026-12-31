@@ -3,13 +3,10 @@
 /// multiplicativity of the inverse, the invertibility criterion
 /// `det(A) != 0` iff `A` is invertible, and Cramer's rule.
 ///
-/// The two-by-two case is the landing case for the general adjugate identity
-/// `A * adj(A) = det(A) * I`: the general statement needs a determinant that
-/// is known to agree with the Laplace expansion along every row and to be
-/// alternating, which the library's determinant-list machinery does not yet
-/// provide (see the file-level notes in `fin_matrix_det.ac`).  The adjugate
-/// used here is the general one from `fin_matrix.ac`, instantiated at
-/// dimension two with the canonical determinant on one-by-one minors.
+/// See cramer_matrix.ac and cramer_solution.ac for Cramer's rule in all
+/// dimensions, including the division-free identity over a commutative ring.
+/// The adjugate used here is the general one from fin_matrix.ac, instantiated
+/// in dimension two with the canonical determinant on one-by-one minors.
 ///
 /// Rank and nullity are not developed here: the library has no notion of the
 /// dimension of a subspace (no basis theory beyond singleton linear

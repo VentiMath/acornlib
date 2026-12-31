@@ -1,0 +1,194 @@
+from nat import Nat
+from cramer_defs import cramer_cofactor, cramer_row_term
+from list import List, map, sum, remove_one_cons_eq, remove_one_cons_neq,
+    remove_one_unique_not_contains_self, sum_map_of_pointwise
+from data.list.list_cons_membership import cons_contains_cases, nil_not_contains
+from comm_ring import CommRing
+from algebra.ring.ring import alternating_sign
+from data.fin.fin_matrix import determinant_list, list_index_or_zero,
+    list_index_or_zero_cons_self, list_index_or_zero_cons_other
+from data.fin.fin_matrix_deep import det_row_replace_entry, determinant_list_move_to_front,
+    determinant_list_row_absent
+from data.fin.fin_matrix_det import determinant_list_cons_rows_term, det_row_sum_term,
+    sum_map_scalar_mul
+
+/// Splitting at the first occurrence gives both its index and the list left by deletion.
+lemma cramer_split[I](xs: List[I], i: I) {
+    xs.contains(i) implies exists(p: List[I], q: List[I]) {
+        xs = p + List.cons(i, q) and xs.remove_one(i) = p + q and
+        list_index_or_zero[I](xs, i) = p.length
+    }
+} by {
+    define split(ys: List[I]) -> Bool {
+        ys.contains(i) implies exists(p: List[I], q: List[I]) {
+            ys = p + List.cons(i, q) and ys.remove_one(i) = p + q and
+            list_index_or_zero[I](ys, i) = p.length
+        }
+    }
+    nil_not_contains(i)
+    split(List.nil[I])
+    forall(h: I, t: List[I]) {
+        if split(t) {
+            if List.cons(h, t).contains(i) {
+                if h = i {
+                    List.cons(h, t) = List.nil[I] + List.cons(i, t)
+                    remove_one_cons_eq(i, t)
+                    List.cons(h, t).remove_one(i) = List.nil[I] + t
+                    list_index_or_zero_cons_self(i, t)
+                    list_index_or_zero[I](List.cons(h, t), i) = List.nil[I].length
+                    exists(p: List[I], q: List[I]) {
+                        List.cons(h, t) = p + List.cons(i, q) and
+                        List.cons(h, t).remove_one(i) = p + q and
+                        list_index_or_zero[I](List.cons(h, t), i) = p.length
+                    }
+                } else {
+                    cons_contains_cases(h, t, i)
+                    t.contains(i)
+                    let (p: List[I], q: List[I]) satisfy {
+                        t = p + List.cons(i, q) and t.remove_one(i) = p + q and
+                        list_index_or_zero[I](t, i) = p.length
+                    }
+                    List.cons(h, t) = List.cons(h, p) + List.cons(i, q)
+                    remove_one_cons_neq(h, t, i)
+                    List.cons(h, t).remove_one(i) = List.cons(h, t.remove_one(i))
+                    List.cons(h, t).remove_one(i) = List.cons(h, p) + q
+                    list_index_or_zero_cons_other(h, t, i)
+                    list_index_or_zero[I](List.cons(h, t), i) = p.length.suc
+                    list_index_or_zero[I](List.cons(h, t), i) = List.cons(h, p).length
+                    exists(u: List[I], v: List[I]) {
+                        List.cons(h, t) = u + List.cons(i, v) and
+                        List.cons(h, t).remove_one(i) = u + v and
+                        list_index_or_zero[I](List.cons(h, t), i) = u.length
+                    }
+                }
+            }
+            List.cons(h, t).contains(i) implies exists(p: List[I], q: List[I]) {
+                List.cons(h, t) = p + List.cons(i, q) and
+                List.cons(h, t).remove_one(i) = p + q and
+                list_index_or_zero[I](List.cons(h, t), i) = p.length
+            }
+            split(List.cons(h, t)) = (List.cons(h, t).contains(i) implies
+                exists(p: List[I], q: List[I]) {
+                    List.cons(h, t) = p + List.cons(i, q) and
+                    List.cons(h, t).remove_one(i) = p + q and
+                    list_index_or_zero[I](List.cons(h, t), i) = p.length
+                })
+            split(List.cons(h, t))
+        }
+    }
+    split(List.nil[I]) and forall(h: I, t: List[I]) { split(t) implies split(List.cons(h, t)) }
+    List.induction(split)
+    forall(ys: List[I]) { split(ys) }
+    split(xs)
+}
+
+/// Moving a chosen row to the front introduces one sign per preceding row.
+theorem cramer_row_front[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I) {
+    xs.is_unique and xs.contains(i) implies determinant_list[R, I](a, xs, xs) =
+        alternating_sign[R](list_index_or_zero[I](xs, i)) *
+            determinant_list[R, I](a, List.cons(i, xs.remove_one(i)), xs)
+} by {
+    if xs.is_unique and xs.contains(i) {
+        cramer_split(xs, i)
+        let (p: List[I], q: List[I]) satisfy {
+            xs = p + List.cons(i, q) and xs.remove_one(i) = p + q and
+            list_index_or_zero[I](xs, i) = p.length
+        }
+        determinant_list_move_to_front[R, I](a, p, i, q, xs)
+        determinant_list[R, I](a, p + List.cons(i, q), xs) =
+            alternating_sign[R](p.length) * determinant_list[R, I](a, List.cons(i, p + q), xs)
+        determinant_list[R, I](a, xs, xs) =
+            alternating_sign[R](list_index_or_zero[I](xs, i)) *
+                determinant_list[R, I](a, List.cons(i, xs.remove_one(i)), xs)
+    }
+}
+
+/// Bring the row sign next to the column sign in the expanded determinant.
+lemma cramer_signs[R: CommRing](u: R, v: R, x: R, d: R) {
+    u * (x * v * d) = x * (u * v * d)
+} by {
+    u * (x * v * d) = u * (x * v) * d
+    u * (x * v) = (u * x) * v
+    u * x = x * u
+    (x * u) * v = x * (u * v)
+    x * (u * v) * d = x * (u * v * d)
+}
+
+/// The minor omits the replaced row and hence depends only on the original matrix.
+lemma cramer_cofactor_term[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, b: I -> R, j: I) {
+    xs.is_unique implies
+        alternating_sign[R](list_index_or_zero[I](xs, i)) *
+            det_row_sum_term[R, I](det_row_replace_entry[R, I](a, i, b), i, xs.remove_one(i), xs, j) =
+        cramer_row_term[R, I](a, xs, i, b, j)
+} by {
+    if xs.is_unique {
+        remove_one_unique_not_contains_self(xs, i)
+        not xs.remove_one(i).contains(i)
+        determinant_list_row_absent[R, I](a, b, i, xs.remove_one(i), xs.remove_one(j))
+        determinant_list[R, I](det_row_replace_entry[R, I](a, i, b), xs.remove_one(i), xs.remove_one(j)) =
+            determinant_list[R, I](a, xs.remove_one(i), xs.remove_one(j))
+        det_row_replace_entry[R, I](a, i, b, i, j) = b(j)
+        det_row_sum_term[R, I](det_row_replace_entry[R, I](a, i, b), i, xs.remove_one(i), xs, j) =
+            b(j) * alternating_sign[R](list_index_or_zero[I](xs, j)) *
+                determinant_list[R, I](a, xs.remove_one(i), xs.remove_one(j))
+        cramer_signs[R](alternating_sign[R](list_index_or_zero[I](xs, i)),
+            alternating_sign[R](list_index_or_zero[I](xs, j)), b(j),
+            determinant_list[R, I](a, xs.remove_one(i), xs.remove_one(j)))
+        cramer_cofactor[R, I](a, xs, i, j) =
+            alternating_sign[R](list_index_or_zero[I](xs, i)) *
+                alternating_sign[R](list_index_or_zero[I](xs, j)) *
+                determinant_list[R, I](a, xs.remove_one(i), xs.remove_one(j))
+        cramer_row_term[R, I](a, xs, i, b, j) = b(j) * cramer_cofactor[R, I](a, xs, i, j)
+        alternating_sign[R](list_index_or_zero[I](xs, i)) *
+            det_row_sum_term[R, I](det_row_replace_entry[R, I](a, i, b), i, xs.remove_one(i), xs, j) =
+            cramer_row_term[R, I](a, xs, i, b, j)
+    }
+}
+
+/// A common factor can be moved inside the sum, term by term.
+lemma cramer_weighted_sum[R: CommRing, I](xs: List[I], c: R, f: I -> R, g: I -> R) {
+    (forall(j: I) { c * f(j) = g(j) }) implies
+        c * sum[R](map[I, R](xs, f)) = sum[R](map[I, R](xs, g))
+} by {
+    if forall(j: I) { c * f(j) = g(j) } {
+        sum_map_scalar_mul[I, R](xs, c, f)
+        sum_map_of_pointwise[I, R](xs, function(j: I) { c * f(j) }, g)
+        sum[R](map[I, R](xs, function(j: I) { c * f(j) })) = sum[R](map[I, R](xs, g))
+        c * sum[R](map[I, R](xs, f)) = sum[R](map[I, R](xs, g))
+    }
+}
+
+/// Expand the determinant along any row, with arbitrary entries b in that row.
+theorem cramer_row_expansion[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, b: I -> R) {
+    xs.is_unique and xs.contains(i) implies
+        determinant_list[R, I](det_row_replace_entry[R, I](a, i, b), xs, xs) =
+            sum[R](map[I, R](xs, cramer_row_term[R, I](a, xs, i, b)))
+} by {
+    if xs.is_unique and xs.contains(i) {
+        cramer_row_front[R, I](det_row_replace_entry[R, I](a, i, b), xs, i)
+        determinant_list[R, I](det_row_replace_entry[R, I](a, i, b), xs, xs) =
+            alternating_sign[R](list_index_or_zero[I](xs, i)) *
+                determinant_list[R, I](det_row_replace_entry[R, I](a, i, b),
+                    List.cons(i, xs.remove_one(i)), xs)
+        determinant_list_cons_rows_term[R, I](det_row_replace_entry[R, I](a, i, b), i,
+            xs.remove_one(i), xs)
+        determinant_list[R, I](det_row_replace_entry[R, I](a, i, b), List.cons(i, xs.remove_one(i)), xs) =
+            sum[R](map[I, R](xs, det_row_sum_term[R, I](det_row_replace_entry[R, I](a, i, b),
+                i, xs.remove_one(i), xs)))
+        forall(j: I) {
+            cramer_cofactor_term[R, I](a, xs, i, b, j)
+            alternating_sign[R](list_index_or_zero[I](xs, i)) *
+                det_row_sum_term[R, I](det_row_replace_entry[R, I](a, i, b), i, xs.remove_one(i), xs, j) =
+                cramer_row_term[R, I](a, xs, i, b, j)
+        }
+        cramer_weighted_sum[R, I](xs, alternating_sign[R](list_index_or_zero[I](xs, i)),
+            det_row_sum_term[R, I](det_row_replace_entry[R, I](a, i, b), i, xs.remove_one(i), xs),
+            cramer_row_term[R, I](a, xs, i, b))
+        alternating_sign[R](list_index_or_zero[I](xs, i)) *
+            sum[R](map[I, R](xs, det_row_sum_term[R, I](det_row_replace_entry[R, I](a, i, b),
+                i, xs.remove_one(i), xs))) =
+            sum[R](map[I, R](xs, cramer_row_term[R, I](a, xs, i, b)))
+        determinant_list[R, I](det_row_replace_entry[R, I](a, i, b), xs, xs) =
+            sum[R](map[I, R](xs, cramer_row_term[R, I](a, xs, i, b)))
+    }
+}

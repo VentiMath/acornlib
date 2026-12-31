@@ -1,0 +1,3 @@
+{"goal":"top100_097_cramer","p":[]}
+{"goal":"top100_097_cramer_solves","p":[]}
+{"goal":"top100_097_cramer_unique","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"F.0 != matrix_det[F](n, a) and forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) }"},{"r":"br","c":"(forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) } = true)","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}

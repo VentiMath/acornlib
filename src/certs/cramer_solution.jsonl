@@ -1,0 +1,23 @@
+{"goal":"matrix_cramer[F](n, a, b, i) = matrix_det[F](n, matrix_replace_col[F](n, a, i, b))","p":[{"c":"function[T0: lib(algebra.ring.ring).Ring](x0: Nat, x1: lib(data.fin.fin_matrix).Matrix[T0, x0, x0], x2: lib(data.fin.fin).Fin[x0], x3: lib(data.fin.fin).Fin[x0] -> T0) { matrix_det[T0](x0, matrix_replace_col[T0](x0, x1, x2, x3)) = matrix_cramer[T0](x0, x1, x3, x2) }[F](n, a, i, b)"}]}
+{"goal":"cramer_solution[F](n, a, b, i) = matrix_cramer[F](n, a, b, i) * matrix_det[F](n, a).inverse","p":[{"c":"function[T0: Field](x0: Nat, x1: lib(data.fin.fin_matrix).Matrix[T0, x0, x0], x2: lib(data.fin.fin).Fin[x0], x3: lib(data.fin.fin).Fin[x0] -> T0) { matrix_det[T0](x0, matrix_replace_col[T0](x0, x1, x2, x3)) * matrix_det[T0](x0, x1).inverse = cramer_solution[T0](x0, x1, x3, x2) }[F](n, a, i, b)"}]}
+{"goal":"matrix_cramer[F](n, a, b, i) * matrix_det[F](n, a).inverse = matrix_det[F](n, a).inverse * matrix_cramer[F](n, a, b, i)","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[F](matrix_cramer[F](n, a, b, i), matrix_det[F](n, a).inverse)"}]}
+{"goal":"cramer_solution_eq","p":[]}
+{"goal":"w(i) = ring_as_module[F].smul(c, v(i))","p":[]}
+{"goal":"w(i) = c * v(i)","p":[]}
+{"goal":"cramer_solution[F](n, a, b, i) = c * v(i)","p":[]}
+{"goal":"cramer_solution[F](n, a, b, i) = w(i)","p":[]}
+{"goal":"cramer_solution[F](n, a, b) = w","p":[]}
+{"goal":"cramer_solution_scale","p":[]}
+{"goal":"cramer_solution[F](n, a, b) = fin_vector_smul(ring_as_module[F], n, d.inverse, v)","p":[]}
+{"goal":"matrix_apply[F](n, a, cramer_solution[F](n, a, b), i) = d.inverse * matrix_apply[F](n, a, v, i)","p":[]}
+{"goal":"matrix_apply[F](n, a, v, i) = d * b(i)","p":[]}
+{"goal":"d.inverse * (d * b(i)) = b(i)","p":[]}
+{"goal":"matrix_apply[F](n, a, cramer_solution[F](n, a, b), i) = b(i)","p":[]}
+{"goal":"cramer_solution_solves","p":[]}
+{"goal":"matrix_cramer[F](n, a, b, i) = matrix_det[F](n, a) * x(i)","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"F.0 != matrix_det[F](n, a) and forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) }"},{"r":"br","c":"(forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) } = true)","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"cramer_solution[F](n, a, b, i) = matrix_det[F](n, a).inverse * (matrix_det[F](n, a) * x(i))","p":[]}
+{"goal":"x(i) = cramer_solution[F](n, a, b, i)","p":[{"c":"F.0 != matrix_det[F](n, a) and forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) }"},{"r":"br","c":"matrix_det[F](n, a) != F.0","f":[0],"k":"pos_and_left","i":0}]}
+{"goal":"cramer_solution_coordinate","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"F.0 != matrix_det[F](n, a) and forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) }"},{"r":"br","c":"(forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) } = true)","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}
+{"goal":"x(i) = cramer_solution[F](n, a, b, i)","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"F.0 != matrix_det[F](n, a) and forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) }"},{"r":"br","c":"(forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) } = true)","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}
+{"goal":"x = cramer_solution[F](n, a, b)","p":[]}
+{"goal":"cramer_solution_unique","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"F.0 != matrix_det[F](n, a) and forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) }"},{"r":"br","c":"(forall(x0: lib(data.fin.fin).Fin[n]) { b(x0) = matrix_apply[F](n, a, x, x0) } = true)","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}

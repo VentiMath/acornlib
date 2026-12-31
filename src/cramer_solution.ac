@@ -1,0 +1,95 @@
+from nat import Nat
+from algebra.field.field import Field, mul_inverse_cancel_left
+from algebra.module.module import ring_as_module, ring_as_module_smul
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix
+from data.fin.fin_matrix_eigen import matrix_apply, matrix_apply_smul
+from data.fin.fin_vector import fin_vector_ext, fin_vector_smul, fin_vector_smul_apply
+from cramer_matrix import matrix_det, matrix_replace_col, matrix_cramer, cramer_mul_vector, cramer_of_solution
+
+/// Divide each determinant of a replaced column by the determinant of A.
+/// The solution theorems require that denominator to be nonzero.
+define cramer_solution[F: Field](n: Nat, a: Matrix[F, n, n], b: Fin[n] -> F, i: Fin[n]) -> F {
+    matrix_det[F](n, matrix_replace_col[F](n, a, i, b)) * matrix_det[F](n, a).inverse
+}
+
+/// The same quotient in the order needed for left scalar multiplication.
+theorem cramer_solution_eq[F: Field](n: Nat, a: Matrix[F, n, n], b: Fin[n] -> F, i: Fin[n]) {
+    cramer_solution[F](n, a, b, i) = matrix_det[F](n, a).inverse * matrix_cramer[F](n, a, b, i)
+} by {
+    matrix_cramer[F](n, a, b, i) = matrix_det[F](n, matrix_replace_col[F](n, a, i, b))
+    cramer_solution[F](n, a, b, i) = matrix_cramer[F](n, a, b, i) * matrix_det[F](n, a).inverse
+    matrix_cramer[F](n, a, b, i) * matrix_det[F](n, a).inverse =
+        matrix_det[F](n, a).inverse * matrix_cramer[F](n, a, b, i)
+}
+
+/// The proposed solution is a scalar multiple of the vector of numerators.
+theorem cramer_solution_scale[F: Field](n: Nat, a: Matrix[F, n, n], b: Fin[n] -> F) {
+    cramer_solution[F](n, a, b) =
+        fin_vector_smul[F, F](ring_as_module[F], n, matrix_det[F](n, a).inverse, matrix_cramer[F](n, a, b))
+} by {
+    let c = matrix_det[F](n, a).inverse
+    let v = matrix_cramer[F](n, a, b)
+    let w = fin_vector_smul[F, F](ring_as_module[F], n, c, v)
+    forall(i: Fin[n]) {
+        fin_vector_smul_apply[F, F](ring_as_module[F], n, c, v, i)
+        ring_as_module_smul[F](c, v(i))
+        w(i) = ring_as_module[F].smul(c, v(i))
+        w(i) = c * v(i)
+        cramer_solution_eq[F](n, a, b, i)
+        cramer_solution[F](n, a, b, i) = c * v(i)
+        cramer_solution[F](n, a, b, i) = w(i)
+    }
+    fin_vector_ext[F](n, cramer_solution[F](n, a, b), w)
+    cramer_solution[F](n, a, b) = w
+}
+
+/// A nonzero determinant makes the column quotients a solution for every right-hand side.
+theorem cramer_solution_solves[F: Field](n: Nat, a: Matrix[F, n, n], b: Fin[n] -> F, i: Fin[n]) {
+    matrix_det[F](n, a) != F.0 implies matrix_apply[F](n, a, cramer_solution[F](n, a, b), i) = b(i)
+} by {
+    if matrix_det[F](n, a) != F.0 {
+        let d = matrix_det[F](n, a)
+        let v = matrix_cramer[F](n, a, b)
+        cramer_solution_scale[F](n, a, b)
+        cramer_solution[F](n, a, b) = fin_vector_smul[F, F](ring_as_module[F], n, d.inverse, v)
+        matrix_apply_smul[F](n, a, d.inverse, v, i)
+        matrix_apply[F](n, a, cramer_solution[F](n, a, b), i) = d.inverse * matrix_apply[F](n, a, v, i)
+        cramer_mul_vector[F](n, a, b, i)
+        matrix_apply[F](n, a, v, i) = d * b(i)
+        mul_inverse_cancel_left[F](d, b(i))
+        d.inverse * (d * b(i)) = b(i)
+        matrix_apply[F](n, a, cramer_solution[F](n, a, b), i) = b(i)
+    }
+}
+
+/// The reverse determinant identity recovers each coordinate of an arbitrary solution.
+theorem cramer_solution_coordinate[F: Field](n: Nat, a: Matrix[F, n, n], b: Fin[n] -> F,
+    x: Fin[n] -> F, i: Fin[n]) {
+    matrix_det[F](n, a) != F.0 and (forall(j: Fin[n]) { matrix_apply[F](n, a, x, j) = b(j) }) implies
+        x(i) = cramer_solution[F](n, a, b, i)
+} by {
+    if matrix_det[F](n, a) != F.0 and (forall(j: Fin[n]) { matrix_apply[F](n, a, x, j) = b(j) }) {
+        cramer_of_solution[F](n, a, x, b, i)
+        matrix_cramer[F](n, a, b, i) = matrix_det[F](n, a) * x(i)
+        cramer_solution_eq[F](n, a, b, i)
+        cramer_solution[F](n, a, b, i) = matrix_det[F](n, a).inverse * (matrix_det[F](n, a) * x(i))
+        mul_inverse_cancel_left[F](matrix_det[F](n, a), x(i))
+        x(i) = cramer_solution[F](n, a, b, i)
+    }
+}
+
+/// Every solution is equal to the vector of determinant quotients.
+theorem cramer_solution_unique[F: Field](n: Nat, a: Matrix[F, n, n], b: Fin[n] -> F, x: Fin[n] -> F) {
+    matrix_det[F](n, a) != F.0 and (forall(j: Fin[n]) { matrix_apply[F](n, a, x, j) = b(j) }) implies
+        x = cramer_solution[F](n, a, b)
+} by {
+    if matrix_det[F](n, a) != F.0 and (forall(j: Fin[n]) { matrix_apply[F](n, a, x, j) = b(j) }) {
+        forall(i: Fin[n]) {
+            cramer_solution_coordinate[F](n, a, b, x, i)
+            x(i) = cramer_solution[F](n, a, b, i)
+        }
+        fin_vector_ext[F](n, x, cramer_solution[F](n, a, b))
+        x = cramer_solution[F](n, a, b)
+    }
+}

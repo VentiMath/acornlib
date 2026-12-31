@@ -2319,21 +2319,13 @@ theorem char_poly_2x2_zero[R: Ring](n: Nat, a: Matrix[R, n.suc.suc, n.suc.suc]) 
 //    roadmap); the two-by-two case is proved there as
 //    `matrix_det_suc_two_by_two_mul`.
 //
-// 2. The adjugate identity `A * adj(A) = det(A) * I` for general `n` and the
-//    inverse properties and Cramer's rule that follow from it (the two-by-two
-//    cases of which live in `fin_matrix_inverse.ac`) need, beyond the
-//    alternating property delivered here, the Laplace expansion of the
-//    canonical determinant along an arbitrary row,
-//
-//        det(A) = sum_k a(i,k) * alt(i,k) * det(minor(A, i, k)),
-//
-//    which requires moving a row to the head of the canonical enumeration and
-//    tracking the sign; the canonical-split/reindexing machinery for that is
-//    the natural next step.  The inverse uniqueness and the identity
-//    `(A*B)^-1 = B^-1*A^-1` are proved here (`invertible_inverse_unique`,
-//    `invertible_inverse_of_product`); the criterion `det(A) != 0` iff `A` is
-//    invertible needs the adjugate identity for the backward direction and the
-//    product theorem for the forward direction.
+// 2. cramer_laplace.ac now expands along any row, and cramer_identity.ac
+//    proves both adjugate identities acting on arbitrary vectors. The proof
+//    uses the original index list with a row and column removed for each
+//    minor. See cramer_matrix.ac for the division-free identity and
+//    cramer_solution.ac for existence and uniqueness over a field.
+//    The separate matrix inverse criterion still needs a bridge to the
+//    matrix-valued inverse and the product theorem in the other direction.
 //
 // 3. The characteristic polynomial expansion
 //    `char_poly(A, lam) = lam^2 - trace(A)*lam + det(A)` is a pure
