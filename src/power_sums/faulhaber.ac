@@ -1,0 +1,489 @@
+from nat import Nat, from_nat, from_nat_one, pow_zero, pow_add, semiring_zero_pow,
+    add_sub, add_imp_sub, add_suc_left, sub_zero, suc_sub_one,
+    zero_or_suc, lt_suc, lte_and_lt, alt_suc_ne_zero, pos_of_ne_zero, lte_suc_suc
+from rat import Rat, from_nat_mul, mul_inv_cancels_left, neg_mul, zero_lt_imp_pos,
+    pos_ne_zero, nat_lt_imp_rat_lt
+from algebra.ring.ring import alternating_sign, alternating_sign_eq_neg_one_pow,
+    alternating_sign_suc, alternating_sign_zero
+from algebra.semigroup import mul_fn
+from algebra.comm_monoid_rearrange import mul_swap_inner
+from polynomial_mul_assoc import sub_sub_diag
+from algebra.add_semigroup import add_fn
+from list import partial, partial_shift_suc
+from data.basic.functions import compose
+from data.nat.nat_range_sum import range_sum, range_sum_zero, range_sum_suc, range_sum_one,
+    range_sum_congr, range_sum_add, shift_fn, range_sum_split
+from data.nat.nat_range_sum_bridge import range_sum_eq_partial
+from data.nat.nat_range_sum_semiring import range_sum_scalar_mul
+from data.nat.nat_residue_range_sum import range_sum_zero_of_vanishes, point_fn,
+    point_fn_at, point_fn_off, range_sum_point_fn
+from data.nat.nat_triangular_sum import diag_fn, diag_sum, tri_diag_sum, row_upto_sum,
+    tri_row_sum, tri_sum_eq
+from data.nat.rat_power_cast import rat_nat_cast, rat_nat_power
+from combinatorics import binom, choose_zero, choose_one, binom_subset_product
+from comm_ring import binomial_term, binomial
+from power_sums.bernoulli import bernoulli, bernoulli_zero, bernoulli_recurrence_term,
+    bernoulli_recurrence
+from power_sums.sum_of_powers import power_summand, power_sum, faulhaber_term,
+    faulhaber_form, from_nat_suc
+
+// Expand each term of the Faulhaber polynomial at x - 1. Summing the
+// remaining terms by rows measures the change from x to x - 1. Summing
+// by anti-diagonals groups equal powers of x, so the Bernoulli recurrence
+// cancels every power below x^p. Finally let x = n + 1 and telescope.
+
+/// The sum of the p-th powers of 1 through n, including p = 0.
+define positive_power_sum(p: Nat, n: Nat) -> Rat {
+    range_sum(shift_fn(power_summand(p), Nat.1), n)
+}
+
+/// The coefficient of x^(p+1-j) before dividing by p+1.
+define faulhaber_coeff(p: Nat, j: Nat) -> Rat {
+    alternating_sign[Rat](j) * Rat.from_nat(p.suc.binom(j)) * bernoulli(j)
+}
+
+/// Terms left after subtracting the leading power from the expansion of (x - 1)^(p+1-j).
+/// Row j comes from the j-th Bernoulli number, and d+1 counts factors of -1.
+define faulhaber_triangle(p: Nat, x: Rat, j: Nat, d: Nat) -> Rat {
+    faulhaber_coeff(p, j) * binomial_term[Rat](-Rat.1, x, p.suc - j, d.suc)
+}
+
+/// Subtracting the row index from the degree leaves one more than its distance to p.
+theorem faulhaber_degree(p: Nat, j: Nat) {
+    j <= p implies p.suc - j = (p - j).suc
+} by {
+    add_sub(p, j)
+    (p - j) + j = p
+    add_suc_left(p - j, j)
+    (p - j).suc + j = p.suc
+    add_imp_sub((p - j).suc, j, p.suc)
+}
+
+/// The leading term of (x - 1)^m is x^m. All other terms contain a factor of -1.
+theorem faulhaber_binomial(x: Rat, m: Nat) {
+    (-Rat.1 + x).pow(m) = x.pow(m) +
+        range_sum(compose(binomial_term[Rat](-Rat.1, x, m), Nat.suc), m)
+} by {
+    let f = binomial_term[Rat](-Rat.1, x, m)
+    binomial[Rat](-Rat.1, x, m)
+    (-Rat.1 + x).pow(m) = partial(f, m.suc)
+    choose_zero(m)
+    from_nat_one[Rat]
+    sub_zero(m)
+    pow_zero(-Rat.1)
+    m.binom(Nat.0) = Nat.1
+    from_nat[Rat](Nat.1) = Rat.1
+    (-Rat.1).pow(Nat.0) = Rat.1
+    m - Nat.0 = m
+    binomial_term[Rat](-Rat.1, x, m, Nat.0) = from_nat[Rat](m.binom(Nat.0)) *
+        (-Rat.1).pow(Nat.0) * x.pow(m - Nat.0)
+    f(Nat.0) = x.pow(m)
+    partial_shift_suc(f, m)
+    range_sum_eq_partial(compose(f, Nat.suc), m)
+}
+
+/// Each row is the change in one term of the unnormalized polynomial.
+theorem faulhaber_row(p: Nat, n: Nat, j: Nat) {
+    j < p.suc implies faulhaber_term(p, n, j) =
+        faulhaber_term(p, n.suc, j) + row_upto_sum(faulhaber_triangle(p, Rat.from_nat(n.suc)), p, j)
+} by {
+    let x = Rat.from_nat(n.suc)
+    let a = faulhaber_coeff(p, j)
+    let m = p.suc - j
+    let h = faulhaber_triangle(p, x)
+    let f = compose(binomial_term[Rat](-Rat.1, x, m), Nat.suc)
+    j <= p
+    faulhaber_degree(p, j)
+    m = (p - j).suc
+    forall(d: Nat) {
+        f(d) = binomial_term[Rat](-Rat.1, x, m, d.suc)
+        h(j)(d) = a * f(d)
+        mul_fn(a, f, d) = a * f(d)
+        d < m implies h(j)(d) = mul_fn(a, f)(d)
+    }
+    range_sum_congr(h(j), mul_fn(a, f), m)
+    range_sum(h(j), m) = range_sum(mul_fn(a, f), m)
+    range_sum_scalar_mul(a, f, m)
+    row_upto_sum(h, p, j) = range_sum(h(j), (p - j).suc)
+    row_upto_sum(h, p, j) = a * range_sum(f, m)
+    from_nat_suc(n)
+    x = Rat.from_nat(n) + Rat.1
+    x = Rat.1 + Rat.from_nat(n)
+    -Rat.1 + x = (-Rat.1 + Rat.1) + Rat.from_nat(n)
+    -Rat.1 + Rat.1 = Rat.0
+    -Rat.1 + x = Rat.from_nat(n)
+    faulhaber_binomial(x, m)
+    Rat.from_nat(n).pow(m) = x.pow(m) + range_sum(f, m)
+    faulhaber_term(p, n, j) = a * Rat.from_nat(n).pow(m)
+    faulhaber_term(p, n.suc, j) = a * x.pow(m)
+    a * (x.pow(m) + range_sum(f, m)) = a * x.pow(m) + a * range_sum(f, m)
+}
+
+/// Collect the factors from two binomial expansions in their diagonal order.
+theorem faulhaber_collect(a: Rat, b: Rat, c: Rat, d: Rat, e: Rat, f: Rat) {
+    (a * b * c) * (d * e * f) = (a * e) * (b * d) * (f * c)
+} by {
+    mul_swap_inner(a * b, c, d * e, f)
+    (a * b * c) * (d * e * f) = (a * b) * (d * e) * (c * f)
+    mul_swap_inner(a, b, e, d)
+    (a * b) * (d * e) = (a * e) * (b * d)
+    c * f = f * c
+}
+
+/// The two choices of nested subsets count the same pairs.
+theorem faulhaber_choose(n: Nat, k: Nat, j: Nat) {
+    j <= k and k <= n implies
+    Rat.from_nat(n.binom(j)) * from_nat[Rat]((n - j).binom(k - j)) =
+        Rat.from_nat(n.binom(k)) * Rat.from_nat(k.binom(j))
+} by {
+    binom_subset_product(n, k, j)
+    n.binom(k) * k.binom(j) = n.binom(j) * (n - j).binom(k - j)
+    from_nat_mul(n.binom(k), k.binom(j))
+    from_nat_mul(n.binom(j), (n - j).binom(k - j))
+    rat_nat_cast((n - j).binom(k - j))
+}
+
+/// The signs on diagonal k combine to (-1)^k.
+theorem faulhaber_sign(k: Nat, j: Nat) {
+    j <= k implies alternating_sign[Rat](j) * (-Rat.1).pow(k - j) = alternating_sign[Rat](k)
+} by {
+    add_sub(k, j)
+    (k - j) + j = k
+    j + (k - j) = k
+    pow_add(-Rat.1, j, k - j)
+    alternating_sign_eq_neg_one_pow[Rat](j)
+    alternating_sign_eq_neg_one_pow[Rat](k)
+}
+
+/// Common factor of the terms in the coefficient of x^(p-t).
+define faulhaber_factor(p: Nat, x: Rat, t: Nat) -> Rat {
+    alternating_sign[Rat](t.suc) * Rat.from_nat(p.suc.binom(t.suc)) * x.pow(p.suc - t.suc)
+}
+
+/// Regroup the two choices of binomial factors.
+theorem faulhaber_factor_pair(s: Rat, b: Rat, d: Rat, x: Rat, c: Rat) {
+    s * (b * d) * (x * c) = (s * b * x) * (d * c)
+} by {
+    s * (b * d) = s * b * d
+    mul_swap_inner(s * b, d, x, c)
+}
+
+/// A single entry on anti-diagonal t is the common factor times
+/// the j-th summand of the defining recurrence for B_t.
+theorem faulhaber_entry(p: Nat, x: Rat, t: Nat, j: Nat) {
+    j <= t and t <= p implies diag_fn(faulhaber_triangle(p, x), t, j) =
+        faulhaber_factor(p, x, t) * bernoulli_recurrence_term(t, j)
+} by {
+    let n = p.suc
+    let k = t.suc
+    let a = alternating_sign[Rat](j)
+    let b = Rat.from_nat(n.binom(j))
+    let c = bernoulli(j)
+    let d = from_nat[Rat]((n - j).binom(k - j))
+    let e = (-Rat.1).pow(k - j)
+    let f = x.pow(n - k)
+    let s = alternating_sign[Rat](k)
+    let u = Rat.from_nat(n.binom(k))
+    let v = Rat.from_nat(k.binom(j))
+    j <= t
+    t <= p
+    lt_suc(t)
+    lte_and_lt(j, t, t.suc)
+    j < t.suc
+    j <= t.suc
+    lte_suc_suc(t, p)
+    j <= k
+    k <= n
+    faulhaber_degree(t, j)
+    k - j = (t - j).suc
+    sub_sub_diag(n, k, j)
+    n - j - (k - j) = n - k
+    binomial_term[Rat](-Rat.1, x, n - j, k - j) = d * e * f
+    faulhaber_coeff(p, j) = a * b * c
+    diag_fn(faulhaber_triangle(p, x), t, j) = faulhaber_triangle(p, x, j, t - j)
+    faulhaber_triangle(p, x, j, t - j) =
+        faulhaber_coeff(p, j) * binomial_term[Rat](-Rat.1, x, n - j, (t - j).suc)
+    faulhaber_triangle(p, x, j, t - j) = (a * b * c) * (d * e * f)
+    faulhaber_collect(a, b, c, d, e, f)
+    faulhaber_sign(k, j)
+    alternating_sign[Rat](j) * (-Rat.1).pow(k - j) = alternating_sign[Rat](k)
+    a * e = s
+    faulhaber_choose(n, k, j)
+    b * d = u * v
+    (a * b * c) * (d * e * f) = s * (u * v) * (f * c)
+    faulhaber_factor_pair(s, u, v, f, c)
+    faulhaber_factor(p, x, t) = s * u * f
+    bernoulli_recurrence_term(t, j) = v * c
+    faulhaber_triangle(p, x, j, t - j) = (s * u * f) * (v * c)
+}
+
+/// On each anti-diagonal the power of x is constant.
+theorem faulhaber_diagonal(p: Nat, x: Rat, t: Nat) {
+    t <= p implies diag_sum(faulhaber_triangle(p, x), t) =
+        faulhaber_factor(p, x, t) * partial(bernoulli_recurrence_term(t), t.suc)
+} by {
+    let h = faulhaber_triangle(p, x)
+    let a = faulhaber_factor(p, x, t)
+    let f = bernoulli_recurrence_term(t)
+    forall(j: Nat) {
+        if j < t.suc {
+            j <= t
+            faulhaber_entry(p, x, t, j)
+            diag_fn(h, t, j) = a * f(j)
+            mul_fn(a, f, j) = a * f(j)
+            diag_fn(h, t)(j) = mul_fn(a, f)(j)
+        }
+        (j < t.suc implies diag_fn(h, t)(j) = mul_fn(a, f)(j))
+    }
+    range_sum_congr(diag_fn(h, t), mul_fn(a, f), t.suc)
+    range_sum(diag_fn(h, t), t.suc) = range_sum(mul_fn(a, f), t.suc)
+    range_sum_scalar_mul(a, f, t.suc)
+    range_sum_eq_partial(f, t.suc)
+    diag_sum(h, t) = a * range_sum(f, t.suc)
+}
+
+/// The leading diagonal consists of the term -(p+1)x^p.
+theorem faulhaber_first(p: Nat, x: Rat) {
+    diag_sum(faulhaber_triangle(p, x), Nat.0) = -(Rat.from_nat(p.suc) * x.pow(p))
+} by {
+    let f = bernoulli_recurrence_term(Nat.0)
+    let a = Rat.from_nat(p.suc)
+    let h = faulhaber_triangle(p, x)
+    Nat.0 <= p
+    faulhaber_diagonal(p, x, Nat.0)
+    Nat.0.suc = Nat.1
+    diag_sum(h, Nat.0) = faulhaber_factor(p, x, Nat.0) * partial(f, Nat.1)
+    choose_zero(Nat.1)
+    bernoulli_zero
+    Rat.from_nat(Nat.1) = Rat.1
+    f(Nat.0) = Rat.from_nat(Nat.1.binom(Nat.0)) * bernoulli(Nat.0)
+    f(Nat.0) = Rat.1
+    range_sum_eq_partial(f, Nat.1)
+    range_sum_one(f)
+    partial(f, Nat.1) = Rat.1
+    diag_sum(h, Nat.0) = faulhaber_factor(p, x, Nat.0)
+    choose_one(p.suc)
+    suc_sub_one(p)
+    alternating_sign_zero[Rat]
+    alternating_sign_suc[Rat](Nat.0)
+    alternating_sign[Rat](Nat.1) = -Rat.1
+    faulhaber_factor(p, x, Nat.0) = -Rat.1 * a * x.pow(p)
+    neg_mul(Rat.1, a)
+    neg_mul(a, x.pow(p))
+    -Rat.1 * a * x.pow(p) = -(a * x.pow(p))
+}
+
+/// Every other anti-diagonal vanishes by the Bernoulli recurrence.
+theorem faulhaber_vanish(p: Nat, x: Rat, t: Nat) {
+    t <= p and t != Nat.0 implies diag_sum(faulhaber_triangle(p, x), t) = Rat.0
+} by {
+    zero_or_suc(t)
+    let m: Nat satisfy { t = m.suc }
+    bernoulli_recurrence(m)
+    partial(bernoulli_recurrence_term(t), t.suc) = Rat.0
+    faulhaber_diagonal(p, x, t)
+    faulhaber_factor(p, x, t) * Rat.0 = Rat.0
+}
+
+/// The entire triangular sum therefore reduces to its first entry.
+theorem faulhaber_cancellation(p: Nat, x: Rat) {
+    tri_row_sum(faulhaber_triangle(p, x), p) = -(Rat.from_nat(p.suc) * x.pow(p))
+} by {
+    let h = faulhaber_triangle(p, x)
+    let a = -(Rat.from_nat(p.suc) * x.pow(p))
+    let f = point_fn(Nat.0, a)
+    faulhaber_first(p, x)
+    diag_sum(h, Nat.0) = a
+    point_fn_at(Nat.0, a)
+    f(Nat.0) = a
+    forall(t: Nat) {
+        if t < p.suc {
+            if t = Nat.0 {
+                diag_sum(h, t) = f(t)
+            } else {
+                t <= p
+                faulhaber_vanish(p, x, t)
+                diag_sum(h, t) = Rat.0
+                point_fn_off(Nat.0, a, t)
+                f(t) = Rat.0
+                diag_sum(h, t) = f(t)
+            }
+        }
+        (t < p.suc implies diag_sum(h)(t) = f(t))
+    }
+    range_sum_congr(diag_sum(h), f, p.suc)
+    range_sum(diag_sum(h), p.suc) = range_sum(f, p.suc)
+    alt_suc_ne_zero(p)
+    pos_of_ne_zero(p.suc)
+    Nat.0 < p.suc
+    range_sum_point_fn(Nat.0, a, p.suc)
+    range_sum(f, p.suc) = a
+    tri_diag_sum(h, p) = a
+    tri_sum_eq(h, p)
+}
+
+/// The unnormalized Faulhaber polynomial at n.
+define faulhaber_numerator(p: Nat, n: Nat) -> Rat {
+    range_sum(faulhaber_term(p, n), p.suc)
+}
+
+/// Summing the changes in the individual terms gives the finite difference
+/// before dividing by p+1.
+theorem faulhaber_difference(p: Nat, n: Nat) {
+    faulhaber_numerator(p, n.suc) =
+        faulhaber_numerator(p, n) + Rat.from_nat(p.suc) * Rat.from_nat(n.suc).pow(p)
+} by {
+    let x = Rat.from_nat(n.suc)
+    let h = faulhaber_triangle(p, x)
+    let f = faulhaber_term(p, n)
+    let g = faulhaber_term(p, n.suc)
+    let r = row_upto_sum(h, p)
+    let a = Rat.from_nat(p.suc) * x.pow(p)
+    forall(j: Nat) {
+        if j < p.suc {
+            faulhaber_row(p, n, j)
+            f(j) = g(j) + r(j)
+            add_fn(g, r, j) = g(j) + r(j)
+            f(j) = add_fn(g, r)(j)
+        }
+        (j < p.suc implies f(j) = add_fn(g, r)(j))
+    }
+    range_sum_congr(f, add_fn(g, r), p.suc)
+    range_sum(f, p.suc) = range_sum(add_fn(g, r), p.suc)
+    range_sum_add(g, r, p.suc)
+    range_sum(f, p.suc) = range_sum(g, p.suc) + range_sum(r, p.suc)
+    faulhaber_cancellation(p, x)
+    tri_row_sum(h, p) = -a
+    range_sum(r, p.suc) = -a
+    faulhaber_numerator(p, n) = faulhaber_numerator(p, n.suc) + -a
+    (faulhaber_numerator(p, n.suc) + -a) + a = faulhaber_numerator(p, n.suc) + (-a + a)
+    -a + a = Rat.0
+    faulhaber_numerator(p, n) + a = faulhaber_numerator(p, n.suc)
+}
+
+/// Dividing the finite difference by p+1 leaves the next p-th power.
+theorem faulhaber_step(p: Nat, n: Nat) {
+    faulhaber_form(p, n.suc) = faulhaber_form(p, n) + Rat.from_nat(n.suc.pow(p))
+} by {
+    let a = Rat.from_nat(p.suc)
+    let x = Rat.from_nat(n.suc).pow(p)
+    let b = faulhaber_numerator(p, n)
+    alt_suc_ne_zero(p)
+    pos_of_ne_zero(p.suc)
+    Nat.0 < p.suc
+    nat_lt_imp_rat_lt(Nat.0, p.suc)
+    Rat.from_nat(Nat.0) = Rat.0
+    Rat.0 < a
+    zero_lt_imp_pos(a)
+    a.is_positive
+    pos_ne_zero(a)
+    a != Rat.0
+    mul_inv_cancels_left(a)
+    a.inverse * a = Rat.1
+    a.inverse * (a * x) = (a.inverse * a) * x
+    a.inverse * (a * x) = x
+    faulhaber_difference(p, n)
+    faulhaber_numerator(p, n.suc) = b + a * x
+    faulhaber_form(p, n.suc) = a.inverse * faulhaber_numerator(p, n.suc)
+    a.inverse * (b + a * x) = a.inverse * b + a.inverse * (a * x)
+    b = range_sum(faulhaber_term(p, n), p.suc)
+    faulhaber_form(p, n) = Rat.from_nat(p.suc).inverse * range_sum(faulhaber_term(p, n), p.suc)
+    faulhaber_form(p, n) = a.inverse * b
+    rat_nat_power(n.suc, p)
+    Rat.from_nat(n.suc.pow(p)) = x
+    faulhaber_form(p, n.suc) = faulhaber_form(p, n) + x
+}
+
+/// There is no constant term, even for the zeroth power.
+theorem faulhaber_zero(p: Nat) {
+    faulhaber_form(p, Nat.0) = Rat.0
+} by {
+    let f = faulhaber_term(p, Nat.0)
+    Rat.from_nat(Nat.0) = Rat.0
+    forall(j: Nat) {
+        if j < p.suc {
+            j <= p
+            faulhaber_degree(p, j)
+            p.suc - j = (p - j).suc
+            alt_suc_ne_zero(p - j)
+            p.suc - j != Nat.0
+            semiring_zero_pow[Rat](p.suc - j)
+            Rat.0.pow(p.suc - j) = Rat.0
+            f(j) = faulhaber_coeff(p, j) * Rat.from_nat(Nat.0).pow(p.suc - j)
+            Rat.from_nat(Nat.0).pow(p.suc - j) = Rat.0
+            faulhaber_coeff(p, j) * Rat.0 = Rat.0
+            f(j) = Rat.0
+        }
+        (j < p.suc implies f(j) = Rat.0)
+    }
+    range_sum_zero_of_vanishes(f, p.suc)
+    range_sum(f, p.suc) = Rat.0
+    Rat.from_nat(p.suc).inverse * Rat.0 = Rat.0
+}
+
+/// Adding the next positive integer to the range adds its p-th power.
+theorem positive_power_sum_step(p: Nat, n: Nat) {
+    positive_power_sum(p, n.suc) = positive_power_sum(p, n) + Rat.from_nat(n.suc.pow(p))
+} by {
+    let f = shift_fn(power_summand(p), Nat.1)
+    range_sum_suc(f, n)
+    range_sum(f, n.suc) = range_sum(f, n) + f(n)
+    Nat.1 + n = n.suc
+    f(n) = power_summand(p, Nat.1 + n)
+    f(n) = Rat.from_nat(n.suc.pow(p))
+}
+
+/// Faulhaber's formula for the first n positive integers and every natural exponent.
+/// Both sides start at zero and each step adds exactly the same power.
+theorem faulhaber_all(p: Nat, n: Nat) {
+    positive_power_sum(p, n) = faulhaber_form(p, n)
+} by {
+    define q(k: Nat) -> Bool {
+        positive_power_sum(p, k) = faulhaber_form(p, k)
+    }
+    range_sum_zero(shift_fn(power_summand(p), Nat.1))
+    positive_power_sum(p, Nat.0) = Rat.0
+    faulhaber_zero(p)
+    q(Nat.0)
+    forall(k: Nat) {
+        if q(k) {
+            positive_power_sum(p, k) = faulhaber_form(p, k)
+            positive_power_sum_step(p, k)
+            faulhaber_step(p, k)
+            positive_power_sum(p, k.suc) = faulhaber_form(p, k.suc)
+            q(k.suc)
+        }
+        (q(k) implies q(k.suc))
+    }
+    q(Nat.0) and forall(k: Nat) {
+        q(k) implies q(k.suc)
+    }
+    Nat.induction(q)
+    q(n)
+}
+
+/// The original power_sum includes the index 0. Its extra term is zero
+/// for positive exponents, so the same formula applies.
+theorem faulhaber_formula(p: Nat, n: Nat) {
+    p >= Nat.1 implies power_sum(p, n) = faulhaber_form(p, n)
+} by {
+    let f = power_summand(p)
+    Nat.1 <= p
+    if p = Nat.0 {
+        Nat.1 <= Nat.0
+        Nat.0 < Nat.1
+        false
+    }
+    p != Nat.0
+    semiring_zero_pow[Nat](p)
+    Nat.0.pow(p) = Nat.0
+    Rat.from_nat(Nat.0) = Rat.0
+    f(Nat.0) = Rat.0
+    range_sum_one(f)
+    range_sum(f, Nat.1) = Rat.0
+    Nat.1 + n = n.suc
+    range_sum_split(f, Nat.1, n)
+    range_sum(f, n.suc) = range_sum(f, Nat.1) + range_sum(shift_fn(f, Nat.1), n)
+    power_sum(p, n) = positive_power_sum(p, n)
+    faulhaber_all(p, n)
+}

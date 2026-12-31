@@ -1,5 +1,5 @@
 {
-  "interface": "799699f28278c2ced1fe27e61dbef7c777bc68ca8062eb9bc4abc8323ecdb013",
+  "interface": "ccfc565be1187a6ffe98bbd6a6608fffb8b100287e7610d56917a5bdcec6b5d2",
   "implementation": {
     "theorem_001_sqrt2_irrational.ac": "054ce7cd6a2d9fa3826381746ca453e52832fd9a4f7a61b14f94033ca55622a3",
     "theorem_002_fundamental_theorem_of_algebra.ac": "1adaec2f7c399dba3d2ef5a6c9a913e873fab0c6ac24be5ee9dcfbd9c5ff8eed",
@@ -29,6 +29,7 @@
     "theorem_070_even_perfect_numbers.ac": "fada1064ea1baaa22773d532a5a74e7bc6b25a99074de61eca0701f31f27f2e3",
     "theorem_071_order_of_a_subgroup.ac": "cfd4c0ad9df4c4efcb2112590e432e1509fc1ad37f4336223173c416498f3d0f",
     "theorem_074_mathematical_induction.ac": "1ee14bd2b1dec35494098a6476cb10897e60e4271b1f7dfdc106f392813d7c4c",
+    "theorem_077_sum_of_powers.ac": "6c32a2ceeb2a263aae5becd488c86c4aaedb19c46ef3b27288514b17d25cc598",
     "theorem_078_cauchy_schwarz.ac": "c18fb65930f31d4fbdc82e9ec1cf2445cba2d08b1efcc9cf126642cb961a4d9f",
     "theorem_079_intermediate_value.ac": "8cd95007b5177af423a04c0628da8466aade52bafb5456c341ce628fdc7015a3",
     "theorem_080_fundamental_theorem_of_arithmetic.ac": "e177bdb0d227bfe9444cba6d3532b26ee90ec798f4ad0d2f92aad7441be7b514",
@@ -43,6 +44,7 @@
     "algebra.add": "63496f5fa02f250a2bf9857cac1ee67281fac403f2bd3e2efea4a2df17919f48",
     "algebra.add_comm_group": "d160f50ae353e05b7ba4d4dd81f59e8ad8f29710ea935eec8c1c5a80a51288e6",
     "algebra.add_comm_monoid": "a96c81da217c14a2e122f424dafeeeb3546d14db166e8a85c839f24200e4c041",
+    "algebra.add_comm_monoid_rearrange": "77767530d0867814e9710bd1b9b675e7addf33b3a0853d7dc302544d9b7d91ba",
     "algebra.add_comm_semigroup": "15ef8bb93a9feddd8b1304f6d53b0a4fa409e5a32ac5d5d60342260b3e093524",
     "algebra.add_group": "ceb34a5e98cbc478f7f585bcc1ac8228158ac958bb0871d1d04aa17e4f4deeb7",
     "algebra.add_monoid": "02ef638d7a9bc65bf683fc9523da6657f043257b9f737a3c918ef0d1ac0baa2e",
@@ -114,6 +116,7 @@
     "data.list.list_cons_membership": "7388c4bd24e99164df8d9479cf48b133f62cfc756a75e740febed4c6449b4964",
     "data.list.list_pair_product": "d1c28311d80d2c74541193f0c3882b5388e47c149b2a89a3a3ff36a7c09609dd",
     "data.list.list_unique_cons": "dd68f591a9958b783e632d49075ab3d81ef070fd8e5e0cc464474ad81a29a46a",
+    "data.nat.nat_range_sum": "3d86b6b9e3614a35035320673e7e8daee6e87d189d02f4658f75c4731caa8782",
     "finite_group": "6f68b6846bac16827a101ba7508de121a9e3693a73c0ec4f7c90d0bc09fa426e",
     "finite_set": "b6979734b07c0c56981aeae955467c95d07dfd5d827e69d74712bddb543445c1",
     "geometry": "6cfdfd48e8682669633b3a0161963525307ed1c6de82cae304680deb4c13d4e7",
@@ -132,6 +135,7 @@
     "ordered_field": "89112736d0bfb4e74d2581f7050a531e8318ade68d71567563a352555bad3eb7",
     "pair": "5d8a56bcae3be03ea05b4f18948179473d00bbafb9f60cef824ff8d67c54d796",
     "polynomial": "4414a6320030cc5afc7bb92bb0deab5c8d42167e2a477251d566cef7c3d93dd1",
+    "power_sums": "3c30750574e2c2ee5fddfd5911d1b68cac4064af71980892097afef418702741",
     "prelude": "cd5ef3f397c817757ba949e5ffe3b2310dd1354e9b75a550fdb01ab0565cd5b9",
     "pythagorean_triples": "c91338d03c5d06b34fe26978372a4f6a934597ad79f086d3f0bdfb928e4cfc3d",
     "rat": "b8f3edaad1bcb45fb42104c5ac468c20f0d0c62893507a32fa0faa8c7d824d05",

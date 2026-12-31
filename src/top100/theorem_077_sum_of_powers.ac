@@ -1,0 +1,13 @@
+from nat import Nat
+from power_sums import positive_power_sum, faulhaber_form, faulhaber_all
+
+/// Freek Top 100 #77. Faulhaber's formula for 1^p + ... + n^p.
+/// With B_1 = -1/2, the sum is
+///   1/(p+1) * sum_{j=0}^{p} (-1)^j binom(p+1, j) B_j n^{p+1-j}.
+/// At p = 0 the sum is n, since the first summand is at k = 1.
+/// See also Lean's `sum_Ico_pow`.
+theorem top100_077_sum_of_powers(p: Nat, n: Nat) {
+    positive_power_sum(p, n) = faulhaber_form(p, n)
+} by {
+    faulhaber_all(p, n)
+}

@@ -6,7 +6,7 @@ from rat import Rat, add_comm, add_assoc, mul_comm, mul_assoc, distrib_left, dis
     pos_ne_zero, zero_lt_imp_pos, nat_lt_imp_rat_lt
 from data.nat.nat_range_sum import range_sum, range_sum_suc, range_sum_zero, range_sum_one
 from combinatorics import binom
-from number_theory.bernoulli import bernoulli, bernoulli_zero, bernoulli_one, bernoulli_two
+from power_sums.bernoulli import bernoulli, bernoulli_zero, bernoulli_one, bernoulli_two
 from algebra.ring.ring import alternating_sign, alternating_sign_zero, alternating_sign_suc,
     mul_zero_left, mul_neg_left, mul_neg_neg
 
@@ -19,8 +19,8 @@ define power_summand(p: Nat, k: Nat) -> Rat {
     Rat.from_nat(k.pow(p))
 }
 
-/// The sum of the p-th powers of 1, ..., n:
-/// sum_{k=1}^{n} k^p, where the k = 0 term contributes zero for p >= 1.
+/// The sum of the p-th powers from 0 through n. The initial term
+/// vanishes for p >= 1, while at p = 0 the total is n + 1.
 define power_sum(p: Nat, n: Nat) -> Rat {
     range_sum(power_summand(p), n.suc)
 }
@@ -938,25 +938,6 @@ theorem faulhaber_one(n: Nat) {
     faulhaber_form(Nat.1, n) = closed_first(n)
 }
 
-// The general Faulhaber formula.
-//
-//   sum_{k=1}^{n} k^p = 1/(p+1) sum_{j=0}^{p} (-1)^j binom(p+1, j) B_j n^{p+1-j}
-//
-// In the library's notation, with `power_sum` as above and the Bernoulli
-// numbers B_j from number_theory/bernoulli.ac (B_1 = -1/2), this reads
-//
-//   power_sum(p, n) = faulhaber_form(p, n)
-//
-// The three small cases above are exactly the instances p = 1, 2, 3 of this
-// formula (and `faulhaber_one` checks the p = 1 instance directly against the
-// definition of `faulhaber_form`).  A proof of the general statement would
-// expand (k - 1)^{p+1} by the binomial theorem, sum the result over k using
-// the identity sum_{k=1}^{n} binom(k, j) = binom(n+1, j+1), and use the
-// Bernoulli recurrence; the library has the binomial theorem for rings
-// (comm_ring/binomial.ac) and the Bernoulli recurrence
-// (bernoulli_recurrence in number_theory/bernoulli.ac), but the full
-// formalisation is left for future work.
-//
-// theorem faulhaber_formula(p: Nat, n: Nat) {
-//     p >= Nat.1 implies power_sum(p, n) = faulhaber_form(p, n)
-// }
+// See faulhaber.ac for the general proof. Theorem faulhaber_formula
+// covers power_sum for p >= 1. Theorem faulhaber_all starts at k = 1
+// and includes the zeroth power.

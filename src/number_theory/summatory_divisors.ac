@@ -33,7 +33,7 @@ from number_theory.dirichlet import divisor_quotient
 from number_theory.totient_sums import divisor_quotient_reindex
 from number_theory.totient import nat_totient, nat_totient_zero, nat_totient_one
 from number_theory.sequence_identities import seq_triangular_sum, seq_sum_of_squares
-from number_theory.sum_of_powers import power_sum, closed_first, closed_squares
+from power_sums import power_sum, closed_first, closed_squares
 from number_theory.falling_product import nat_two_prime
 from number_theory.carmichael import three_is_prime
 from number_theory.perfect_numbers import nat_sigma_four
@@ -72,7 +72,7 @@ theorem nat_sigma_eq_divisor_list_sum(n: Nat) {
 // ---------------------------------------------------------------------------
 // (b) The classical power-sum closed forms.
 //
-// Both identities are proved in `number_theory/sum_of_powers.ac` (via
+// Both identities are proved in `power_sums/sum_of_powers.ac` (via
 // Faulhaber-style recurrences) and restated in `sequence_identities.ac`; the
 // theorems below restate them here as the summatory building blocks used by
 // the summatory divisor functions.
