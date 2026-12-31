@@ -1,0 +1,127 @@
+from comm_ring import CommRing
+from list import List, map, sum, sum_map_of_pointwise
+from data.fin.fin_matrix import determinant_list
+from data.fin.fin_matrix_det import flip_entry
+from cramer_transpose import determinant_list_transpose
+from cramer_product import cramer_product, cramer_product_congr, cramer_flip_twice
+from cramer_defs import cramer_cofactor, cramer_inner
+from cramer_adjugate import cramer_cofactor_transpose
+from cramer_exchange import cramer_diagonal, cramer_off_diagonal, cramer_contraction
+
+/// A times its adjugate acts on every vector by scaling with det(A).
+theorem cramer_right[R: CommRing, I](a: (I, I) -> R, xs: List[I], b: I -> R, i: I) {
+    xs.is_unique and xs.contains(i) implies
+        cramer_product[R, I](a, xs, cramer_product[R, I](flip_entry[R, I](cramer_cofactor[R, I](a, xs)), xs, b), i) =
+            determinant_list[R, I](a, xs, xs) * b(i)
+} by {
+    if xs.is_unique and xs.contains(i) {
+        xs.is_unique
+        xs.contains(i)
+        let g = cramer_cofactor[R, I](a, xs)
+        let f = flip_entry[R, I](g)
+        let d = determinant_list[R, I](a, xs, xs)
+        cramer_flip_twice[R, I](g)
+        flip_entry[R, I](f) = g
+        cramer_diagonal[R, I](a, xs, i)
+        cramer_product[R, I](g, xs, a(i), i) = d
+        cramer_product[R, I](flip_entry[R, I](f), xs, a(i), i) = d
+        forall(j: I) {
+            if xs.contains(j) and j != i {
+                xs.contains(j)
+                i != j
+                cramer_off_diagonal[R, I](a, xs, i, j)
+                cramer_product[R, I](g, xs, a(i), j) = R.0
+                cramer_product[R, I](flip_entry[R, I](f), xs, a(i), j) = R.0
+            }
+        }
+        cramer_contraction[R, I](a, f, xs, b, i, d)
+        cramer_product[R, I](a, xs, cramer_product[R, I](f, xs, b), i) = d * b(i)
+            cramer_product[R, I](a, xs, cramer_product[R, I](flip_entry[R, I](cramer_cofactor[R, I](a, xs)), xs, b), i) =
+                determinant_list[R, I](a, xs, xs) * b(i)
+    }
+}
+
+/// Over a commutative ring the two vectors in a dot product can be exchanged.
+theorem cramer_dot_swap[R: CommRing, I](a: (I, I) -> R, f: (I, I) -> R, xs: List[I], i: I, j: I) {
+    cramer_product[R, I](a, xs, f(j), i) = cramer_product[R, I](f, xs, a(i), j)
+} by {
+    forall(k: I) {
+        cramer_inner[R, I](f(j), a, i, k) = f(j, k) * a(i, k)
+        cramer_inner[R, I](a(i), f, j, k) = a(i, k) * f(j, k)
+        f(j, k) * a(i, k) = a(i, k) * f(j, k)
+        cramer_inner[R, I](f(j), a, i, k) = cramer_inner[R, I](a(i), f, j, k)
+    }
+    sum_map_of_pointwise[I, R](xs, cramer_inner[R, I](f(j), a, i), cramer_inner[R, I](a(i), f, j))
+    sum[R](map[I, R](xs, cramer_inner[R, I](f(j), a, i))) = sum[R](map[I, R](xs, cramer_inner[R, I](a(i), f, j)))
+    cramer_product[R, I](a, xs, f(j), i) = sum[R](map[I, R](xs, cramer_inner[R, I](f(j), a, i)))
+    cramer_product[R, I](f, xs, a(i), j) = sum[R](map[I, R](xs, cramer_inner[R, I](a(i), f, j)))
+}
+
+/// For the reversed product, use the transpose to exchange rows with columns.
+theorem cramer_left_entry[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, j: I) {
+    xs.is_unique and xs.contains(i) and xs.contains(j) implies
+        cramer_product[R, I](flip_entry[R, I](a), xs,
+            flip_entry[R, I](cramer_cofactor[R, I](a, xs), i), j) =
+        cramer_product[R, I](cramer_cofactor[R, I](flip_entry[R, I](a), xs), xs, flip_entry[R, I](a, j), i)
+} by {
+    if xs.is_unique and xs.contains(i) and xs.contains(j) {
+        let t = flip_entry[R, I](a)
+        let f = flip_entry[R, I](cramer_cofactor[R, I](a, xs))
+        let g = cramer_cofactor[R, I](t, xs)
+        forall(k: I) {
+            if xs.contains(k) {
+                cramer_cofactor_transpose[R, I](a, xs, k, i)
+                f(i, k) = cramer_cofactor[R, I](a, xs, k, i)
+                cramer_cofactor[R, I](a, xs, k, i) = cramer_cofactor[R, I](t, xs, i, k)
+                cramer_cofactor[R, I](t, xs, i, k) = g(i, k)
+                f(i, k) = g(i, k)
+            }
+        }
+        cramer_product_congr[R, I](f, g, xs, t(j), t(j), i)
+        cramer_product[R, I](f, xs, t(j), i) = cramer_product[R, I](g, xs, t(j), i)
+        cramer_dot_swap[R, I](t, f, xs, j, i)
+        cramer_product[R, I](t, xs, f(i), j) = cramer_product[R, I](f, xs, t(j), i)
+        cramer_product[R, I](t, xs, f(i), j) = cramer_product[R, I](g, xs, t(j), i)
+            cramer_product[R, I](flip_entry[R, I](a), xs,
+                flip_entry[R, I](cramer_cofactor[R, I](a, xs), i), j) =
+            cramer_product[R, I](cramer_cofactor[R, I](flip_entry[R, I](a), xs), xs, flip_entry[R, I](a, j), i)
+    }
+}
+
+/// The adjugate times A also acts by scaling with det(A).
+theorem cramer_left[R: CommRing, I](a: (I, I) -> R, xs: List[I], b: I -> R, i: I) {
+    xs.is_unique and xs.contains(i) implies
+        cramer_product[R, I](flip_entry[R, I](cramer_cofactor[R, I](a, xs)), xs, cramer_product[R, I](a, xs, b), i) =
+            determinant_list[R, I](a, xs, xs) * b(i)
+} by {
+    if xs.is_unique and xs.contains(i) {
+        xs.is_unique
+        xs.contains(i)
+        let t = flip_entry[R, I](a)
+        let f = flip_entry[R, I](cramer_cofactor[R, I](a, xs))
+        let g = cramer_cofactor[R, I](t, xs)
+        let d = determinant_list[R, I](a, xs, xs)
+        determinant_list_transpose[R, I](a, xs, xs)
+        determinant_list[R, I](t, xs, xs) = d
+        cramer_left_entry[R, I](a, xs, i, i)
+        cramer_diagonal[R, I](t, xs, i)
+        cramer_product[R, I](g, xs, t(i), i) = d
+        cramer_product[R, I](t, xs, f(i), i) = d
+        forall(j: I) {
+            if xs.contains(j) and j != i {
+                xs.contains(j)
+                i != j
+                cramer_left_entry[R, I](a, xs, i, j)
+                cramer_off_diagonal[R, I](t, xs, j, i)
+                cramer_product[R, I](g, xs, t(j), i) = R.0
+                cramer_product[R, I](t, xs, f(i), j) = R.0
+            }
+        }
+        (forall(j: I) { xs.contains(j) and j != i implies cramer_product[R, I](flip_entry[R, I](a), xs, f(i), j) = R.0 })
+        cramer_product[R, I](flip_entry[R, I](a), xs, f(i), i) = d
+        cramer_contraction[R, I](f, a, xs, b, i, d)
+        cramer_product[R, I](f, xs, cramer_product[R, I](a, xs, b), i) = d * b(i)
+            cramer_product[R, I](flip_entry[R, I](cramer_cofactor[R, I](a, xs)), xs, cramer_product[R, I](a, xs, b), i) =
+                determinant_list[R, I](a, xs, xs) * b(i)
+    }
+}

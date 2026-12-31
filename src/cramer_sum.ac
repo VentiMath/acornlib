@@ -1,0 +1,97 @@
+from comm_ring import CommRing
+from list import List, map, sum, sum_map_remove_one, sum_map_of_pointwise,
+    remove_one_unique_not_contains_self, remove_one_contains_other
+from data.fin.fin_matrix_det import sum_map_zero_ring, sum_map_scalar_mul, sum_map_sum_exchange, flip_entry
+from cramer_defs import cramer_inner, cramer_outer
+
+/// A sum over distinct indices with all other terms zero is the term at i.
+theorem cramer_sum_single[R: CommRing, I](xs: List[I], i: I, g: I -> R) {
+    xs.is_unique and xs.contains(i) and (forall(j: I) {
+        xs.contains(j) and j != i implies g(j) = R.0
+    }) implies sum[R](map[I, R](xs, g)) = g(i)
+} by {
+    if xs.is_unique and xs.contains(i) and (forall(j: I) {
+        xs.contains(j) and j != i implies g(j) = R.0
+    }) {
+        let rest = xs.remove_one(i)
+        remove_one_unique_not_contains_self(xs, i)
+        not rest.contains(i)
+        define zero(j: I) -> R { R.0 }
+        forall(j: I) {
+            if rest.contains(j) {
+                j != i
+                remove_one_contains_other(xs, i, j)
+                xs.contains(j)
+                g(j) = R.0
+                g(j) = zero(j)
+            }
+        }
+        (forall(j: I) { rest.contains(j) implies g(j) = zero(j) })
+        sum_map_of_pointwise[I, R](rest, g, zero)
+        sum[R](map[I, R](rest, g)) = sum[R](map[I, R](rest, zero))
+        (forall(j: I) { zero(j) = R.0 })
+        sum_map_zero_ring[I, R](rest, zero)
+        sum[R](map[I, R](rest, zero)) = R.0
+        sum_map_remove_one[I, R](xs, i, g)
+        g(i) + sum[R](map[I, R](rest, g)) = sum[R](map[I, R](xs, g))
+        g(i) + R.0 = g(i)
+        sum[R](map[I, R](xs, g)) = g(i)
+    }
+}
+
+/// Exchange the order of summation in a bilinear expression.
+/// Commutativity lets the two scalar weights change places.
+theorem cramer_sum_exchange[R: CommRing, I](xs: List[I], a: I -> R, b: I -> R, f: (I, I) -> R) {
+    sum[R](map[I, R](xs, cramer_outer[R, I](xs, a, b, f))) =
+        sum[R](map[I, R](xs, cramer_outer[R, I](xs, b, a, flip_entry[R, I](f))))
+} by {
+    define h(i: I, j: I) -> R {
+        a(i) * cramer_inner[R, I](b, f, i, j)
+    }
+    let t = flip_entry[R, I](f)
+    forall(i: I) {
+        let g = cramer_inner[R, I](b, f, i)
+        sum_map_scalar_mul[I, R](xs, a(i), g)
+        cramer_outer[R, I](xs, a, b, f, i) = a(i) * sum[R](map[I, R](xs, g))
+        a(i) * sum[R](map[I, R](xs, g)) =
+            sum[R](map[I, R](xs, function(j: I) { a(i) * g(j) }))
+        forall(j: I) { h(i, j) = a(i) * g(j) }
+        sum_map_of_pointwise[I, R](xs, function(j: I) { h(i, j) }, function(j: I) { a(i) * g(j) })
+        sum[R](map[I, R](xs, function(j: I) { h(i, j) })) =
+            sum[R](map[I, R](xs, function(j: I) { a(i) * g(j) }))
+        cramer_outer[R, I](xs, a, b, f, i) = sum[R](map[I, R](xs, function(j: I) { h(i, j) }))
+    }
+    sum_map_of_pointwise[I, R](xs, cramer_outer[R, I](xs, a, b, f),
+        function(i: I) { sum[R](map[I, R](xs, function(j: I) { h(i, j) })) })
+    sum[R](map[I, R](xs, cramer_outer[R, I](xs, a, b, f))) =
+        sum[R](map[I, R](xs, function(i: I) { sum[R](map[I, R](xs, function(j: I) { h(i, j) })) }))
+
+    sum_map_sum_exchange[I, R](xs, xs, h)
+    sum[R](map[I, R](xs, function(i: I) { sum[R](map[I, R](xs, function(j: I) { h(i, j) })) })) =
+        sum[R](map[I, R](xs, function(j: I) { sum[R](map[I, R](xs, function(i: I) { h(i, j) })) }))
+
+    forall(j: I) {
+        let g = cramer_inner[R, I](a, t, j)
+        sum_map_scalar_mul[I, R](xs, b(j), g)
+        cramer_outer[R, I](xs, b, a, t, j) = b(j) * sum[R](map[I, R](xs, g))
+        b(j) * sum[R](map[I, R](xs, g)) =
+            sum[R](map[I, R](xs, function(i: I) { b(j) * g(i) }))
+        forall(i: I) {
+            h(i, j) = a(i) * (b(j) * f(i, j))
+            a(i) * (b(j) * f(i, j)) = (a(i) * b(j)) * f(i, j)
+            a(i) * b(j) = b(j) * a(i)
+            (b(j) * a(i)) * f(i, j) = b(j) * (a(i) * f(i, j))
+            t(j, i) = f(i, j)
+            g(i) = a(i) * f(i, j)
+            h(i, j) = b(j) * g(i)
+        }
+        sum_map_of_pointwise[I, R](xs, function(i: I) { h(i, j) }, function(i: I) { b(j) * g(i) })
+        sum[R](map[I, R](xs, function(i: I) { h(i, j) })) =
+            sum[R](map[I, R](xs, function(i: I) { b(j) * g(i) }))
+        cramer_outer[R, I](xs, b, a, t, j) = sum[R](map[I, R](xs, function(i: I) { h(i, j) }))
+    }
+    sum_map_of_pointwise[I, R](xs, cramer_outer[R, I](xs, b, a, t),
+        function(j: I) { sum[R](map[I, R](xs, function(i: I) { h(i, j) })) })
+    sum[R](map[I, R](xs, cramer_outer[R, I](xs, b, a, t))) =
+        sum[R](map[I, R](xs, function(j: I) { sum[R](map[I, R](xs, function(i: I) { h(i, j) })) }))
+}

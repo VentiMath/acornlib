@@ -1,0 +1,127 @@
+// Transposition swaps the two index lists in a Laplace expansion.
+// The proof uses the bounded expansion step for distinct indices.
+
+from nat import Nat, true_below, strong_induction, lte_ref
+from list import List
+from comm_ring import CommRing
+from data.fin.fin import Fin
+from data.fin.fin_enum import fin_enum_suc, fin_enum_suc_is_unique
+from data.fin.fin_matrix import Matrix, matrix_entry, matrix_transpose, matrix_entry_transpose,
+    square_matrix_entry_function, determinant_list, matrix_det_list
+from data.fin.fin_matrix_det import det_transpose_pred, det_transpose_step, flip_entry,
+    matrix_det_suc, matrix_det_suc_unfold, determinant_list_pointwise
+
+/// The expansion step has the same quantified conclusion as the bounded predicate.
+lemma transpose_step[R: CommRing, I](entry: (I, I) -> R, k: Nat) {
+    true_below(det_transpose_pred[R, I](entry), k) implies det_transpose_pred[R, I](entry, k)
+} by {
+    if true_below(det_transpose_pred[R, I](entry), k) {
+        det_transpose_step[R, I](entry, k)
+        (forall(rows: List[I], cols: List[I]) {
+            rows.length = cols.length and rows.length <= k and rows.is_unique and cols.is_unique implies
+                determinant_list[R, I](entry, rows, cols) =
+                    determinant_list[R, I](flip_entry[R, I](entry), cols, rows)
+        })
+        det_transpose_pred[R, I](entry, k) = (forall(rows: List[I], cols: List[I]) {
+            rows.length = cols.length and rows.length <= k and rows.is_unique and cols.is_unique implies
+                determinant_list[R, I](entry, rows, cols) =
+                    determinant_list[R, I](flip_entry[R, I](entry), cols, rows)
+        })
+        det_transpose_pred[R, I](entry, k)
+    }
+}
+
+/// Every finite length satisfies the bounded transpose identity.
+lemma transpose_all[R: CommRing, I](entry: (I, I) -> R, n: Nat) {
+    det_transpose_pred[R, I](entry, n)
+} by {
+    forall(k: Nat) {
+        transpose_step[R, I](entry, k)
+        true_below(det_transpose_pred[R, I](entry), k) implies det_transpose_pred[R, I](entry, k)
+    }
+    strong_induction(det_transpose_pred[R, I](entry))
+    (forall(k: Nat) { det_transpose_pred[R, I](entry, k) })
+    det_transpose_pred[R, I](entry, n)
+}
+
+/// Transposition exchanges the two lists in the determinant expansion
+/// over equally many distinct row and column indices.
+theorem determinant_list_transpose[R: CommRing, I](entry: (I, I) -> R, rows: List[I], cols: List[I]) {
+    rows.length = cols.length and rows.is_unique and cols.is_unique implies
+        determinant_list[R, I](entry, rows, cols) =
+            determinant_list[R, I](flip_entry[R, I](entry), cols, rows)
+} by {
+    if rows.length = cols.length and rows.is_unique and cols.is_unique {
+        transpose_all[R, I](entry, rows.length)
+        det_transpose_pred[R, I](entry, rows.length)
+        det_transpose_pred[R, I](entry, rows.length) = (forall(i: List[I], j: List[I]) {
+            i.length = j.length and i.length <= rows.length and i.is_unique and j.is_unique implies
+                determinant_list[R, I](entry, i, j) =
+                    determinant_list[R, I](flip_entry[R, I](entry), j, i)
+        })
+        (forall(i: List[I], j: List[I]) {
+            i.length = j.length and i.length <= rows.length and i.is_unique and j.is_unique implies
+                determinant_list[R, I](entry, i, j) =
+                    determinant_list[R, I](flip_entry[R, I](entry), j, i)
+        })
+        lte_ref(rows.length)
+        rows.length <= rows.length
+        determinant_list[R, I](entry, rows, cols) =
+            determinant_list[R, I](flip_entry[R, I](entry), cols, rows)
+    }
+}
+
+/// Transposing a square matrix exchanges the indices of its entry function.
+lemma square_entry_transpose[R: CommRing](n: Nat, a: Matrix[R, n, n], i: Fin[n], j: Fin[n]) {
+    flip_entry[R, Fin[n]](square_matrix_entry_function[R](n, a), i, j) =
+        square_matrix_entry_function[R](n, matrix_transpose[R](n, n, a), i, j)
+} by {
+    matrix_entry_transpose[R](n, n, a, j, i)
+    matrix_entry[R](n, n, matrix_transpose[R](n, n, a), i, j) = matrix_entry[R](n, n, a, j, i)
+    flip_entry[R, Fin[n]](square_matrix_entry_function[R](n, a), i, j) =
+        square_matrix_entry_function[R](n, a, j, i)
+    square_matrix_entry_function[R](n, a, j, i) = matrix_entry[R](n, n, a, j, i)
+    square_matrix_entry_function[R](n, matrix_transpose[R](n, n, a), i, j) =
+        matrix_entry[R](n, n, matrix_transpose[R](n, n, a), i, j)
+}
+
+/// A square submatrix and its transpose have the same determinant.
+theorem matrix_det_list_transpose[R: CommRing](n: Nat, a: Matrix[R, n, n],
+    rows: List[Fin[n]], cols: List[Fin[n]]) {
+    rows.length = cols.length and rows.is_unique and cols.is_unique implies
+        matrix_det_list[R](n, matrix_transpose[R](n, n, a), cols, rows) =
+            matrix_det_list[R](n, a, rows, cols)
+} by {
+    if rows.length = cols.length and rows.is_unique and cols.is_unique {
+        let f = square_matrix_entry_function[R](n, a)
+        let g = square_matrix_entry_function[R](n, matrix_transpose[R](n, n, a))
+        forall(i: Fin[n], j: Fin[n]) {
+            square_entry_transpose[R](n, a, i, j)
+            flip_entry[R, Fin[n]](f, i, j) = g(i, j)
+        }
+        determinant_list_pointwise[R, Fin[n]](flip_entry[R, Fin[n]](f), g, cols, rows)
+        determinant_list[R, Fin[n]](flip_entry[R, Fin[n]](f), cols, rows) =
+            determinant_list[R, Fin[n]](g, cols, rows)
+        determinant_list_transpose[R, Fin[n]](f, rows, cols)
+        determinant_list[R, Fin[n]](f, rows, cols) =
+            determinant_list[R, Fin[n]](flip_entry[R, Fin[n]](f), cols, rows)
+        matrix_det_list[R](n, a, rows, cols) = determinant_list[R, Fin[n]](f, rows, cols)
+        matrix_det_list[R](n, matrix_transpose[R](n, n, a), cols, rows) =
+            determinant_list[R, Fin[n]](g, cols, rows)
+        matrix_det_list[R](n, matrix_transpose[R](n, n, a), cols, rows) =
+            matrix_det_list[R](n, a, rows, cols)
+    }
+}
+
+/// The determinant of a positive-dimensional square matrix is unchanged by transposition.
+theorem matrix_det_suc_transpose[R: CommRing](n: Nat, a: Matrix[R, n.suc, n.suc]) {
+    matrix_det_suc[R](n, matrix_transpose[R](n.suc, n.suc, a)) = matrix_det_suc[R](n, a)
+} by {
+    fin_enum_suc_is_unique(n)
+    fin_enum_suc(n).is_unique
+    matrix_det_list_transpose[R](n.suc, a, fin_enum_suc(n), fin_enum_suc(n))
+    matrix_det_list[R](n.suc, matrix_transpose[R](n.suc, n.suc, a), fin_enum_suc(n), fin_enum_suc(n)) =
+        matrix_det_list[R](n.suc, a, fin_enum_suc(n), fin_enum_suc(n))
+    matrix_det_suc_unfold[R](n, matrix_transpose[R](n.suc, n.suc, a))
+    matrix_det_suc_unfold[R](n, a)
+}

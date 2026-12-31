@@ -1,0 +1,149 @@
+from algebra.ring.ring import Ring, alternating_sign
+from comm_ring import CommRing
+from data.fin.fin_matrix import determinant_list, list_index_or_zero
+from data.fin.fin_matrix_det import flip_entry, nat_suc_eq_cancel, remove_one_length_suc,
+    alternating_sign_mul_comm, determinant_list_pointwise
+from data.fin.fin_matrix_deep import det_row_replace_entry
+from list import List, map, sum, remove_one_unique, sum_map_of_pointwise
+from cramer_defs import cramer_cofactor, cramer_row_term, cramer_inner
+from cramer_product import cramer_product, cramer_product_congr
+from cramer_laplace import cramer_row_expansion
+from cramer_transpose import determinant_list_transpose
+
+/// Transposing a minor swaps the two deleted indices and preserves its determinant.
+theorem cramer_minor_transpose[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, j: I) {
+    xs.is_unique and xs.contains(i) and xs.contains(j) implies
+        determinant_list[R, I](a, xs.remove_one(i), xs.remove_one(j)) =
+        determinant_list[R, I](flip_entry[R, I](a), xs.remove_one(j), xs.remove_one(i))
+} by {
+    if xs.is_unique and xs.contains(i) and xs.contains(j) {
+        remove_one_length_suc(xs, i)
+        remove_one_length_suc(xs, j)
+        xs.remove_one(i).length.suc = xs.remove_one(j).length.suc
+        nat_suc_eq_cancel(xs.remove_one(i).length, xs.remove_one(j).length)
+        xs.remove_one(i).length = xs.remove_one(j).length
+        remove_one_unique(xs, i)
+        remove_one_unique(xs, j)
+        xs.remove_one(i).is_unique and xs.remove_one(j).is_unique
+        determinant_list_transpose[R, I](a, xs.remove_one(i), xs.remove_one(j))
+        determinant_list[R, I](a, xs.remove_one(i), xs.remove_one(j)) =
+            determinant_list[R, I](flip_entry[R, I](a), xs.remove_one(j), xs.remove_one(i))
+    }
+}
+
+/// The cofactor matrix of the transpose is the transpose of the cofactor matrix.
+theorem cramer_cofactor_transpose[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, j: I) {
+    xs.is_unique and xs.contains(i) and xs.contains(j) implies
+        cramer_cofactor[R, I](a, xs, i, j) = cramer_cofactor[R, I](flip_entry[R, I](a), xs, j, i)
+} by {
+    if xs.is_unique and xs.contains(i) and xs.contains(j) {
+        cramer_minor_transpose[R, I](a, xs, i, j)
+        determinant_list[R, I](a, xs.remove_one(i), xs.remove_one(j)) =
+            determinant_list[R, I](flip_entry[R, I](a), xs.remove_one(j), xs.remove_one(i))
+        alternating_sign_mul_comm[R](list_index_or_zero[I](xs, i), list_index_or_zero[I](xs, j))
+        cramer_cofactor[R, I](a, xs, i, j) =
+            alternating_sign[R](list_index_or_zero[I](xs, i)) * alternating_sign[R](list_index_or_zero[I](xs, j)) *
+            determinant_list[R, I](a, xs.remove_one(i), xs.remove_one(j))
+        cramer_cofactor[R, I](flip_entry[R, I](a), xs, j, i) =
+            alternating_sign[R](list_index_or_zero[I](xs, j)) * alternating_sign[R](list_index_or_zero[I](xs, i)) *
+            determinant_list[R, I](flip_entry[R, I](a), xs.remove_one(j), xs.remove_one(i))
+        cramer_cofactor[R, I](a, xs, i, j) = cramer_cofactor[R, I](flip_entry[R, I](a), xs, j, i)
+    }
+}
+
+/// Multiplying the cofactor matrix by b expands a determinant along a replaced row.
+theorem cramer_row_product[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, b: I -> R) {
+    xs.is_unique and xs.contains(i) implies
+        cramer_product[R, I](cramer_cofactor[R, I](a, xs), xs, b, i) =
+            determinant_list[R, I](det_row_replace_entry[R, I](a, i, b), xs, xs)
+} by {
+    if xs.is_unique and xs.contains(i) {
+        let f = cramer_cofactor[R, I](a, xs)
+        forall(j: I) {
+            cramer_inner[R, I](b, f, i, j) = b(j) * cramer_cofactor[R, I](a, xs, i, j)
+            cramer_row_term[R, I](a, xs, i, b, j) = b(j) * cramer_cofactor[R, I](a, xs, i, j)
+            cramer_inner[R, I](b, f, i, j) = cramer_row_term[R, I](a, xs, i, b, j)
+        }
+        sum_map_of_pointwise[I, R](xs, cramer_inner[R, I](b, f, i), cramer_row_term[R, I](a, xs, i, b))
+        sum[R](map[I, R](xs, cramer_inner[R, I](b, f, i))) = sum[R](map[I, R](xs, cramer_row_term[R, I](a, xs, i, b)))
+        cramer_row_expansion[R, I](a, xs, i, b)
+        determinant_list[R, I](det_row_replace_entry[R, I](a, i, b), xs, xs) =
+            sum[R](map[I, R](xs, cramer_row_term[R, I](a, xs, i, b)))
+        cramer_product[R, I](f, xs, b, i) = sum[R](map[I, R](xs, cramer_inner[R, I](b, f, i)))
+        cramer_product[R, I](cramer_cofactor[R, I](a, xs), xs, b, i) =
+            determinant_list[R, I](det_row_replace_entry[R, I](a, i, b), xs, xs)
+    }
+}
+
+/// Replace column i by the vector b, leaving every other column unchanged.
+define cramer_column[R: Ring, I](a: (I, I) -> R, i: I, b: I -> R, j: I, k: I) -> R {
+    if k = i { b(j) } else { a(j, k) }
+}
+
+/// Column replacement becomes row replacement under transposition.
+theorem cramer_column_flip[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, b: I -> R) {
+    xs.is_unique implies
+        determinant_list[R, I](cramer_column[R, I](a, i, b), xs, xs) =
+            determinant_list[R, I](det_row_replace_entry[R, I](flip_entry[R, I](a), i, b), xs, xs)
+} by {
+    if xs.is_unique {
+        let u = cramer_column[R, I](a, i, b)
+        let t = flip_entry[R, I](a)
+        let v = det_row_replace_entry[R, I](t, i, b)
+        forall(j: I, k: I) {
+            if j = i {
+                u(k, j) = b(k)
+                v(j, k) = b(k)
+                u(k, j) = v(j, k)
+            } else {
+                u(k, j) = a(k, j)
+                v(j, k) = t(j, k)
+                t(j, k) = a(k, j)
+                u(k, j) = v(j, k)
+            }
+            flip_entry[R, I](u, j, k) = u(k, j)
+            flip_entry[R, I](u, j, k) = v(j, k)
+        }
+        determinant_list_pointwise[R, I](flip_entry[R, I](u), v, xs, xs)
+        determinant_list[R, I](flip_entry[R, I](u), xs, xs) = determinant_list[R, I](v, xs, xs)
+        determinant_list_transpose[R, I](u, xs, xs)
+        determinant_list[R, I](u, xs, xs) = determinant_list[R, I](flip_entry[R, I](u), xs, xs)
+        determinant_list[R, I](cramer_column[R, I](a, i, b), xs, xs) =
+            determinant_list[R, I](det_row_replace_entry[R, I](flip_entry[R, I](a), i, b), xs, xs)
+    }
+}
+
+/// Cramer's numerator for coordinate i, expressed directly as a determinant.
+define cramer_numerator[R: Ring, I](a: (I, I) -> R, xs: List[I], b: I -> R, i: I) -> R {
+    determinant_list[R, I](cramer_column[R, I](a, i, b), xs, xs)
+}
+
+/// Expanding along the replaced column computes the adjugate applied to b.
+theorem cramer_column_product[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, b: I -> R) {
+    xs.is_unique and xs.contains(i) implies
+        cramer_product[R, I](flip_entry[R, I](cramer_cofactor[R, I](a, xs)), xs, b, i) =
+            cramer_numerator[R, I](a, xs, b, i)
+} by {
+    if xs.is_unique and xs.contains(i) {
+        let t = flip_entry[R, I](a)
+        let f = flip_entry[R, I](cramer_cofactor[R, I](a, xs))
+        let g = cramer_cofactor[R, I](t, xs)
+        forall(j: I) {
+            if xs.contains(j) {
+                cramer_cofactor_transpose[R, I](a, xs, j, i)
+                f(i, j) = cramer_cofactor[R, I](a, xs, j, i)
+                cramer_cofactor[R, I](a, xs, j, i) = g(i, j)
+                f(i, j) = g(i, j) and b(j) = b(j)
+            }
+        }
+        cramer_product_congr[R, I](f, g, xs, b, b, i)
+        cramer_product[R, I](f, xs, b, i) = cramer_product[R, I](g, xs, b, i)
+        cramer_row_product[R, I](t, xs, i, b)
+        cramer_product[R, I](g, xs, b, i) = determinant_list[R, I](det_row_replace_entry[R, I](t, i, b), xs, xs)
+        cramer_column_flip[R, I](a, xs, i, b)
+        cramer_numerator[R, I](a, xs, b, i) = determinant_list[R, I](cramer_column[R, I](a, i, b), xs, xs)
+        cramer_numerator[R, I](a, xs, b, i) = determinant_list[R, I](det_row_replace_entry[R, I](t, i, b), xs, xs)
+        cramer_product[R, I](flip_entry[R, I](cramer_cofactor[R, I](a, xs)), xs, b, i) =
+            cramer_numerator[R, I](a, xs, b, i)
+    }
+}

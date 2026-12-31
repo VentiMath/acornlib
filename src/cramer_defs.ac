@@ -1,0 +1,25 @@
+from algebra.ring.ring import Ring, alternating_sign
+from data.fin.fin_matrix import determinant_list, list_index_or_zero
+from list import List, sum, map
+
+/// Signed minor of the entry at row i and column j, using the order of xs.
+define cramer_cofactor[R: Ring, I](a: (I, I) -> R, xs: List[I], i: I, j: I) -> R {
+    alternating_sign[R](list_index_or_zero[I](xs, i)) *
+        alternating_sign[R](list_index_or_zero[I](xs, j)) *
+        determinant_list[R, I](a, xs.remove_one(i), xs.remove_one(j))
+}
+
+/// One term in the expansion along row i after inserting b as that row.
+define cramer_row_term[R: Ring, I](a: (I, I) -> R, xs: List[I], i: I, b: I -> R, j: I) -> R {
+    b(j) * cramer_cofactor[R, I](a, xs, i, j)
+}
+
+/// A row of a double sum weighted by b.
+define cramer_inner[R: Ring, I](b: I -> R, f: (I, I) -> R, i: I, j: I) -> R {
+    b(j) * f(i, j)
+}
+
+/// Multiply the weighted row sum by the corresponding coordinate of a.
+define cramer_outer[R: Ring, I](xs: List[I], a: I -> R, b: I -> R, f: (I, I) -> R, i: I) -> R {
+    a(i) * sum[R](map[I, R](xs, cramer_inner[R, I](b, f, i)))
+}

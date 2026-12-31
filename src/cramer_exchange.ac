@@ -1,0 +1,96 @@
+from comm_ring import CommRing
+from algebra.ring.ring import Ring
+from data.fin.fin_matrix import determinant_list
+from data.fin.fin_matrix_det import flip_entry
+from data.fin.fin_matrix_deep import det_row_replace_entry
+from list import List, map, sum, sum_map_of_pointwise
+from cramer_product import cramer_product, cramer_copy_row, cramer_same_row
+from cramer_defs import cramer_inner, cramer_outer, cramer_cofactor
+from cramer_sum import cramer_sum_single, cramer_sum_exchange
+from cramer_adjugate import cramer_row_product
+
+/// Two different rows give zero when one is paired with the cofactors of the other.
+theorem cramer_off_diagonal[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I, j: I) {
+    xs.is_unique and xs.contains(i) and xs.contains(j) and i != j implies
+        cramer_product[R, I](cramer_cofactor[R, I](a, xs), xs, a(i), j) = R.0
+} by {
+    if xs.is_unique and xs.contains(i) and xs.contains(j) and i != j {
+        xs.is_unique
+        xs.contains(i)
+        xs.contains(j)
+        i != j
+        cramer_copy_row[R, I](a, xs, i, j)
+        determinant_list[R, I](det_row_replace_entry[R, I](a, j, a(i)), xs, xs) = R.0
+        cramer_row_product[R, I](a, xs, j, a(i))
+        cramer_product[R, I](cramer_cofactor[R, I](a, xs), xs, a(i), j) = R.0
+    }
+}
+
+/// Pairing a row with its own cofactors reproduces the determinant.
+theorem cramer_diagonal[R: CommRing, I](a: (I, I) -> R, xs: List[I], i: I) {
+    xs.is_unique and xs.contains(i) implies
+        cramer_product[R, I](cramer_cofactor[R, I](a, xs), xs, a(i), i) = determinant_list[R, I](a, xs, xs)
+} by {
+    if xs.is_unique and xs.contains(i) {
+        cramer_same_row[R, I](a, xs, i)
+        cramer_row_product[R, I](a, xs, i, a(i))
+        cramer_product[R, I](cramer_cofactor[R, I](a, xs), xs, a(i), i) = determinant_list[R, I](a, xs, xs)
+    }
+}
+
+/// A weighted row sum is a coordinate of a matrix-vector product.
+theorem cramer_outer_eq[R: Ring, I](xs: List[I], a: I -> R, b: I -> R, f: (I, I) -> R, i: I) {
+    cramer_outer[R, I](xs, a, b, f, i) = a(i) * cramer_product[R, I](f, xs, b, i)
+} by {
+    cramer_outer[R, I](xs, a, b, f, i) = a(i) * sum[R](map[I, R](xs, cramer_inner[R, I](b, f, i)))
+    cramer_product[R, I](f, xs, b, i) = sum[R](map[I, R](xs, cramer_inner[R, I](b, f, i)))
+}
+
+/// Turn a product of two arrays with a vector into a sum over the vector coordinates.
+theorem cramer_exchange[R: CommRing, I](a: (I, I) -> R, f: (I, I) -> R, xs: List[I], b: I -> R, i: I) {
+    cramer_product[R, I](a, xs, cramer_product[R, I](f, xs, b), i) =
+        sum[R](map[I, R](xs, cramer_outer[R, I](xs, b, a(i), flip_entry[R, I](f))))
+} by {
+    let v = cramer_product[R, I](f, xs, b)
+    forall(j: I) {
+        cramer_inner[R, I](v, a, i, j) = v(j) * a(i, j)
+        v(j) * a(i, j) = a(i, j) * v(j)
+        cramer_outer_eq[R, I](xs, a(i), b, f, j)
+        cramer_outer[R, I](xs, a(i), b, f, j) = a(i, j) * v(j)
+        cramer_inner[R, I](v, a, i, j) = cramer_outer[R, I](xs, a(i), b, f, j)
+    }
+    sum_map_of_pointwise[I, R](xs, cramer_inner[R, I](v, a, i), cramer_outer[R, I](xs, a(i), b, f))
+    cramer_product[R, I](a, xs, v, i) = sum[R](map[I, R](xs, cramer_inner[R, I](v, a, i)))
+    cramer_product[R, I](a, xs, v, i) = sum[R](map[I, R](xs, cramer_outer[R, I](xs, a(i), b, f)))
+    cramer_sum_exchange[R, I](xs, a(i), b, f)
+}
+
+/// The diagonal is the only surviving term after exchanging the order of summation.
+theorem cramer_contraction[R: CommRing, I](a: (I, I) -> R, f: (I, I) -> R, xs: List[I], b: I -> R, i: I, d: R) {
+    xs.is_unique and xs.contains(i) and
+        cramer_product[R, I](flip_entry[R, I](f), xs, a(i), i) = d and
+        (forall(j: I) { xs.contains(j) and j != i implies cramer_product[R, I](flip_entry[R, I](f), xs, a(i), j) = R.0 })
+        implies cramer_product[R, I](a, xs, cramer_product[R, I](f, xs, b), i) = d * b(i)
+} by {
+    if xs.is_unique and xs.contains(i) and
+        cramer_product[R, I](flip_entry[R, I](f), xs, a(i), i) = d and
+        (forall(j: I) { xs.contains(j) and j != i implies cramer_product[R, I](flip_entry[R, I](f), xs, a(i), j) = R.0 }) {
+        let g = cramer_outer[R, I](xs, b, a(i), flip_entry[R, I](f))
+        forall(j: I) {
+            if xs.contains(j) and j != i {
+                cramer_outer_eq[R, I](xs, b, a(i), flip_entry[R, I](f), j)
+                cramer_product[R, I](flip_entry[R, I](f), xs, a(i), j) = R.0
+                g(j) = b(j) * R.0
+                g(j) = R.0
+            }
+        }
+        cramer_sum_single[R, I](xs, i, g)
+        sum[R](map[I, R](xs, g)) = g(i)
+        cramer_outer_eq[R, I](xs, b, a(i), flip_entry[R, I](f), i)
+        g(i) = b(i) * d
+        b(i) * d = d * b(i)
+        cramer_exchange[R, I](a, f, xs, b, i)
+        cramer_product[R, I](a, xs, cramer_product[R, I](f, xs, b), i) = sum[R](map[I, R](xs, g))
+        cramer_product[R, I](a, xs, cramer_product[R, I](f, xs, b), i) = d * b(i)
+    }
+}

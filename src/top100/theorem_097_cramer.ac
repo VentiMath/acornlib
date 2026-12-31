@@ -1,0 +1,32 @@
+from nat import Nat
+from comm_ring import CommRing
+from algebra.field.field import Field
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix
+from data.fin.fin_matrix_eigen import matrix_apply
+from cramer_matrix import matrix_det, matrix_cramer, cramer_mul_vector
+from cramer_solution import cramer_solution, cramer_solution_solves, cramer_solution_unique
+
+/// Freek Top 100 #97. Cramer's rule in the division-free form of Lean's Matrix.mulVec_cramer.
+/// Coordinate j of matrix_cramer is the determinant with column j replaced by b.
+/// The identity holds over every commutative ring, including when the determinant vanishes.
+theorem top100_097_cramer[R: CommRing](n: Nat, a: Matrix[R, n, n], b: Fin[n] -> R, i: Fin[n]) {
+    matrix_apply[R](n, a, matrix_cramer[R](n, a, b), i) = matrix_det[R](n, a) * b(i)
+} by {
+    cramer_mul_vector[R](n, a, b, i)
+}
+
+/// Over a field, dividing the replacement determinants by det(A) solves A x = b.
+theorem top100_097_cramer_solves[F: Field](n: Nat, a: Matrix[F, n, n], b: Fin[n] -> F, i: Fin[n]) {
+    matrix_det[F](n, a) != F.0 implies matrix_apply[F](n, a, cramer_solution[F](n, a, b), i) = b(i)
+} by {
+    cramer_solution_solves[F](n, a, b, i)
+}
+
+/// Every solution of a nonsingular system equals this vector of determinant quotients.
+theorem top100_097_cramer_unique[F: Field](n: Nat, a: Matrix[F, n, n], b: Fin[n] -> F, x: Fin[n] -> F) {
+    matrix_det[F](n, a) != F.0 and (forall(j: Fin[n]) { matrix_apply[F](n, a, x, j) = b(j) }) implies
+        x = cramer_solution[F](n, a, b)
+} by {
+    cramer_solution_unique[F](n, a, b, x)
+}

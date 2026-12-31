@@ -1,0 +1,165 @@
+from nat import Nat
+from algebra.ring.ring import Ring
+from comm_ring import CommRing
+from data.fin.fin import Fin
+from data.fin.fin_enum import fin_enum_suc
+from data.fin.fin_sum import fin_sum
+from data.fin.fin_matrix import Matrix, matrix_det_list, matrix_entry, matrix_entry_self,
+    square_matrix_entry_function, determinant_list, determinant_list_nil_rows
+from data.fin.fin_matrix_det import matrix_det_suc, matrix_det_suc_unfold, determinant_list_pointwise
+from data.fin.fin_matrix_eigen import matrix_apply, matrix_apply_eq, matrix_apply_term, matrix_apply_pointwise_eq
+from list import List, map, sum, sum_map_of_pointwise
+from cramer_enum import cramer_indices, cramer_indices_zero, cramer_indices_suc,
+    cramer_indices_unique, cramer_indices_contains, cramer_fin_sum
+from cramer_defs import cramer_inner
+from cramer_product import cramer_product
+from cramer_adjugate import cramer_column, cramer_numerator
+from cramer_array import cramer_array_right, cramer_array_left
+
+/// The determinant using the natural order of all finite indices, including the empty list.
+define matrix_det[R: Ring](n: Nat, a: Matrix[R, n, n]) -> R {
+    matrix_det_list[R](n, a, cramer_indices(n), cramer_indices(n))
+}
+
+/// Use the same determinant as the existing library in every positive dimension.
+theorem matrix_det_positive[R: Ring](n: Nat, a: Matrix[R, n.suc, n.suc]) {
+    matrix_det[R](n.suc, a) = matrix_det_suc[R](n, a)
+} by {
+    cramer_indices_suc(n)
+    matrix_det_suc_unfold[R](n, a)
+    matrix_det[R](n.suc, a) = matrix_det_list[R](n.suc, a, cramer_indices(n.suc), cramer_indices(n.suc))
+}
+
+/// Express the canonical determinant in terms of the entries themselves.
+theorem matrix_det_entries[R: Ring](n: Nat, a: Matrix[R, n, n]) {
+    matrix_det[R](n, a) = determinant_list[R, Fin[n]](a.entry, cramer_indices(n), cramer_indices(n))
+} by {
+    let xs = cramer_indices(n)
+    let f = square_matrix_entry_function[R](n, a)
+    forall(i: Fin[n], j: Fin[n]) {
+        f(i, j) = matrix_entry[R](n, n, a, i, j)
+        matrix_entry_self[R](n, n, a, i, j)
+        f(i, j) = a.entry(i, j)
+    }
+    determinant_list_pointwise[R, Fin[n]](f, a.entry, xs, xs)
+    determinant_list[R, Fin[n]](f, xs, xs) = determinant_list[R, Fin[n]](a.entry, xs, xs)
+    matrix_det_list[R](n, a, xs, xs) = determinant_list[R, Fin[n]](f, xs, xs)
+    matrix_det[R](n, a) = matrix_det_list[R](n, a, xs, xs)
+    matrix_det[R](n, a) = determinant_list[R, Fin[n]](a.entry, cramer_indices(n), cramer_indices(n))
+}
+
+/// The empty matrix has determinant one.
+theorem matrix_det_empty[R: Ring](a: Matrix[R, Nat.0, Nat.0]) {
+    matrix_det[R](Nat.0, a) = R.1
+} by {
+    cramer_indices_zero
+    matrix_det_entries[R](Nat.0, a)
+    determinant_list_nil_rows[R, Fin[Nat.0]](a.entry, cramer_indices(Nat.0))
+}
+
+/// Replace column i of A by b.
+define matrix_replace_col[R: Ring](n: Nat, a: Matrix[R, n, n], i: Fin[n], b: Fin[n] -> R) -> Matrix[R, n, n] {
+    Matrix[R, n, n].new(cramer_column[R, Fin[n]](a.entry, i, b))
+}
+
+/// Each new column entry is the corresponding coordinate of the right-hand side.
+theorem matrix_replace_col_entry[R: Ring](n: Nat, a: Matrix[R, n, n], i: Fin[n],
+    b: Fin[n] -> R, j: Fin[n], k: Fin[n]) {
+    matrix_replace_col[R](n, a, i, b).entry(j, k) = if k = i { b(j) } else { a.entry(j, k) }
+} by {
+    matrix_replace_col[R](n, a, i, b).entry = cramer_column[R, Fin[n]](a.entry, i, b)
+    cramer_column[R, Fin[n]](a.entry, i, b, j, k) = if k = i { b(j) } else { a.entry(j, k) }
+}
+
+/// The vector of column-replacement determinants.
+define matrix_cramer[R: Ring](n: Nat, a: Matrix[R, n, n], b: Fin[n] -> R, i: Fin[n]) -> R {
+    matrix_det[R](n, matrix_replace_col[R](n, a, i, b))
+}
+
+/// The i-th coordinate is the numerator in the array formula.
+theorem matrix_cramer_eq[R: Ring](n: Nat, a: Matrix[R, n, n], b: Fin[n] -> R, i: Fin[n]) {
+    matrix_cramer[R](n, a, b, i) = cramer_numerator[R, Fin[n]](a.entry, cramer_indices(n), b, i)
+} by {
+    let u = matrix_replace_col[R](n, a, i, b)
+    u.entry = cramer_column[R, Fin[n]](a.entry, i, b)
+    matrix_det_entries[R](n, u)
+    matrix_cramer[R](n, a, b, i) = matrix_det[R](n, u)
+    matrix_det[R](n, u) = determinant_list[R, Fin[n]](u.entry, cramer_indices(n), cramer_indices(n))
+    cramer_numerator[R, Fin[n]](a.entry, cramer_indices(n), b, i) =
+        determinant_list[R, Fin[n]](cramer_column[R, Fin[n]](a.entry, i, b), cramer_indices(n), cramer_indices(n))
+}
+
+/// Matrix application agrees with the product over the canonical index list.
+theorem cramer_apply[R: CommRing](n: Nat, a: Matrix[R, n, n], b: Fin[n] -> R, i: Fin[n]) {
+    matrix_apply[R](n, a, b, i) = cramer_product[R, Fin[n]](a.entry, cramer_indices(n), b, i)
+} by {
+    let xs = cramer_indices(n)
+    let f = matrix_apply_term[R](n, a, b, i)
+    let g = cramer_inner[R, Fin[n]](b, a.entry, i)
+    forall(j: Fin[n]) {
+        matrix_entry_self[R](n, n, a, i, j)
+        f(j) = matrix_entry[R](n, n, a, i, j) * b(j)
+        g(j) = b(j) * a.entry(i, j)
+        b(j) * a.entry(i, j) = a.entry(i, j) * b(j)
+        f(j) = g(j)
+    }
+    sum_map_of_pointwise[Fin[n], R](xs, f, g)
+    sum[R](map[Fin[n], R](xs, f)) = sum[R](map[Fin[n], R](xs, g))
+    cramer_fin_sum[R](n, f)
+    matrix_apply_eq[R](n, a, b, i)
+    matrix_apply[R](n, a, b, i) = fin_sum[R](n, f)
+    fin_sum[R](n, f) = sum[R](map[Fin[n], R](xs, f))
+    cramer_product[R, Fin[n]](a.entry, xs, b, i) = sum[R](map[Fin[n], R](xs, g))
+    matrix_apply[R](n, a, b, i) = cramer_product[R, Fin[n]](a.entry, cramer_indices(n), b, i)
+}
+
+/// Cramer's rule without division, including singular matrices.
+theorem cramer_mul_vector[R: CommRing](n: Nat, a: Matrix[R, n, n], b: Fin[n] -> R, i: Fin[n]) {
+    matrix_apply[R](n, a, matrix_cramer[R](n, a, b), i) = matrix_det[R](n, a) * b(i)
+} by {
+    let xs = cramer_indices(n)
+    let v = cramer_numerator[R, Fin[n]](a.entry, xs, b)
+    cramer_indices_unique(n)
+    cramer_indices_contains(n, i)
+    xs.is_unique
+    xs.contains(i)
+    forall(j: Fin[n]) {
+        matrix_cramer_eq[R](n, a, b, j)
+        matrix_cramer[R](n, a, b, j) = v(j)
+    }
+    matrix_apply_pointwise_eq[R](n, a, matrix_cramer[R](n, a, b), v, i)
+    matrix_apply[R](n, a, matrix_cramer[R](n, a, b), i) = matrix_apply[R](n, a, v, i)
+    cramer_apply[R](n, a, v, i)
+    matrix_apply[R](n, a, v, i) = cramer_product[R, Fin[n]](a.entry, xs, v, i)
+    cramer_array_right[R, Fin[n]](a.entry, xs, b, i)
+    cramer_product[R, Fin[n]](a.entry, xs, v, i) = determinant_list[R, Fin[n]](a.entry, xs, xs) * b(i)
+    matrix_det_entries[R](n, a)
+    matrix_det[R](n, a) = determinant_list[R, Fin[n]](a.entry, xs, xs)
+    matrix_apply[R](n, a, v, i) = matrix_det[R](n, a) * b(i)
+}
+
+/// The converse identity holds for every solution, with no invertibility assumption.
+theorem cramer_of_solution[R: CommRing](n: Nat, a: Matrix[R, n, n], x: Fin[n] -> R, b: Fin[n] -> R, i: Fin[n]) {
+    (forall(j: Fin[n]) { matrix_apply[R](n, a, x, j) = b(j) }) implies
+        matrix_cramer[R](n, a, b, i) = matrix_det[R](n, a) * x(i)
+} by {
+    if forall(j: Fin[n]) { matrix_apply[R](n, a, x, j) = b(j) } {
+        let xs = cramer_indices(n)
+        cramer_indices_unique(n)
+        cramer_indices_contains(n, i)
+        xs.is_unique
+        xs.contains(i)
+        forall(j: Fin[n]) {
+            cramer_apply[R](n, a, x, j)
+            matrix_apply[R](n, a, x, j) = b(j)
+            cramer_product[R, Fin[n]](a.entry, xs, x, j) = b(j)
+        }
+        cramer_array_left[R, Fin[n]](a.entry, xs, x, b, i)
+        cramer_numerator[R, Fin[n]](a.entry, xs, b, i) = determinant_list[R, Fin[n]](a.entry, xs, xs) * x(i)
+        matrix_det_entries[R](n, a)
+        matrix_det[R](n, a) = determinant_list[R, Fin[n]](a.entry, xs, xs)
+        matrix_cramer_eq[R](n, a, b, i)
+        matrix_cramer[R](n, a, b, i) = cramer_numerator[R, Fin[n]](a.entry, xs, b, i)
+        matrix_cramer[R](n, a, b, i) = matrix_det[R](n, a) * x(i)
+    }
+}

@@ -1,0 +1,59 @@
+from comm_ring import CommRing
+from list import List
+from data.fin.fin_matrix import determinant_list
+from data.fin.fin_matrix_det import flip_entry
+from cramer_product import cramer_product, cramer_product_congr
+from cramer_defs import cramer_cofactor
+from cramer_adjugate import cramer_numerator, cramer_column_product
+from cramer_identity import cramer_right, cramer_left
+
+/// Cramer's numerators give a vector mapped to det(A) times b, without division.
+theorem cramer_array_right[R: CommRing, I](a: (I, I) -> R, xs: List[I], b: I -> R, i: I) {
+    xs.is_unique and xs.contains(i) implies
+        cramer_product[R, I](a, xs, cramer_numerator[R, I](a, xs, b), i) =
+            determinant_list[R, I](a, xs, xs) * b(i)
+} by {
+    if xs.is_unique and xs.contains(i) {
+        let f = flip_entry[R, I](cramer_cofactor[R, I](a, xs))
+        let v = cramer_product[R, I](f, xs, b)
+        let c = cramer_numerator[R, I](a, xs, b)
+        forall(j: I) {
+            if xs.contains(j) {
+                cramer_column_product[R, I](a, xs, j, b)
+                cramer_product[R, I](flip_entry[R, I](cramer_cofactor[R, I](a, xs)), xs, b, j) =
+                    cramer_numerator[R, I](a, xs, b, j)
+                v(j) = c(j)
+                a(i, j) = a(i, j) and c(j) = v(j)
+            }
+        }
+        cramer_product_congr[R, I](a, a, xs, c, v, i)
+        cramer_product[R, I](a, xs, c, i) = cramer_product[R, I](a, xs, v, i)
+        cramer_right[R, I](a, xs, b, i)
+        cramer_product[R, I](a, xs, v, i) = determinant_list[R, I](a, xs, xs) * b(i)
+        cramer_product[R, I](a, xs, cramer_numerator[R, I](a, xs, b), i) =
+            determinant_list[R, I](a, xs, xs) * b(i)
+    }
+}
+
+/// Conversely, any solution of A x = b determines the same numerators.
+theorem cramer_array_left[R: CommRing, I](a: (I, I) -> R, xs: List[I], x: I -> R, b: I -> R, i: I) {
+    xs.is_unique and xs.contains(i) and
+        (forall(j: I) { cramer_product[R, I](a, xs, x, j) = b(j) }) implies
+        cramer_numerator[R, I](a, xs, b, i) = determinant_list[R, I](a, xs, xs) * x(i)
+} by {
+    if xs.is_unique and xs.contains(i) and (forall(j: I) { cramer_product[R, I](a, xs, x, j) = b(j) }) {
+        let f = flip_entry[R, I](cramer_cofactor[R, I](a, xs))
+        let v = cramer_product[R, I](a, xs, x)
+        forall(j: I) {
+            v(j) = b(j)
+            f(i, j) = f(i, j) and b(j) = v(j)
+        }
+        cramer_product_congr[R, I](f, f, xs, b, v, i)
+        cramer_product[R, I](f, xs, b, i) = cramer_product[R, I](f, xs, v, i)
+        cramer_left[R, I](a, xs, x, i)
+        cramer_product[R, I](f, xs, v, i) = determinant_list[R, I](a, xs, xs) * x(i)
+        cramer_column_product[R, I](a, xs, i, b)
+        cramer_numerator[R, I](a, xs, b, i) = cramer_product[R, I](f, xs, b, i)
+        cramer_numerator[R, I](a, xs, b, i) = determinant_list[R, I](a, xs, xs) * x(i)
+    }
+}
