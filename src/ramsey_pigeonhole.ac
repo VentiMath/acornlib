@@ -1,0 +1,173 @@
+from nat import Nat
+from list import List
+from data.basic.functions import identity_fn, is_injective_fn
+from data.basic.set import Set, set_eq_empty_of_is_empty, empty_set_is_finite,
+    remove_then_insert, insert_is_finite_of_finite, is_infinite_iff_not_finite,
+    set_image, set_preimage, finite_set_has_list_set, list_set,
+    set_preimage_image_of_injective, injective_preimage_list_set_is_finite,
+    set_preimage_empty, insert_eq_union_singleton, set_preimage_union,
+    union_is_finite_of_finite, set_preimage_contains_image, singleton_contains_eq
+from data.basic.set_infinite import set_infinite_of_injection, maps_into, maps_into_intro
+from data.finite.finite_set_membership import fs_insert_contains_eq
+from finite_set import FiniteSet, fs_insert
+from data.finite.finite_set_induction_principle import finite_set_induction_apply
+
+/// An infinite set has a member whose removal leaves an infinite set.
+theorem ramsey_pick(s: Set[Nat]) {
+    s.is_infinite implies exists(x: Nat) {
+        s.contains(x) and s.remove(x).is_infinite
+    }
+} by {
+    if s.is_infinite {
+        is_infinite_iff_not_finite(s)
+        not s.is_finite
+        if not exists(x: Nat) { s.contains(x) } {
+            s.is_empty
+            set_eq_empty_of_is_empty(s)
+            s = Set[Nat].empty_set
+            empty_set_is_finite[Nat]
+            false
+        }
+        let x: Nat satisfy { s.contains(x) }
+        remove_then_insert(s, x)
+        s.remove(x).insert(x) = s
+        insert_is_finite_of_finite(s.remove(x), x)
+        not s.remove(x).is_finite
+        is_infinite_iff_not_finite(s.remove(x))
+        s.remove(x).is_infinite
+        exists(y: Nat) { s.contains(y) and s.remove(y).is_infinite }
+    }
+}
+
+/// An injection preserves infinitude when passing to the image.
+theorem ramsey_infinite_image(f: Nat -> Nat, s: Set[Nat]) {
+    s.is_infinite and (forall(i: Nat, j: Nat) { f(i) = f(j) implies i = j }) implies
+        set_image(s, f).is_infinite
+} by {
+    if s.is_infinite and (forall(i: Nat, j: Nat) { f(i) = f(j) implies i = j }) {
+        is_injective_fn(f)
+        if set_image(s, f).is_finite {
+            finite_set_has_list_set(set_image(s, f))
+            let items: List[Nat] satisfy { list_set(items) = set_image(s, f) }
+            injective_preimage_list_set_is_finite(f, items)
+            set_preimage(f, list_set(items)).is_finite
+            set_preimage_image_of_injective(s, f)
+            set_preimage(f, set_image(s, f)) = s
+            s.is_finite
+            is_infinite_iff_not_finite(s)
+            false
+        }
+        not set_image(s, f).is_finite
+        is_infinite_iff_not_finite(set_image(s, f))
+        set_image(s, f).is_infinite
+    }
+}
+
+/// An infinite preimage of a finite set contains an infinite fiber.
+theorem infinite_fiber_of_finite_palette[A, C](palette: FiniteSet[C], f: A -> C) {
+    set_preimage(f, palette.underlying_set).is_infinite implies exists(c: C) {
+        palette.contains(c) and set_preimage(f, Set[C].singleton(c)).is_infinite
+    }
+} by {
+    define p(t: FiniteSet[C]) -> Bool {
+        set_preimage(f, t.underlying_set).is_infinite implies exists(c: C) {
+            t.contains(c) and set_preimage(f, Set[C].singleton(c)).is_infinite
+        }
+    }
+    FiniteSet.empty[C].underlying_set = Set[C].empty_set
+    set_preimage_empty(f)
+    empty_set_is_finite[A]
+    is_infinite_iff_not_finite(Set[A].empty_set)
+    not set_preimage(f, FiniteSet.empty[C].underlying_set).is_infinite
+    p(FiniteSet.empty[C])
+    forall(t: FiniteSet[C], c: C) {
+        if p(t) {
+            let u = fs_insert(t, c)
+            if set_preimage(f, u.underlying_set).is_infinite {
+                let prior = set_preimage(f, t.underlying_set)
+                if prior.is_infinite {
+                    let d: C satisfy {
+                        t.contains(d) and set_preimage(f, Set[C].singleton(d)).is_infinite
+                    }
+                    fs_insert_contains_eq(t, c, d)
+                    t.contains(d)
+                    fs_insert(t, c).contains(d)
+                    exists(e: C) {
+                        u.contains(e) and set_preimage(f, Set[C].singleton(e)).is_infinite
+                    }
+                } else {
+                    is_infinite_iff_not_finite(prior)
+                    prior.is_finite
+                    let fiber = set_preimage(f, Set[C].singleton(c))
+                    u.underlying_set = t.underlying_set.insert(c)
+                    insert_eq_union_singleton(t.underlying_set, c)
+                    u.underlying_set = t.underlying_set.union(Set[C].singleton(c))
+                    set_preimage_union(f, t.underlying_set, Set[C].singleton(c))
+                    set_preimage(f, u.underlying_set) = prior.union(fiber)
+                    prior.union(fiber).is_infinite
+                    is_infinite_iff_not_finite(prior.union(fiber))
+                    union_is_finite_of_finite(prior, fiber)
+                    not fiber.is_finite
+                    is_infinite_iff_not_finite(fiber)
+                    fiber.is_infinite
+                    fs_insert_contains_eq(t, c, c)
+                    u.contains(c)
+                    exists(e: C) {
+                        u.contains(e) and set_preimage(f, Set[C].singleton(e)).is_infinite
+                    }
+                }
+            }
+            p(u)
+            p(fs_insert(t, c))
+        }
+    }
+    forall(t: FiniteSet[C], c: C) { p(t) implies p(fs_insert(t, c)) }
+    finite_set_induction_apply(p, palette)
+    p(palette)
+}
+
+/// Infinite pigeonhole principle. One color occurs at infinitely many indices.
+theorem ramsey_infinite_pigeonhole[C](palette: FiniteSet[C], f: Nat -> C) {
+    (forall(i: Nat) { palette.contains(f(i)) }) implies exists(c: C, s: Set[Nat]) {
+        palette.contains(c) and s.is_infinite and forall(i: Nat) {
+            s.contains(i) implies f(i) = c
+        }
+    }
+} by {
+    if forall(i: Nat) { palette.contains(f(i)) } {
+        let indices = set_preimage(f, palette.underlying_set)
+        forall(i: Nat) {
+            palette.contains(f(i))
+            palette.underlying_set.contains(f(i))
+            set_preimage_contains_image(f, palette.underlying_set, i)
+            indices.contains(i)
+            indices.contains(identity_fn[Nat](i))
+        }
+        maps_into_intro(identity_fn[Nat], indices)
+        maps_into(identity_fn[Nat], indices)
+        is_injective_fn(identity_fn[Nat])
+        set_infinite_of_injection(identity_fn[Nat], indices)
+        indices.is_infinite
+        infinite_fiber_of_finite_palette(palette, f)
+        let c: C satisfy {
+            palette.contains(c) and set_preimage(f, Set[C].singleton(c)).is_infinite
+        }
+        let s = set_preimage(f, Set[C].singleton(c))
+        forall(i: Nat) {
+            if s.contains(i) {
+                set_preimage_contains_image(f, Set[C].singleton(c), i)
+                Set[C].singleton(c).contains(f(i))
+                singleton_contains_eq(c, f(i))
+                f(i) = c
+            }
+        }
+        forall(i: Nat) { s.contains(i) implies f(i) = c }
+        palette.contains(c)
+        s.is_infinite
+        exists(d: C, t: Set[Nat]) {
+            palette.contains(d) and t.is_infinite and forall(i: Nat) {
+                t.contains(i) implies f(i) = d
+            }
+        }
+    }
+}

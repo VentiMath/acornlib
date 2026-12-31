@@ -1,5 +1,5 @@
 {
-  "interface": "4a4100a4bb5463d03155bbb5e555e5eeb47b62553729182b19fbcabac1300757",
+  "interface": "99d55d80adbe6cababe75235f5045618f098672a33b8b8c5e51f6c3648c28a37",
   "implementation": {
     "graph_coloring_deep.ac": "d53a71de2593bcb19c602bf9f1752e43d7f2d8625a0f073dcb34794c7eed7657",
     "graph_structure.ac": "4b463a38b76fed59760299300aa145ec396d571dac923163a76b757dcca935c8",
@@ -13,7 +13,8 @@
     "ramsey34_vertices.ac": "0c2a8e7521c9d7eb541f503d297106dbc76845ff9961fe06213678df61592f04",
     "ramsey_44.ac": "c4ffa7507219fbfecdc96eb4b4f7681541831c33bdbed5dc015836f1693e7637",
     "ramsey_c5.ac": "216d2314078923c5c3f325a304c1462f1244dbebfc91f4043dd875b74b1dc091",
-    "ramsey_deep.ac": "a09039a853d8d24e820e823e404132308482be9b48c6d4f48295783a598b47d2",
+    "ramsey_deep.ac": "9042c5cc10a957e940b736ab2a04fa24f8bee4e67678aaf72ee4b390cd18a1f2",
+    "ramsey_general.ac": "9d2b26ff9ba145b7c36741bf7c3f9aafa8de6895743267911efb6c0fdbdeb713",
     "ramsey_lower_bound.ac": "6dae200c9ac9103ca2bab3e52ef699566a641f03444a287c41b2663228f1b6cb",
     "ramsey_numbers.ac": "8fdf5c1cd7a7d9b0b5a2726caec9ab6653534f3aee53716c1c8b4b0af5285f43",
     "ramsey_numbers_esz.ac": "b8fa577f5fdf7e805bc177a43ec2995144fa855988103d2a22850d5614b9215b",
@@ -172,6 +173,8 @@
     "order": "cacdafa44a2da4b2ccef9e43ad4914424207769200313b4f01565e7365caad37",
     "pair": "5d8a56bcae3be03ea05b4f18948179473d00bbafb9f60cef824ff8d67c54d796",
     "prelude": "cd5ef3f397c817757ba949e5ffe3b2310dd1354e9b75a550fdb01ab0565cd5b9",
+    "ramsey_binomial": "ec380235e7bcae477dda5c4523f3252a43b0c773993298b76d27d6f591c11f7b",
+    "ramsey_finite": "136277c72cac2438a1bf8537e28fca5563382853958bd537354b7ae49003b4bf",
     "semiring": "dc54b951669d380b048f3908d8c7e82fd16ed8cfa9534441827786ae764746e6"
   }
 }

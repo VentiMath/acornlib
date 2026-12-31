@@ -1,0 +1,162 @@
+from nat import Nat, alt_suc_ne_zero, pos_of_ne_zero, add_one_right
+from data.basic.set import Set, set_image, set_image_contains_witness, subset_contains,
+    subset_contains_eq
+from algebra.well_founded import is_least_nat_witness, exists_least_nat_witness,
+    least_nat_witness_le_of_witness
+from finite_set import FiniteSet, fs_empty, fs_insert, fs_remove
+from data.finite.finite_set_card import fs_card
+from data.finite.finite_set_card_ops import fs_card_remove_of_contains, fs_card_positive_of_contains
+from data.finite.finite_set_membership import fs_remove_contains_eq, fs_insert_contains_eq,
+    finite_set_eq_of_contains_eq
+from data.finite.finite_set_nonempty import finite_set_has_member_of_ne_empty,
+    finite_set_has_member_of_positive_card
+
+/// The only edge of size zero is the empty edge.
+theorem ramsey_empty_unique(e: FiniteSet[Nat]) {
+    fs_card(e) = Nat.0 implies e = fs_empty(Set[Nat].empty_set)
+} by {
+    if fs_card(e) = Nat.0 {
+        if e != FiniteSet.empty[Nat] {
+            finite_set_has_member_of_ne_empty(e)
+            let x: Nat satisfy { e.contains(x) }
+            fs_card_positive_of_contains(e, x)
+            Nat.0 < fs_card(e)
+            false
+        }
+        e = FiniteSet.empty[Nat]
+        FiniteSet.empty[Nat] = fs_empty(Set[Nat].empty_set)
+        e = fs_empty(Set[Nat].empty_set)
+    }
+}
+
+/// Removing a member and putting it back recovers the finite set.
+theorem ramsey_reinsert[T](e: FiniteSet[T], a: T) {
+    e.contains(a) implies fs_insert(fs_remove(e, a), a) = e
+} by {
+    if e.contains(a) {
+        forall(x: T) {
+            fs_remove_contains_eq(e, a, x)
+            fs_insert_contains_eq(fs_remove(e, a), a, x)
+            fs_remove(e, a).contains(x) = (e.contains(x) and x != a)
+            fs_insert(fs_remove(e, a), a).contains(x) = (x = a or fs_remove(e, a).contains(x))
+            if x = a {
+                fs_insert(fs_remove(e, a), a).contains(x)
+                e.contains(x)
+                fs_insert(fs_remove(e, a), a).contains(x) = e.contains(x)
+            } else {
+                x != a
+                e.contains(x) implies fs_remove(e, a).contains(x)
+                fs_remove(e, a).contains(x) implies e.contains(x)
+                fs_insert(fs_remove(e, a), a).contains(x) implies fs_remove(e, a).contains(x)
+                fs_remove(e, a).contains(x) implies fs_insert(fs_remove(e, a), a).contains(x)
+                fs_insert(fs_remove(e, a), a).contains(x) implies e.contains(x)
+                e.contains(x) implies fs_insert(fs_remove(e, a), a).contains(x)
+                fs_insert(fs_remove(e, a), a).contains(x) = e.contains(x)
+            }
+            fs_insert(fs_remove(e, a), a).contains(x) = e.contains(x)
+        }
+        finite_set_eq_of_contains_eq(fs_insert(fs_remove(e, a), a), e)
+        fs_insert(fs_remove(e, a), a) = e
+    }
+}
+
+/// The chosen vertex at index i lies on the edge.
+define ramsey_hit(f: Nat -> Nat, s: Set[Nat], e: FiniteSet[Nat], i: Nat) -> Bool {
+    s.contains(i) and e.contains(f(i))
+}
+
+/// A nonempty edge of the image is met at a least index.
+theorem ramsey_first_hit(f: Nat -> Nat, s: Set[Nat], e: FiniteSet[Nat]) {
+    e.underlying_set.subset(set_image(s, f)) and Nat.0 < fs_card(e)
+    implies exists(i: Nat) { is_least_nat_witness(ramsey_hit(f, s, e), i) }
+} by {
+    if e.underlying_set.subset(set_image(s, f)) and Nat.0 < fs_card(e) {
+        finite_set_has_member_of_positive_card(e)
+        let x: Nat satisfy { e.contains(x) }
+        e.underlying_set.contains(x)
+        subset_contains(e.underlying_set, set_image(s, f), x)
+        set_image(s, f).contains(x)
+        set_image_contains_witness(s, f, x)
+        let j: Nat satisfy { s.contains(j) and x = f(j) }
+        ramsey_hit(f, s, e, j)
+        exists(k: Nat) { ramsey_hit(f, s, e, k) }
+        exists_least_nat_witness(ramsey_hit(f, s, e))
+        exists(i: Nat) { is_least_nat_witness(ramsey_hit(f, s, e), i) }
+    }
+}
+
+/// Every other vertex of the edge lies in the first vertex's reservoir.
+theorem ramsey_after_first(f: Nat -> Nat, tail: Nat -> Set[Nat], s: Set[Nat],
+        e: FiniteSet[Nat], i: Nat) {
+    (forall(j: Nat) { i < j implies tail(i).contains(f(j)) }) and
+    e.underlying_set.subset(set_image(s, f)) and is_least_nat_witness(ramsey_hit(f, s, e), i)
+    implies fs_remove(e, f(i)).underlying_set.subset(tail(i))
+} by {
+    if (forall(j: Nat) { i < j implies tail(i).contains(f(j)) }) and
+            e.underlying_set.subset(set_image(s, f)) and is_least_nat_witness(ramsey_hit(f, s, e), i) {
+        forall(x: Nat) {
+            if fs_remove(e, f(i)).underlying_set.contains(x) {
+                fs_remove(e, f(i)).contains(x)
+                fs_remove_contains_eq(e, f(i), x)
+                e.contains(x)
+                x != f(i)
+                e.underlying_set.contains(x)
+                subset_contains(e.underlying_set, set_image(s, f), x)
+                set_image(s, f).contains(x)
+                set_image_contains_witness(s, f, x)
+                let j: Nat satisfy { s.contains(j) and x = f(j) }
+                ramsey_hit(f, s, e, j)
+                least_nat_witness_le_of_witness(ramsey_hit(f, s, e), i, j)
+                i <= j
+                i != j
+                i < j
+                tail(i).contains(f(j))
+                tail(i).contains(x)
+            }
+        }
+        subset_contains_eq(fs_remove(e, f(i)).underlying_set, tail(i))
+        fs_remove(e, f(i)).underlying_set.subset(tail(i))
+    }
+}
+
+/// Split an edge at its first chosen vertex. The remaining edge lies in that
+/// vertex's reservoir even if the sequence repeats vertices.
+theorem ramsey_extract(f: Nat -> Nat, tail: Nat -> Set[Nat], s: Set[Nat],
+        e: FiniteSet[Nat], r: Nat) {
+    (forall(i: Nat, j: Nat) { i < j implies tail(i).contains(f(j)) }) and
+    e.underlying_set.subset(set_image(s, f)) and fs_card(e) = r.suc implies
+    exists(i: Nat, d: FiniteSet[Nat]) {
+        s.contains(i) and d.underlying_set.subset(tail(i)) and fs_card(d) = r and
+        fs_insert(d, f(i)) = e
+    }
+} by {
+    if (forall(i: Nat, j: Nat) { i < j implies tail(i).contains(f(j)) }) and
+            e.underlying_set.subset(set_image(s, f)) and fs_card(e) = r.suc {
+        alt_suc_ne_zero(r)
+        fs_card(e) != Nat.0
+        pos_of_ne_zero(fs_card(e))
+        Nat.0 < fs_card(e)
+        ramsey_first_hit(f, s, e)
+        let i: Nat satisfy { is_least_nat_witness(ramsey_hit(f, s, e), i) }
+        is_least_nat_witness(ramsey_hit(f, s, e), i) = (
+            ramsey_hit(f, s, e, i) and forall(j: Nat) { j < i implies not ramsey_hit(f, s, e, j) }
+        )
+        ramsey_hit(f, s, e, i)
+        s.contains(i)
+        e.contains(f(i))
+        forall(j: Nat) { i < j implies tail(i).contains(f(j)) }
+        ramsey_after_first(f, tail, s, e, i)
+        fs_remove(e, f(i)).underlying_set.subset(tail(i))
+        ramsey_reinsert(e, f(i))
+        fs_insert(fs_remove(e, f(i)), f(i)) = e
+        fs_card_remove_of_contains(e, f(i))
+        fs_card(e) = fs_card(fs_remove(e, f(i))) + Nat.1
+        add_one_right(fs_card(fs_remove(e, f(i))))
+        fs_card(fs_remove(e, f(i))).suc = r.suc
+        fs_card(fs_remove(e, f(i))) = r
+        exists(k: Nat, d: FiniteSet[Nat]) {
+            s.contains(k) and d.underlying_set.subset(tail(k)) and fs_card(d) = r and
+            fs_insert(d, f(k)) = e
+        }
+    }
+}

@@ -1,0 +1,517 @@
+// Finite two-colour Ramsey bounds on arbitrary lists of distinct vertices.
+// The two neighbourhoods in the induction step need not be initial segments.
+
+from nat import Nat, add_suc_left, lte_add_right, lt_add_left, lt_imp_lte_suc,
+    lt_or_lte, lte_and_lt, lte_imp_not_lt, suc_ne, only_zero_lte_zero
+from list import List, unique_implies_tail_unique, cons_unique_of_tail_unique_not_contains,
+    filter_contained_by_and, filter_preserves_unique
+from data.list.list_cons_membership import cons_contains_cases, cons_contains_head,
+    cons_contains_of_tail_contains, nil_not_contains
+from data.basic.logic import exists_intro
+
+numerals Nat
+
+/// A symmetric edge colouring. The values on the diagonal are irrelevant.
+define edge_symmetric(c: (Nat, Nat) -> Bool) -> Bool {
+    forall(x: Nat, y: Nat) { c(x, y) = c(y, x) }
+}
+
+/// Every vertex of the witness occurs in the given list.
+define inside(xs: List[Nat], vs: List[Nat]) -> Bool {
+    forall(x: Nat) { xs.contains(x) implies vs.contains(x) }
+}
+
+/// All distinct pairs have the specified colour.
+define mono(c: (Nat, Nat) -> Bool, xs: List[Nat], bit: Bool) -> Bool {
+    forall(x: Nat, y: Nat) {
+        xs.contains(x) and xs.contains(y) and x != y implies c(x, y) = bit
+    }
+}
+
+/// A monochromatic clique of a prescribed size inside a list of vertices.
+define found(c: (Nat, Nat) -> Bool, vs: List[Nat], bit: Bool, k: Nat) -> Bool {
+    exists(xs: List[Nat]) {
+        xs.length = k and xs.is_unique and inside(xs, vs) and mono(c, xs, bit)
+    }
+}
+
+/// The Ramsey bound for every list of at least n distinct vertices.
+define list_bound(k: Nat, l: Nat, n: Nat) -> Bool {
+    forall(c: (Nat, Nat) -> Bool, vs: List[Nat]) {
+        edge_symmetric(c) and vs.is_unique and n <= vs.length implies
+            (found(c, vs, true, k) or found(c, vs, false, l))
+    }
+}
+
+/// Membership in the neighbourhood of h of a given colour.
+define near(c: (Nat, Nat) -> Bool, h: Nat, bit: Bool, x: Nat) -> Bool {
+    c(h, x) = bit
+}
+
+theorem inside_apply(xs: List[Nat], vs: List[Nat], x: Nat) {
+    inside(xs, vs) and xs.contains(x) implies vs.contains(x)
+} by {
+    inside(xs, vs) = forall(y: Nat) { xs.contains(y) implies vs.contains(y) }
+}
+
+theorem mono_apply(c: (Nat, Nat) -> Bool, xs: List[Nat], bit: Bool, x: Nat, y: Nat) {
+    mono(c, xs, bit) and xs.contains(x) and xs.contains(y) and x != y implies c(x, y) = bit
+} by {
+    mono(c, xs, bit) = forall(a: Nat, b: Nat) {
+        xs.contains(a) and xs.contains(b) and a != b implies c(a, b) = bit
+    }
+}
+
+theorem found_intro(c: (Nat, Nat) -> Bool, vs: List[Nat], bit: Bool, k: Nat, xs: List[Nat]) {
+    xs.length = k and xs.is_unique and inside(xs, vs) and mono(c, xs, bit) implies
+        found(c, vs, bit, k)
+} by {
+    if xs.length = k and xs.is_unique and inside(xs, vs) and mono(c, xs, bit) {
+        exists_intro(function(ys: List[Nat]) {
+            ys.length = k and ys.is_unique and inside(ys, vs) and mono(c, ys, bit)
+        }, xs)
+        exists(ys: List[Nat]) {
+            ys.length = k and ys.is_unique and inside(ys, vs) and mono(c, ys, bit)
+        }
+        found(c, vs, bit, k)
+    }
+}
+
+theorem found_witness(c: (Nat, Nat) -> Bool, vs: List[Nat], bit: Bool, k: Nat) {
+    found(c, vs, bit, k) implies exists(xs: List[Nat]) {
+        xs.length = k and xs.is_unique and inside(xs, vs) and mono(c, xs, bit)
+    }
+}
+
+/// The empty clique witnesses either colour.
+theorem found_zero(c: (Nat, Nat) -> Bool, vs: List[Nat], bit: Bool) {
+    found(c, vs, bit, 0)
+} by {
+    List.nil[Nat].length = 0
+    List.nil[Nat].is_unique
+    forall(x: Nat) {
+        nil_not_contains(x)
+        not List.nil[Nat].contains(x)
+    }
+    inside(List.nil[Nat], vs)
+    mono(c, List.nil[Nat], bit)
+    found_intro(c, vs, bit, 0, List.nil[Nat])
+}
+
+/// The head of a list of distinct vertices cannot occur again.
+lemma head_fresh(h: Nat, t: List[Nat]) {
+    List.cons(h, t).is_unique implies not t.contains(h)
+} by {
+    if List.cons(h, t).is_unique and t.contains(h) {
+        unique_implies_tail_unique(h, t)
+        t.unique = t
+        List.cons(h, t).unique = t.unique
+        List.cons(h, t).unique = List.cons(h, t)
+        List.cons(h, t) = t
+        List.cons(h, t).length = t.length.suc
+        suc_ne(t.length)
+        false
+    }
+}
+
+/// A clique in either neighbourhood also belongs to the full vertex list.
+lemma found_lift(c: (Nat, Nat) -> Bool, h: Nat, t: List[Nat], p: Nat -> Bool,
+                 bit: Bool, k: Nat) {
+    found(c, t.filter(p), bit, k) implies found(c, List.cons(h, t), bit, k)
+} by {
+    if found(c, t.filter(p), bit, k) {
+        found_witness(c, t.filter(p), bit, k)
+        let (xs: List[Nat]) satisfy {
+            xs.length = k and xs.is_unique and inside(xs, t.filter(p)) and mono(c, xs, bit)
+        }
+        forall(x: Nat) {
+            if xs.contains(x) {
+                inside_apply(xs, t.filter(p), x)
+                t.filter(p).contains(x)
+                filter_contained_by_and(t, p, x)
+                t.contains(x)
+                cons_contains_of_tail_contains(h, t, x)
+                List.cons(h, t).contains(x)
+            }
+        }
+        inside(xs, List.cons(h, t))
+        found_intro(c, List.cons(h, t), bit, k, xs)
+        found(c, List.cons(h, t), bit, k)
+    }
+}
+
+/// Every vertex other than the head occurs in the tail.
+lemma in_tail(h: Nat, t: List[Nat], x: Nat) {
+    List.cons(h, t).contains(x) implies (h != x implies t.contains(x))
+} by {
+    if List.cons(h, t).contains(x) {
+        if h != x {
+            cons_contains_cases(h, t, x)
+            t.contains(x)
+        }
+        h != x implies t.contains(x)
+    }
+}
+
+/// Prepending a vertex to a clique in its own colour neighbourhood
+/// preserves monochromaticity, including the reversed edges.
+lemma mono_extend(c: (Nat, Nat) -> Bool, h: Nat, xs: List[Nat], bit: Bool) {
+    edge_symmetric(c) and mono(c, xs, bit) and
+    forall(x: Nat) { xs.contains(x) implies c(h, x) = bit }
+    implies mono(c, List.cons(h, xs), bit)
+} by {
+    if edge_symmetric(c) and mono(c, xs, bit) and
+        forall(x: Nat) { xs.contains(x) implies c(h, x) = bit } {
+        forall(a: Nat, b: Nat) {
+            if List.cons(h, xs).contains(a) and List.cons(h, xs).contains(b) and a != b {
+                if h = a {
+                    h != b
+                    in_tail(h, xs, b)
+                    h != b implies xs.contains(b)
+                    c(h, b) = bit
+                    c(a, b) = bit
+                } else {
+                    in_tail(h, xs, a)
+                    xs.contains(a)
+                    if h = b {
+                        c(h, a) = bit
+                        edge_symmetric(c) = forall(x: Nat, y: Nat) { c(x, y) = c(y, x) }
+                        c(a, h) = c(h, a)
+                        c(a, b) = bit
+                    } else {
+                        in_tail(h, xs, b)
+                        h != b implies xs.contains(b)
+                        mono_apply(c, xs, bit, a, b)
+                        c(a, b) = bit
+                    }
+                    c(a, b) = bit
+                }
+                c(a, b) = bit
+            }
+        }
+        mono(c, List.cons(h, xs), bit)
+    }
+}
+
+/// A clique of the same colour in the neighbourhood grows by one vertex.
+lemma found_extend(c: (Nat, Nat) -> Bool, h: Nat, t: List[Nat], bit: Bool, k: Nat) {
+    edge_symmetric(c) and List.cons(h, t).is_unique and
+    found(c, t.filter(near(c, h, bit)), bit, k) implies
+    found(c, List.cons(h, t), bit, k.suc)
+} by {
+    if edge_symmetric(c) and List.cons(h, t).is_unique and
+        found(c, t.filter(near(c, h, bit)), bit, k) {
+        found_witness(c, t.filter(near(c, h, bit)), bit, k)
+        let (xs: List[Nat]) satisfy {
+            xs.length = k and xs.is_unique and inside(xs, t.filter(near(c, h, bit))) and mono(c, xs, bit)
+        }
+        forall(x: Nat) {
+            if xs.contains(x) {
+                inside_apply(xs, t.filter(near(c, h, bit)), x)
+                t.filter(near(c, h, bit)).contains(x)
+                filter_contained_by_and(t, near(c, h, bit), x)
+                t.contains(x)
+                near(c, h, bit, x)
+                c(h, x) = bit
+            }
+        }
+        head_fresh(h, t)
+        not t.contains(h)
+        if xs.contains(h) {
+            inside_apply(xs, t.filter(near(c, h, bit)), h)
+            t.filter(near(c, h, bit)).contains(h)
+            filter_contained_by_and(t, near(c, h, bit), h)
+            t.contains(h)
+            false
+        }
+        not xs.contains(h)
+        cons_unique_of_tail_unique_not_contains(h, xs)
+        List.cons(h, xs).is_unique
+        List.cons(h, xs).length = k.suc
+        forall(x: Nat) {
+            if List.cons(h, xs).contains(x) {
+                in_tail(h, xs, x)
+                cons_contains_head(h, t)
+                if h != x {
+                    xs.contains(x)
+                    inside_apply(xs, t.filter(near(c, h, bit)), x)
+                    t.filter(near(c, h, bit)).contains(x)
+                    filter_contained_by_and(t, near(c, h, bit), x)
+                    t.contains(x)
+                    cons_contains_of_tail_contains(h, t, x)
+                    List.cons(h, t).contains(x)
+                }
+                List.cons(h, t).contains(x)
+            }
+        }
+        inside(List.cons(h, xs), List.cons(h, t))
+        forall(x: Nat) { xs.contains(x) implies c(h, x) = bit }
+        mono_extend(c, h, xs, bit)
+        mono(c, List.cons(h, xs), bit)
+        found_intro(c, List.cons(h, t), bit, k.suc, List.cons(h, xs))
+        found(c, List.cons(h, t), bit, k.suc)
+    }
+}
+
+lemma list_induction(p: List[Nat] -> Bool, t: List[Nat]) {
+    p(List.nil[Nat]) and forall(x: Nat, xs: List[Nat]) { p(xs) implies p(List.cons(x, xs)) }
+        implies p(t)
+} by {
+    if p(List.nil[Nat]) and forall(x: Nat, xs: List[Nat]) { p(xs) implies p(List.cons(x, xs)) } {
+        List.induction(p)
+        p(t)
+    }
+}
+
+/// The two colour neighbourhoods partition the vertices in the tail.
+lemma split_length(c: (Nat, Nat) -> Bool, h: Nat, t: List[Nat]) {
+    t.filter(near(c, h, true)).length + t.filter(near(c, h, false)).length = t.length
+} by {
+    let red: Nat -> Bool = near(c, h, true)
+    let blue: Nat -> Bool = near(c, h, false)
+    define p(xs: List[Nat]) -> Bool {
+        xs.filter(red).length + xs.filter(blue).length = xs.length
+    }
+    p(List.nil[Nat])
+    forall(x: Nat, xs: List[Nat]) {
+        if p(xs) {
+            xs.filter(red).length + xs.filter(blue).length = xs.length
+            if c(h, x) {
+                red(x)
+                not blue(x)
+                List.cons(x, xs).filter(red) = List.cons(x, xs.filter(red))
+                List.cons(x, xs).filter(blue) = xs.filter(blue)
+                List.cons(x, xs).filter(red).length = xs.filter(red).length.suc
+                List.cons(x, xs).filter(blue).length = xs.filter(blue).length
+                add_suc_left(xs.filter(red).length, xs.filter(blue).length)
+                xs.filter(red).length.suc + xs.filter(blue).length = xs.length.suc
+                List.cons(x, xs).filter(red).length + List.cons(x, xs).filter(blue).length =
+                    xs.length.suc
+                p(List.cons(x, xs))
+            } else {
+                not red(x)
+                blue(x)
+                List.cons(x, xs).filter(red) = xs.filter(red)
+                List.cons(x, xs).filter(blue) = List.cons(x, xs.filter(blue))
+                List.cons(x, xs).filter(red).length = xs.filter(red).length
+                List.cons(x, xs).filter(blue).length = xs.filter(blue).length.suc
+                xs.filter(red).length + xs.filter(blue).length.suc = xs.length.suc
+                List.cons(x, xs).filter(red).length + List.cons(x, xs).filter(blue).length =
+                    xs.length.suc
+                p(List.cons(x, xs))
+            }
+            p(List.cons(x, xs))
+        }
+    }
+    forall(x: Nat, xs: List[Nat]) { p(xs) implies p(List.cons(x, xs)) }
+    list_induction(p, t)
+    p(t)
+}
+
+/// Even after reserving one vertex, one of the two classes is large enough.
+lemma other_side_large(a: Nat, b: Nat, r: Nat, s: Nat) {
+    a + b <= (r + s).suc implies (not (a <= r) implies b <= s)
+} by {
+    if a + b <= (r + s).suc {
+        if not (a <= r) {
+            if not (b <= s) {
+                lt_or_lte(r, a)
+                r < a
+                lt_imp_lte_suc(r, a)
+                r.suc <= a
+                lte_add_right(s, r.suc, a)
+                r.suc + s <= a + s
+                add_suc_left(r, s)
+                (r + s).suc <= a + s
+                lt_or_lte(s, b)
+                s < b
+                lt_add_left(a, s, b)
+                a + s < a + b
+                lte_and_lt((r + s).suc, a + s, a + b)
+                (r + s).suc < a + b
+                lte_imp_not_lt(a + b, (r + s).suc)
+                false
+            }
+            b <= s
+        }
+        not (a <= r) implies b <= s
+    }
+}
+
+theorem list_bound_apply(k: Nat, l: Nat, n: Nat, c: (Nat, Nat) -> Bool, vs: List[Nat]) {
+    list_bound(k, l, n) and edge_symmetric(c) and vs.is_unique and n <= vs.length implies
+        (found(c, vs, true, k) or found(c, vs, false, l))
+} by {
+    list_bound(k, l, n) = forall(d: (Nat, Nat) -> Bool, xs: List[Nat]) {
+        edge_symmetric(d) and xs.is_unique and n <= xs.length implies
+            (found(d, xs, true, k) or found(d, xs, false, l))
+    }
+}
+
+/// To establish the bound it suffices to find blue whenever red is absent.
+lemma list_bound_intro(k: Nat, l: Nat, n: Nat) {
+    (forall(c: (Nat, Nat) -> Bool, vs: List[Nat]) {
+        edge_symmetric(c) and vs.is_unique and n <= vs.length and not found(c, vs, true, k)
+            implies found(c, vs, false, l)
+    }) implies list_bound(k, l, n)
+} by {
+    list_bound(k, l, n) = forall(d: (Nat, Nat) -> Bool, xs: List[Nat]) {
+        edge_symmetric(d) and xs.is_unique and n <= xs.length implies
+            (found(d, xs, true, k) or found(d, xs, false, l))
+    }
+}
+
+/// In the red neighbourhood, a red k-clique would extend through the head.
+/// The alternative blue clique already has the required size.
+lemma red_step(k: Nat, l: Nat, a: Nat, c: (Nat, Nat) -> Bool, h: Nat, t: List[Nat]) {
+    list_bound(k, l, a) and edge_symmetric(c) and List.cons(h, t).is_unique and
+    a <= t.filter(near(c, h, true)).length and not found(c, List.cons(h, t), true, k.suc)
+    implies found(c, List.cons(h, t), false, l)
+} by {
+    if list_bound(k, l, a) and edge_symmetric(c) and List.cons(h, t).is_unique and
+        a <= t.filter(near(c, h, true)).length and not found(c, List.cons(h, t), true, k.suc) {
+        unique_implies_tail_unique(h, t)
+        t.is_unique
+        filter_preserves_unique(t, near(c, h, true))
+        t.filter(near(c, h, true)).is_unique
+        if found(c, t.filter(near(c, h, true)), true, k) {
+            found_extend(c, h, t, true, k)
+            found(c, List.cons(h, t), true, k.suc)
+            false
+        }
+        not found(c, t.filter(near(c, h, true)), true, k)
+        list_bound_apply(k, l, a, c, t.filter(near(c, h, true)))
+        found(c, t.filter(near(c, h, true)), false, l)
+        found_lift(c, h, t, near(c, h, true), false, l)
+        found(c, List.cons(h, t), false, l)
+    }
+}
+
+/// The blue neighbourhood inherits the exclusion of a red k-clique.
+/// A blue l-clique there extends through the head.
+lemma blue_step(k: Nat, l: Nat, b: Nat, c: (Nat, Nat) -> Bool, h: Nat, t: List[Nat]) {
+    list_bound(k, l, b) and edge_symmetric(c) and List.cons(h, t).is_unique and
+    b <= t.filter(near(c, h, false)).length and not found(c, List.cons(h, t), true, k)
+    implies found(c, List.cons(h, t), false, l.suc)
+} by {
+    if list_bound(k, l, b) and edge_symmetric(c) and List.cons(h, t).is_unique and
+        b <= t.filter(near(c, h, false)).length and not found(c, List.cons(h, t), true, k) {
+        unique_implies_tail_unique(h, t)
+        t.is_unique
+        filter_preserves_unique(t, near(c, h, false))
+        t.filter(near(c, h, false)).is_unique
+        found_lift(c, h, t, near(c, h, false), true, k)
+        not found(c, t.filter(near(c, h, false)), true, k)
+        list_bound_apply(k, l, b, c, t.filter(near(c, h, false)))
+        found(c, t.filter(near(c, h, false)), false, l)
+        found_extend(c, h, t, false, l)
+        found(c, List.cons(h, t), false, l.suc)
+    }
+}
+
+/// The Ramsey recurrence on arbitrary lists of distinct vertices.
+theorem list_bound_step(k: Nat, l: Nat, a: Nat, b: Nat) {
+    list_bound(k, l.suc, a) and list_bound(k.suc, l, b) and a + b != 0 implies
+        list_bound(k.suc, l.suc, a + b)
+} by {
+    if list_bound(k, l.suc, a) and list_bound(k.suc, l, b) and a + b != 0 {
+        forall(c: (Nat, Nat) -> Bool, vs: List[Nat]) {
+            if edge_symmetric(c) and vs.is_unique and a + b <= vs.length and
+                not found(c, vs, true, k.suc) {
+                match vs {
+                    List.nil[Nat] {
+                        vs.length = 0
+                        a + b <= 0
+                        only_zero_lte_zero(a + b)
+                        false
+                    }
+                    List.cons(h, t) {
+                        List.cons(h, t).is_unique
+                        not found(c, List.cons(h, t), true, k.suc)
+                        if a <= t.filter(near(c, h, true)).length {
+                            red_step(k, l.suc, a, c, h, t)
+                            found(c, List.cons(h, t), false, l.suc)
+                        } else {
+                            List.cons(h, t).length = t.length.suc
+                            vs.length = t.length.suc
+                            a + b <= t.length.suc
+                            split_length(c, h, t)
+                            t.filter(near(c, h, true)).length + t.filter(near(c, h, false)).length = t.length
+                            other_side_large(a, b, t.filter(near(c, h, true)).length, t.filter(near(c, h, false)).length)
+                            b <= t.filter(near(c, h, false)).length
+                            blue_step(k.suc, l, b, c, h, t)
+                            found(c, List.cons(h, t), false, l.suc)
+                        }
+                        found(c, List.cons(h, t), false, l.suc)
+                        found(c, vs, false, l.suc)
+                    }
+                }
+                found(c, vs, false, l.suc)
+            }
+        }
+        list_bound_intro(k.suc, l.suc, a + b)
+        list_bound(k.suc, l.suc, a + b)
+    }
+}
+
+/// A zero red target is attained even on an empty list.
+theorem list_bound_zero_left(l: Nat, n: Nat) {
+    list_bound(0, l, n)
+} by {
+    forall(c: (Nat, Nat) -> Bool, vs: List[Nat]) {
+        found_zero(c, vs, true)
+        found(c, vs, true, 0)
+    }
+    list_bound_intro(0, l, n)
+    list_bound(0, l, n)
+}
+
+/// The empty list also witnesses a zero blue target.
+theorem list_bound_zero_right(k: Nat, n: Nat) {
+    list_bound(k, 0, n)
+} by {
+    forall(c: (Nat, Nat) -> Bool, vs: List[Nat]) {
+        found_zero(c, vs, false)
+        found(c, vs, false, 0)
+    }
+    list_bound_intro(k, 0, n)
+    list_bound(k, 0, n)
+}
+
+/// One vertex is enough if either requested clique is a singleton.
+theorem list_bound_one(k: Nat, l: Nat) {
+    k = 1 or l = 1 implies list_bound(k, l, 1)
+} by {
+    if k = 1 or l = 1 {
+        forall(c: (Nat, Nat) -> Bool, vs: List[Nat]) {
+            if edge_symmetric(c) and vs.is_unique and 1 <= vs.length and not found(c, vs, true, k) {
+                match vs {
+                    List.nil[Nat] {
+                        vs.length = 0
+                        1 <= 0
+                        only_zero_lte_zero(1)
+                        false
+                    }
+                    List.cons(h, t) {
+                        List.cons(h, t).is_unique
+                        forall(bit: Bool) {
+                            found_zero(c, t.filter(near(c, h, bit)), bit)
+                            found(c, t.filter(near(c, h, bit)), bit, 0)
+                            found_extend(c, h, t, bit, 0)
+                            found(c, List.cons(h, t), bit, Nat.0.suc)
+                            found(c, vs, bit, 1)
+                        }
+                        found(c, vs, true, 1)
+                        k != 1
+                        l = 1
+                        found(c, vs, false, 1)
+                        found(c, vs, false, l)
+                    }
+                }
+                found(c, vs, false, l)
+            }
+        }
+        list_bound_intro(k, l, 1)
+        list_bound(k, l, 1)
+    }
+}

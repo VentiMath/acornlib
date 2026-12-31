@@ -1,0 +1,119 @@
+from nat import Nat, lt_suc_right, not_lt_zero, trichotomy, alt_induction
+from data.basic.set import Set, subset_contains, subset_refl, subset_trans,
+    set_image, set_image_contains_witness, subset_contains_eq
+
+/// At each stage the chosen point leaves the pool, and no new points enter.
+define ramsey_nested(pool: Nat -> Set[Nat], f: Nat -> Nat) -> Bool {
+    forall(i: Nat) {
+        pool(i.suc).subset(pool(i)) and pool(i).contains(f(i)) and not pool(i.suc).contains(f(i))
+    }
+}
+
+/// Unpack one link in a nested sequence.
+theorem ramsey_nested_at(pool: Nat -> Set[Nat], f: Nat -> Nat, i: Nat) {
+    ramsey_nested(pool, f) implies
+        pool(i.suc).subset(pool(i)) and pool(i).contains(f(i)) and not pool(i.suc).contains(f(i))
+} by {
+    if ramsey_nested(pool, f) {
+        ramsey_nested(pool, f) = forall(k: Nat) {
+            pool(k.suc).subset(pool(k)) and pool(k).contains(f(k)) and not pool(k.suc).contains(f(k))
+        }
+    }
+}
+
+/// Every stage after i uses only points retained at stage i.
+theorem ramsey_nested_later(pool: Nat -> Set[Nat], f: Nat -> Nat, i: Nat, j: Nat) {
+    ramsey_nested(pool, f) and i < j implies pool(i.suc).contains(f(j))
+} by {
+    if ramsey_nested(pool, f) and i < j {
+        define p(k: Nat) -> Bool {
+            i < k implies pool(k).subset(pool(i.suc))
+        }
+        not_lt_zero(i)
+        p(Nat.0)
+        forall(k: Nat) {
+            if p(k) and i < k.suc {
+                lt_suc_right(i, k)
+                if i = k {
+                    subset_refl(pool(i.suc))
+                    pool(k.suc).subset(pool(i.suc))
+                } else {
+                    i < k
+                    pool(k).subset(pool(i.suc))
+                    ramsey_nested_at(pool, f, k)
+                    pool(k.suc).subset(pool(k))
+                    subset_trans(pool(k.suc), pool(k), pool(i.suc))
+                    pool(k.suc).subset(pool(i.suc))
+                }
+            }
+            p(k) implies p(k.suc)
+        }
+        p(Nat.0) and forall(k: Nat) { p(k) implies p(k.suc) }
+        alt_induction(p)
+        forall(k: Nat) { p(k) }
+        ramsey_nested_at(pool, f, j)
+        p(j)
+        pool(j).subset(pool(i.suc))
+        pool(j).contains(f(j))
+        subset_contains(pool(j), pool(i.suc), f(j))
+        pool(i.suc).contains(f(j))
+    }
+}
+
+/// A point cannot be selected twice.
+theorem ramsey_nested_injective(pool: Nat -> Set[Nat], f: Nat -> Nat) {
+    ramsey_nested(pool, f) implies forall(i: Nat, j: Nat) { f(i) = f(j) implies i = j }
+} by {
+    if ramsey_nested(pool, f) {
+        forall(i: Nat, j: Nat) {
+            trichotomy(i, j)
+            ramsey_nested_later(pool, f, i, j)
+            ramsey_nested_later(pool, f, j, i)
+            ramsey_nested_at(pool, f, i)
+            ramsey_nested_at(pool, f, j)
+            not pool(i.suc).contains(f(i))
+            not pool(j.suc).contains(f(j))
+            if i < j {
+                pool(i.suc).contains(f(j))
+                f(i) != f(j)
+            }
+            if j < i {
+                pool(j.suc).contains(f(i))
+                f(i) != f(j)
+            }
+            f(i) = f(j) implies i = j
+        }
+    }
+}
+
+/// Even after thinning the index set, the selected points lie in the original pool.
+theorem ramsey_nested_image(pool: Nat -> Set[Nat], f: Nat -> Nat, s: Set[Nat]) {
+    ramsey_nested(pool, f) implies set_image(s, f).subset(pool(Nat.0))
+} by {
+    if ramsey_nested(pool, f) {
+        forall(y: Nat) {
+            if set_image(s, f).contains(y) {
+                set_image_contains_witness(s, f, y)
+                let i: Nat satisfy { s.contains(i) and y = f(i) }
+                ramsey_nested_at(pool, f, i)
+                ramsey_nested_at(pool, f, Nat.0)
+                if i = Nat.0 {
+                    pool(i).contains(f(i))
+                    pool(Nat.0).contains(y)
+                } else {
+                    trichotomy(i, Nat.0)
+                    not_lt_zero(i)
+                    Nat.0 < i
+                    ramsey_nested_later(pool, f, Nat.0, i)
+                    pool(Nat.0.suc).contains(f(i))
+                    pool(Nat.0.suc).subset(pool(Nat.0))
+                    subset_contains(pool(Nat.0.suc), pool(Nat.0), f(i))
+                    pool(Nat.0).contains(y)
+                }
+            }
+        }
+        (forall(y: Nat) { set_image(s, f).contains(y) implies pool(Nat.0).contains(y) })
+        subset_contains_eq(set_image(s, f), pool(Nat.0))
+        set_image(s, f).subset(pool(Nat.0))
+    }
+}

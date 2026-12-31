@@ -1,0 +1,26 @@
+from nat import Nat
+from data.basic.set import Set
+from finite_set import FiniteSet
+from ramsey_edges import ramsey_coloring, ramsey_constant
+from ramsey_infinite import infinite_ramsey
+from graph import ramsey_binom_bound, ramsey_general_bound
+
+/// Freek Top 100 #31. Infinite Ramsey theorem, as in Bhavik Mehta's Lean ramsey_r.
+/// For any fixed r and finite palette, every coloring of the r-element subsets
+/// of an infinite set of natural numbers admits an infinite homogeneous subset.
+theorem top100_031_ramsey[C](palette: FiniteSet[C], m: Set[Nat], color: FiniteSet[Nat] -> C, r: Nat) {
+    m.is_infinite and ramsey_coloring(palette, m, color, r) implies
+        exists(s: Set[Nat], c: C) {
+            s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, r, c)
+        }
+} by {
+    infinite_ramsey(palette, m, color, r)
+}
+
+/// Finite two-color graph form. On C(k + l - 2, k - 1) vertices, every coloring
+/// gives a red k-clique or a blue l-clique. Empty cliques cover zero sizes.
+theorem top100_031_ramsey_bound(k: Nat, l: Nat) {
+    ramsey_binom_bound(k, l)
+} by {
+    ramsey_general_bound(k, l)
+}

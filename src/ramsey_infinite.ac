@@ -1,0 +1,119 @@
+from nat import Nat, alt_induction
+from finite_set import FiniteSet, fs_empty, finite_set_empty_contains_eq
+from data.basic.set import Set, subset_refl, subset_contains_eq
+from data.finite.finite_set_card import fs_card, fs_card_empty
+from ramsey_edges import ramsey_edge, ramsey_coloring, ramsey_color_at, ramsey_constant
+from ramsey_extract import ramsey_empty_unique
+from ramsey_step import ramsey_statement, ramsey_apply
+from ramsey_sequence import ramsey_stable, ramsey_stabilize
+from ramsey_thin import ramsey_thin
+
+/// There is just one zero-element edge, regardless of the ambient set.
+theorem ramsey_empty_edge(m: Set[Nat]) {
+    ramsey_edge(m, Nat.0, FiniteSet.empty[Nat])
+} by {
+    forall(x: Nat) {
+        finite_set_empty_contains_eq(x)
+        not FiniteSet.empty[Nat].contains(x)
+        not FiniteSet.empty[Nat].underlying_set.contains(x)
+    }
+    (forall(x: Nat) { FiniteSet.empty[Nat].underlying_set.contains(x) implies m.contains(x) })
+    subset_contains_eq(FiniteSet.empty[Nat].underlying_set, m)
+    FiniteSet.empty[Nat].underlying_set.subset(m)
+    fs_card_empty[Nat]
+}
+
+/// In the base case the whole domain is homogeneous, with the color of the empty set.
+theorem ramsey_zero[C](palette: FiniteSet[C]) {
+    ramsey_statement(palette, Nat.0)
+} by {
+    if not ramsey_statement(palette, Nat.0) {
+        ramsey_statement(palette, Nat.0) = forall(m: Set[Nat], color: FiniteSet[Nat] -> C) {
+            m.is_infinite and ramsey_coloring(palette, m, color, Nat.0) implies
+                exists(s: Set[Nat], c: C) {
+                    s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, Nat.0, c)
+                }
+        }
+        let (m: Set[Nat], color: FiniteSet[Nat] -> C) satisfy {
+            m.is_infinite and ramsey_coloring(palette, m, color, Nat.0) and
+                not exists(s: Set[Nat], c: C) {
+                    s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, Nat.0, c)
+                }
+        }
+        ramsey_empty_edge(m)
+        ramsey_color_at(palette, m, color, Nat.0, FiniteSet.empty[Nat])
+        palette.contains(color(FiniteSet.empty[Nat]))
+        forall(e: FiniteSet[Nat]) {
+            if ramsey_edge(m, Nat.0, e) {
+                fs_card(e) = Nat.0
+                ramsey_empty_unique(e)
+                e = fs_empty(Set[Nat].empty_set)
+                e = FiniteSet.empty[Nat]
+                color(e) = color(FiniteSet.empty[Nat])
+            }
+        }
+        ramsey_constant(m, color, Nat.0, color(FiniteSet.empty[Nat])) = forall(e: FiniteSet[Nat]) {
+            ramsey_edge(m, Nat.0, e) implies color(e) = color(FiniteSet.empty[Nat])
+        }
+        ramsey_constant(m, color, Nat.0, color(FiniteSet.empty[Nat]))
+        subset_refl(m)
+        exists(s: Set[Nat], c: C) {
+            s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, Nat.0, c)
+        }
+        false
+    }
+}
+
+/// First stabilize the color determined by each vertex, then keep a single infinite color class.
+theorem ramsey_successor[C](palette: FiniteSet[C], r: Nat) {
+    ramsey_statement(palette, r) implies ramsey_statement(palette, r.suc)
+} by {
+    if ramsey_statement(palette, r) {
+        if not ramsey_statement(palette, r.suc) {
+            ramsey_statement(palette, r.suc) = forall(m: Set[Nat], color: FiniteSet[Nat] -> C) {
+                m.is_infinite and ramsey_coloring(palette, m, color, r.suc) implies
+                    exists(s: Set[Nat], c: C) {
+                        s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, r.suc, c)
+                    }
+            }
+            let (m: Set[Nat], color: FiniteSet[Nat] -> C) satisfy {
+                m.is_infinite and ramsey_coloring(palette, m, color, r.suc) and
+                    not exists(s: Set[Nat], c: C) {
+                        s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, r.suc, c)
+                    }
+            }
+            ramsey_stabilize(palette, color, r, m)
+            let (pool: Nat -> Set[Nat], f: Nat -> Nat, shade: Nat -> C) satisfy {
+                pool(Nat.0) = m and ramsey_stable(palette, color, r, pool, f, shade)
+            }
+            ramsey_thin(palette, color, r, pool, f, shade)
+            let (h: Set[Nat], a: C) satisfy {
+                h.is_infinite and h.subset(pool(Nat.0)) and palette.contains(a) and ramsey_constant(h, color, r.suc, a)
+            }
+            h.subset(m)
+            exists(s: Set[Nat], c: C) {
+                s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, r.suc, c)
+            }
+            false
+        }
+    }
+}
+
+/// Infinite Ramsey theorem. The r-element subsets of an infinite set of natural numbers,
+/// colored with finitely many colors, have an infinite homogeneous subset.
+theorem infinite_ramsey[C](palette: FiniteSet[C], m: Set[Nat], color: FiniteSet[Nat] -> C, r: Nat) {
+    m.is_infinite and ramsey_coloring(palette, m, color, r) implies
+        exists(s: Set[Nat], c: C) {
+            s.is_infinite and s.subset(m) and palette.contains(c) and ramsey_constant(s, color, r, c)
+        }
+} by {
+    ramsey_zero(palette)
+    forall(k: Nat) {
+        ramsey_successor(palette, k)
+    }
+    ramsey_statement(palette, Nat.0) and forall(k: Nat) { ramsey_statement(palette, k) implies ramsey_statement(palette, k.suc) }
+    alt_induction(ramsey_statement(palette))
+    (forall(k: Nat) { ramsey_statement(palette, k) })
+    ramsey_statement(palette, r)
+    ramsey_apply(palette, r, m, color)
+}

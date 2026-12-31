@@ -1,0 +1,125 @@
+from nat import Nat, alt_induction
+from data.basic.set import Set
+from finite_set import FiniteSet
+from ramsey_step import RamseyStep, ramsey_good_step, ramsey_good_step_eq, ramsey_choose, ramsey_choose_spec, ramsey_statement
+from ramsey_edges import ramsey_coloring, ramsey_constant, ramsey_restrict, ramsey_link
+
+/// Iterate the choice function on the previous tail, starting with m.
+define ramsey_pool[C](m: Set[Nat], step: Set[Nat] -> RamseyStep[C], i: Nat) -> Set[Nat] {
+    match i {
+        Nat.zero { m }
+        Nat.suc(j) { step(ramsey_pool(m, step, j)).tail }
+    }
+}
+
+/// Each pool is infinite and still admits the original coloring.
+theorem ramsey_pool_valid[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat,
+    m: Set[Nat], step: Set[Nat] -> RamseyStep[C], i: Nat) {
+    ramsey_statement(palette, r) and m.is_infinite and ramsey_coloring(palette, m, color, r.suc) and
+        step = ramsey_choose(palette, color, r) implies
+        ramsey_good_step(palette, color, r, ramsey_pool(m, step, i), step(ramsey_pool(m, step, i)))
+} by {
+    if ramsey_statement(palette, r) and m.is_infinite and ramsey_coloring(palette, m, color, r.suc) and
+        step = ramsey_choose(palette, color, r) {
+        define p(j: Nat) -> Bool {
+            ramsey_pool(m, step, j).is_infinite and ramsey_coloring(palette, ramsey_pool(m, step, j), color, r.suc)
+        }
+        ramsey_pool(m, step, Nat.0) = m
+        p(Nat.0)
+        forall(j: Nat) {
+            if p(j) {
+                let s = ramsey_pool(m, step, j)
+                s.is_infinite
+                ramsey_coloring(palette, s, color, r.suc)
+                ramsey_choose_spec(palette, color, r, s)
+                step(s) = ramsey_choose(palette, color, r, s)
+                ramsey_good_step(palette, color, r, s, step(s))
+                ramsey_good_step_eq(palette, color, r, s, step(s))
+                step(s).tail.is_infinite
+                step(s).tail.subset(s)
+                ramsey_restrict(palette, s, color, r.suc, step(s).tail)
+                ramsey_coloring(palette, step(s).tail, color, r.suc)
+                ramsey_pool(m, step, j.suc) = step(s).tail
+                ramsey_pool(m, step, j.suc).is_infinite
+                ramsey_coloring(palette, ramsey_pool(m, step, j.suc), color, r.suc)
+                p(j.suc)
+            }
+        }
+        p(Nat.0) and forall(j: Nat) { p(j) implies p(j.suc) }
+        alt_induction(p)
+        forall(j: Nat) { p(j) }
+        p(i)
+        ramsey_pool(m, step, i).is_infinite
+        ramsey_coloring(palette, ramsey_pool(m, step, i), color, r.suc)
+        ramsey_choose_spec(palette, color, r, ramsey_pool(m, step, i))
+        step(ramsey_pool(m, step, i)) = ramsey_choose(palette, color, r, ramsey_pool(m, step, i))
+        ramsey_good_step(palette, color, r, ramsey_pool(m, step, i), step(ramsey_pool(m, step, i)))
+    }
+}
+
+/// The color attached to vertex f(i) controls every edge from it into the next pool.
+define ramsey_stable[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat,
+    pool: Nat -> Set[Nat], f: Nat -> Nat, shade: Nat -> C) -> Bool {
+    forall(i: Nat) {
+        pool(i.suc).subset(pool(i)) and pool(i).contains(f(i)) and not pool(i.suc).contains(f(i)) and
+            palette.contains(shade(i)) and ramsey_constant(pool(i.suc), ramsey_link(color, f(i)), r, shade(i))
+    }
+}
+
+/// Unpack the conditions at a given index.
+theorem ramsey_stable_at[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat,
+    pool: Nat -> Set[Nat], f: Nat -> Nat, shade: Nat -> C, i: Nat) {
+    ramsey_stable(palette, color, r, pool, f, shade) implies
+        pool(i.suc).subset(pool(i)) and pool(i).contains(f(i)) and not pool(i.suc).contains(f(i)) and
+            palette.contains(shade(i)) and ramsey_constant(pool(i.suc), ramsey_link(color, f(i)), r, shade(i))
+} by {
+    ramsey_stable(palette, color, r, pool, f, shade) = forall(j: Nat) {
+        pool(j.suc).subset(pool(j)) and pool(j).contains(f(j)) and not pool(j.suc).contains(f(j)) and
+            palette.contains(shade(j)) and ramsey_constant(pool(j.suc), ramsey_link(color, f(j)), r, shade(j))
+    }
+}
+
+/// The induction hypothesis gives a stable sequence of vertices and their colors.
+theorem ramsey_stabilize[C](palette: FiniteSet[C], color: FiniteSet[Nat] -> C, r: Nat, m: Set[Nat]) {
+    ramsey_statement(palette, r) and m.is_infinite and ramsey_coloring(palette, m, color, r.suc) implies
+        exists(pool: Nat -> Set[Nat], f: Nat -> Nat, shade: Nat -> C) {
+            pool(Nat.0) = m and ramsey_stable(palette, color, r, pool, f, shade)
+        }
+} by {
+    if ramsey_statement(palette, r) and m.is_infinite and ramsey_coloring(palette, m, color, r.suc) {
+        let step = ramsey_choose(palette, color, r)
+        let pool = ramsey_pool(m, step)
+        define f(i: Nat) -> Nat { step(pool(i)).vertex }
+        define shade(i: Nat) -> C { step(pool(i)).shade }
+        pool(Nat.0) = m
+        forall(i: Nat) {
+            pool(i) = ramsey_pool(m, step, i)
+            pool(i.suc) = step(pool(i)).tail
+            ramsey_pool_valid(palette, color, r, m, step, i)
+            ramsey_good_step(palette, color, r, pool(i), step(pool(i)))
+            ramsey_good_step_eq(palette, color, r, pool(i), step(pool(i)))
+            f(i) = step(pool(i)).vertex
+            shade(i) = step(pool(i)).shade
+            pool(i).contains(step(pool(i)).vertex)
+            step(pool(i)).tail.subset(pool(i))
+            not step(pool(i)).tail.contains(step(pool(i)).vertex)
+            palette.contains(step(pool(i)).shade)
+            ramsey_constant(step(pool(i)).tail, ramsey_link(color, step(pool(i)).vertex), r, step(pool(i)).shade)
+            pool(i.suc).subset(pool(i))
+            pool(i).contains(f(i))
+            not pool(i.suc).contains(f(i))
+            palette.contains(shade(i))
+            ramsey_constant(pool(i.suc), ramsey_link(color, f(i)), r, shade(i))
+            pool(i.suc).subset(pool(i)) and pool(i).contains(f(i)) and not pool(i.suc).contains(f(i)) and
+                palette.contains(shade(i)) and ramsey_constant(pool(i.suc), ramsey_link(color, f(i)), r, shade(i))
+        }
+        ramsey_stable(palette, color, r, pool, f, shade) = forall(i: Nat) {
+            pool(i.suc).subset(pool(i)) and pool(i).contains(f(i)) and not pool(i.suc).contains(f(i)) and
+                palette.contains(shade(i)) and ramsey_constant(pool(i.suc), ramsey_link(color, f(i)), r, shade(i))
+        }
+        ramsey_stable(palette, color, r, pool, f, shade)
+        exists(q: Nat -> Set[Nat], g: Nat -> Nat, h: Nat -> C) {
+            q(Nat.0) = m and ramsey_stable(palette, color, r, q, g, h)
+        }
+    }
+}

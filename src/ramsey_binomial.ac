@@ -1,0 +1,157 @@
+// Pascal's identity solves the two-colour recurrence on arbitrary vertex lists.
+
+from nat import Nat, add_zero_left, add_zero_right, add_suc_left, add_imp_sub,
+    suc_sub_one, zero_or_suc, lt_add_suc, lt_not_ref
+from combinatorics import binom, choose_zero, choose_n, pascal_suc_unbounded, binom_pos
+from ramsey_finite import list_bound, list_bound_one, list_bound_zero_left,
+    list_bound_zero_right, list_bound_step
+
+numerals Nat
+
+/// The estimate at positive clique sizes, indexed by their predecessors.
+define estimate(k: Nat, l: Nat) -> Bool {
+    list_bound(k.suc, l.suc, (k + l).binom(k))
+}
+
+/// The left edge of Pascal's triangle corresponds to a singleton red target.
+lemma left_edge(l: Nat) {
+    estimate(0, l)
+} by {
+    add_zero_left(l)
+    choose_zero(l)
+    (0 + l).binom(0) = 1
+    list_bound_one(1, l.suc)
+    list_bound(1, l.suc, 1)
+    list_bound(Nat.0.suc, l.suc, (0 + l).binom(0))
+    estimate(0, l)
+}
+
+/// The right edge corresponds to a singleton blue target.
+lemma right_edge(k: Nat) {
+    estimate(k, 0)
+} by {
+    add_zero_right(k)
+    choose_n(k)
+    (k + 0).binom(k) = 1
+    list_bound_one(k.suc, 1)
+    list_bound(k.suc, 1, 1)
+    list_bound(k.suc, Nat.0.suc, (k + 0).binom(k))
+    estimate(k, 0)
+}
+
+/// The coefficients immediately above an interior entry give the two
+/// neighbourhood thresholds in the Ramsey recurrence.
+lemma estimate_step(k: Nat, l: Nat) {
+    estimate(k, l.suc) and estimate(k.suc, l) implies estimate(k.suc, l.suc)
+} by {
+    if estimate(k, l.suc) and estimate(k.suc, l) {
+        list_bound(k.suc, l.suc.suc, (k + l.suc).binom(k))
+        list_bound(k.suc.suc, l.suc, (k.suc + l).binom(k.suc))
+        add_suc_left(k, l)
+        k.suc + l = k + l.suc
+        list_bound(k.suc.suc, l.suc, (k + l.suc).binom(k.suc))
+        add_suc_left(k, l.suc)
+        k.suc + l.suc = (k + l.suc).suc
+        pascal_suc_unbounded(k + l.suc, k)
+        (k.suc + l.suc).binom(k.suc) = (k + l.suc).binom(k) + (k + l.suc).binom(k.suc)
+        lt_add_suc(k.suc, l)
+        k.suc < k.suc + l.suc
+        k.suc <= k.suc + l.suc
+        binom_pos(k.suc + l.suc, k.suc)
+        0 < (k.suc + l.suc).binom(k.suc)
+        lt_not_ref(0)
+        (k.suc + l.suc).binom(k.suc) != 0
+        (k + l.suc).binom(k) + (k + l.suc).binom(k.suc) != 0
+        list_bound_step(k.suc, l.suc, (k + l.suc).binom(k), (k + l.suc).binom(k.suc))
+        list_bound(k.suc.suc, l.suc.suc, (k + l.suc).binom(k) + (k + l.suc).binom(k.suc))
+        list_bound(k.suc.suc, l.suc.suc, (k.suc + l.suc).binom(k.suc))
+        estimate(k.suc, l.suc)
+    }
+}
+
+/// Fix the red target and range over all positive blue targets.
+define estimate_row(k: Nat) -> Bool {
+    forall(l: Nat) { estimate(k, l) }
+}
+
+lemma row_apply(k: Nat, l: Nat) {
+    estimate_row(k) implies estimate(k, l)
+} by {
+    estimate_row(k) = forall(j: Nat) { estimate(k, j) }
+}
+
+lemma row_step(k: Nat) {
+    estimate_row(k) implies estimate_row(k.suc)
+} by {
+    if estimate_row(k) {
+        right_edge(k.suc)
+        estimate(k.suc, 0)
+        forall(l: Nat) {
+            if estimate(k.suc, l) {
+                row_apply(k, l.suc)
+                estimate(k, l.suc)
+                estimate_step(k, l)
+                estimate(k.suc, l.suc)
+            }
+        }
+        forall(l: Nat) { estimate(k.suc, l) implies estimate(k.suc, l.suc) }
+        estimate(k.suc, 0) and forall(l: Nat) { estimate(k.suc, l) implies estimate(k.suc, l.suc) }
+        Nat.induction(estimate(k.suc))
+        forall(l: Nat) { estimate(k.suc, l) }
+        estimate_row(k.suc)
+    }
+}
+
+/// Induction over red targets, with the inner induction over blue targets.
+theorem estimate_all(k: Nat, l: Nat) {
+    estimate(k, l)
+} by {
+    forall(j: Nat) {
+        left_edge(j)
+        estimate(0, j)
+    }
+    estimate_row(0)
+    forall(i: Nat) { estimate_row(i) implies estimate_row(i.suc) }
+    estimate_row(0) and forall(i: Nat) { estimate_row(i) implies estimate_row(i.suc) }
+    Nat.induction(estimate_row)
+    forall(i: Nat) { estimate_row(i) }
+    estimate_row(k)
+    row_apply(k, l)
+}
+
+/// Every sufficiently long list of distinct vertices contains a red k-clique
+/// or a blue l-clique. A target of zero is witnessed by the empty list.
+theorem binomial_list_bound(k: Nat, l: Nat) {
+    list_bound(k, l, (k + l - 2).binom(k - 1))
+} by {
+    if k = 0 or l = 0 {
+        if k = 0 {
+            list_bound_zero_left(l, (k + l - 2).binom(k - 1))
+            list_bound(k, l, (k + l - 2).binom(k - 1))
+        } else {
+            l = 0
+            list_bound_zero_right(k, (k + l - 2).binom(k - 1))
+            list_bound(k, l, (k + l - 2).binom(k - 1))
+        }
+        list_bound(k, l, (k + l - 2).binom(k - 1))
+    } else {
+        zero_or_suc(k)
+        let (a: Nat) satisfy { k = a.suc }
+        zero_or_suc(l)
+        let (b: Nat) satisfy { l = b.suc }
+        estimate_all(a, b)
+        estimate(a, b)
+        list_bound(a.suc, b.suc, (a + b).binom(a))
+        add_suc_left(a, b)
+        a.suc + b.suc = (a + b).suc.suc
+        (a + b) + 2 = (a + b).suc.suc
+        (a + b) + 2 = k + l
+        add_imp_sub(a + b, 2, k + l)
+        k + l - 2 = a + b
+        suc_sub_one(a)
+        k - 1 = a
+        (k + l - 2).binom(k - 1) = (a + b).binom(a)
+        list_bound(k, l, (a + b).binom(a))
+        list_bound(k, l, (k + l - 2).binom(k - 1))
+    }
+}
