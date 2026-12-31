@@ -1,0 +1,32 @@
+{"goal":"pi_over_two.sin = Real.1","p":[]}
+{"goal":"Real.1 * Real.1 = Real.1","p":[{"c":"function(x0: Real) { Real.1 * x0 = x0 }(Real.1)"}]}
+{"goal":"Real.1 * (Real.1 / Real.1) = Real.1","p":[]}
+{"goal":"Real.1 / Real.1 = Real.1","p":[{"c":"function(x0: Real) { x0 / Real.1 = x0 }(Real.1)"}]}
+{"goal":"basel_csc(pi_over_two) = Real.1","p":[{"c":"function(x0: Real) { Real.1 / (x0.sin * x0.sin) = basel_csc(x0) }(pi_over_two)"}]}
+{"goal":"basel_end","p":[]}
+{"goal":"x.sin * x.sin + x.cos * x.cos = Real.1","p":[]}
+{"goal":"basel_circle","p":[]}
+{"goal":"x.cos * x.sin = x.sin * x.cos","p":[{"c":"function(x0: Real, x1: Real) { x0 * x1 = x1 * x0 }(x.cos, x.sin)"}]}
+{"goal":"(x + x).sin = x.sin * x.cos + x.sin * x.cos","p":[]}
+{"goal":"(x + x).sin = two * (x.sin * x.cos)","p":[]}
+{"goal":"(x + x).sin * (x + x).sin = two * two * (x.sin * x.sin * (x.cos * x.cos))","p":[]}
+{"goal":"basel_double_sine","p":[]}
+{"goal":"x.sin > Real.0","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"Real.0 < x and x < pi_over_two"},{"r":"br","c":"x < pi_over_two","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}
+{"goal":"x.cos > Real.0","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"Real.0 < x and x < pi_over_two"},{"r":"br","c":"x < pi_over_two","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}
+{"goal":"x.sin != Real.0","p":[{"c":"function(x0: Real) { not x0 > Real.0 or x0.is_positive }(x.sin)"}]}
+{"goal":"x.cos != Real.0","p":[{"c":"Real.0 < x and x < pi_over_two"},{"r":"br","c":"Real.0 < x","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"x < pi_over_two","f":[0],"k":"pos_and_right","i":0},{"c":"function(x0: Real) { not Real.0 < x0 or not x0 < pi_over_two or x0.cos != Real.0 }(x)"}]}
+{"goal":"a != Real.0","p":[]}
+{"goal":"b != Real.0","p":[]}
+{"goal":"a + b = Real.1","p":[]}
+{"goal":"Real.1 / a + Real.1 / b = Real.1 / (a * b)","p":[]}
+{"goal":"(pi_over_two - x).sin = x.cos","p":[]}
+{"goal":"basel_csc(pi_over_two - x) = Real.1 / b","p":[{"c":"function(x0: Real) { Real.1 / (x0.sin * x0.sin) = basel_csc(x0) }(pi_over_two - x)"}]}
+{"goal":"basel_csc(x) + basel_csc(pi_over_two - x) = Real.1 / (a * b)","p":[{"c":"function(x0: Real) { Real.1 / (x0.sin * x0.sin) = basel_csc(x0) }(x)"}]}
+{"goal":"a * b != Real.0","p":[]}
+{"goal":"two * two != Real.0","p":[]}
+{"goal":"two * two * (Real.1 / (two * two * (a * b))) = Real.1 / (a * b)","p":[]}
+{"goal":"(x + x).sin * (x + x).sin = two * two * (a * b)","p":[]}
+{"goal":"basel_csc(x + x) = Real.1 / (two * two * (a * b))","p":[{"c":"function(x0: Real) { Real.1 / (x0.sin * x0.sin) = basel_csc(x0) }(x + x)"}]}
+{"goal":"two * two * basel_csc(x + x) = Real.1 / (a * b)","p":[]}
+{"goal":"basel_csc(x) + basel_csc(pi_over_two - x) = two * two * basel_csc(x + x)","p":[]}
+{"goal":"basel_pair","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"Real.0 < x and x < pi_over_two"},{"r":"br","c":"x < pi_over_two","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}

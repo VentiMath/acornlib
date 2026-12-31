@@ -1,0 +1,102 @@
+from real.real_base import Real, add_comm, gt_zero_imp_pos, pos_gt_zero
+from real.real_ring import real_mul_comm, mul_assoc, mul_one_left, mul_one_right, mul_distrib_left, mul_distrib_right, mul_pos_pos
+from real.real_field import mul_div_cancel, mul_left_cancel, real_no_zero_divisors
+from real.exp import two
+
+/// Exchange the middle factors in a product.
+theorem basel_swap(a: Real, b: Real, c: Real, d: Real) {
+    (a * b) * (c * d) = (a * c) * (b * d)
+} by {
+    mul_assoc(a, b, c * d)
+    mul_assoc(b, c, d)
+    mul_assoc(c, b, d)
+    b * (c * d) = c * (b * d)
+    mul_assoc(a, c, b * d)
+    (a * b) * (c * d) = (a * c) * (b * d)
+}
+
+theorem basel_square(a: Real, b: Real) {
+    (a * b) * (a * b) = (a * a) * (b * b)
+} by {
+    basel_swap(a, b, a, b)
+}
+
+theorem basel_double(x: Real) {
+    two * x = x + x
+} by {
+    two = Real.1 + Real.1
+    mul_distrib_left(Real.1, Real.1, x)
+    Real.1 * x = x
+    two * x = x + x
+}
+
+theorem basel_product_pos(a: Real, b: Real) {
+    Real.0 < a and Real.0 < b implies Real.0 < a * b
+} by {
+    gt_zero_imp_pos(a)
+    gt_zero_imp_pos(b)
+    a.is_positive
+    b.is_positive
+    mul_pos_pos(a, b)
+    (a * b).is_positive
+    pos_gt_zero(a * b)
+    Real.0 < a * b
+}
+
+theorem basel_cancel(c: Real, a: Real, b: Real) {
+    c != Real.0 and c * a = c * b implies a = b
+} by {
+    mul_left_cancel(c * a, c, a)
+    (c * a) / c = a
+    mul_left_cancel(c * a, c, b)
+    (c * a) / c = b
+    a = b
+}
+
+/// Cancel an inverse in a product with two factors.
+theorem basel_cancel_one(a: Real, b: Real) {
+    b != Real.0 implies (a * b) * (Real.1 / b) = a
+} by {
+    mul_div_cancel(Real.1, b)
+    b * (Real.1 / b) = Real.1
+    mul_assoc(a, b, Real.1 / b)
+    (a * b) * (Real.1 / b) = a * Real.1
+    a * Real.1 = a
+    (a * b) * (Real.1 / b) = a
+}
+
+/// Inverses of complementary nonzero numbers sum to the inverse of their product.
+theorem basel_recip_add(a: Real, b: Real) {
+    a != Real.0 and b != Real.0 and a + b = Real.1 implies
+        Real.1 / a + Real.1 / b = Real.1 / (a * b)
+} by {
+    a != Real.0
+    b != Real.0
+    real_no_zero_divisors(a, b)
+    a * b != Real.0
+    basel_cancel_one(a, b)
+    basel_cancel_one(b, a)
+    (a * b) * (Real.1 / b) = a
+    (a * b) * (Real.1 / a) = b
+    mul_distrib_right(a * b, Real.1 / a, Real.1 / b)
+    (a * b) * (Real.1 / a + Real.1 / b) = b + a
+    (a * b) * (Real.1 / a + Real.1 / b) = Real.1
+    mul_left_cancel(Real.1, a * b, Real.1 / a + Real.1 / b)
+    Real.1 / a + Real.1 / b = Real.1 / (a * b)
+}
+
+theorem basel_scale_recip(a: Real, b: Real) {
+    a != Real.0 and b != Real.0 implies a * (Real.1 / (a * b)) = Real.1 / b
+} by {
+    a != Real.0
+    b != Real.0
+    real_no_zero_divisors(a, b)
+    a * b != Real.0
+    mul_div_cancel(Real.1, a * b)
+    (a * b) * (Real.1 / (a * b)) = Real.1
+    b * a = a * b
+    mul_assoc(b, a, Real.1 / (a * b))
+    b * (a * (Real.1 / (a * b))) = Real.1
+    mul_left_cancel(Real.1, b, a * (Real.1 / (a * b)))
+    a * (Real.1 / (a * b)) = Real.1 / b
+}

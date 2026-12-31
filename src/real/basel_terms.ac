@@ -1,0 +1,109 @@
+from nat import Nat, from_nat
+from list import partial
+from real.real_base import Real
+from real.real_ring import mul_distrib_right, mul_one_right, real_mul_comm
+from real.real_field import mul_le_mul_pos_left
+from real.harmonic import from_nat_suc_pos_real
+from real.pi import pi_over_two
+from real.zeta_values import zeta2_term
+from real.basel_algebra import basel_product_pos, basel_scale_recip, basel_square
+from real.basel_pair import basel_csc
+from real.basel_squeeze import basel_squeeze
+from real.basel_grid import basel_grid, basel_grid_le
+from real.basel_sum import basel_sum
+
+lemma basel_rescale(i: Real, h: Real) {
+    Real.0 < i and Real.0 < h implies
+        (h * h) * (Real.1 / ((i * h) * (i * h))) = Real.1 / (i * i)
+} by {
+    basel_product_pos(i, i)
+    basel_product_pos(h, h)
+    Real.0 < i * i
+    Real.0 < h * h
+    i * i != Real.0
+    h * h != Real.0
+    basel_square(i, h)
+    real_mul_comm(i * i, h * h)
+    (i * h) * (i * h) = (h * h) * (i * i)
+    basel_scale_recip(h * h, i * i)
+    (h * h) * (Real.1 / ((h * h) * (i * i))) = Real.1 / (i * i)
+}
+
+/// The scaled squared cosecant at ih exceeds 1/i² by at most h².
+lemma basel_term_bounds(i: Real, h: Real) {
+    Real.0 < i and Real.0 < h and i * h <= pi_over_two implies
+        Real.1 / (i * i) <= (h * h) * basel_csc(i * h) and
+        (h * h) * basel_csc(i * h) <= Real.1 / (i * i) + h * h
+} by {
+    Real.0 < i
+    Real.0 < h
+    let d = h * h
+    let x = i * h
+    basel_product_pos(h, h)
+    d > Real.0
+    basel_product_pos(i, h)
+    Real.0 < x
+    x <= pi_over_two
+    basel_squeeze(x)
+    let u = Real.1 / (x * x)
+    u <= basel_csc(x)
+    basel_csc(x) <= u + Real.1
+    mul_le_mul_pos_left(u, basel_csc(x), d)
+    d * u <= d * basel_csc(x)
+    mul_le_mul_pos_left(basel_csc(x), u + Real.1, d)
+    d * basel_csc(x) <= d * (u + Real.1)
+    mul_distrib_right(d, u, Real.1)
+    d * Real.1 = d
+    d * (u + Real.1) = d * u + d
+    basel_rescale(i, h)
+    (h * h) * (Real.1 / ((i * h) * (i * h))) = Real.1 / (i * i)
+    u = Real.1 / ((i * h) * (i * h))
+    d * u = Real.1 / (i * i)
+    Real.1 / (i * i) <= d * basel_csc(x)
+    d * basel_csc(x) <= Real.1 / (i * i) + d
+}
+
+lemma basel_index_bounds(n: Nat, h: Real, k: Nat) {
+    Real.0 < h and from_nat[Real](n) * h = pi_over_two and k < n implies
+        zeta2_term(k) <= (h * h) * basel_grid(h, k) and
+        (h * h) * basel_grid(h, k) <= zeta2_term(k) + h * h
+} by {
+    Real.0 < h
+    from_nat[Real](n) * h = pi_over_two
+    k < n
+    let i = from_nat[Real](k.suc)
+    from_nat_suc_pos_real(k)
+    Real.0 < i
+    basel_grid_le(n, h, k)
+    i * h <= pi_over_two
+    basel_term_bounds(i, h)
+    Real.1 / (i * i) <= (h * h) * basel_csc(i * h)
+    (h * h) * basel_csc(i * h) <= Real.1 / (i * i) + h * h
+    zeta2_term(k) = Real.1 / (i * i)
+    basel_grid(h, k) = basel_csc(i * h)
+    zeta2_term(k) <= (h * h) * basel_grid(h, k)
+    (h * h) * basel_grid(h, k) <= zeta2_term(k) + h * h
+    zeta2_term(k) <= (h * h) * basel_grid(h, k) and
+        (h * h) * basel_grid(h, k) <= zeta2_term(k) + h * h
+}
+
+/// For the first n terms the total error is at most n h².
+theorem basel_terms(n: Nat, h: Real) {
+    Real.0 < h and from_nat[Real](n) * h = pi_over_two implies
+        partial(zeta2_term, n) <= (h * h) * partial(basel_grid(h), n) and
+        (h * h) * partial(basel_grid(h), n) <= partial(zeta2_term, n) + from_nat[Real](n) * (h * h)
+} by {
+    Real.0 < h
+    from_nat[Real](n) * h = pi_over_two
+    forall(k: Nat) {
+        if k < n {
+            Real.0 < h and from_nat[Real](n) * h = pi_over_two and k < n
+            basel_index_bounds(n, h, k)
+            zeta2_term(k) <= (h * h) * basel_grid(h, k) and
+                (h * h) * basel_grid(h, k) <= zeta2_term(k) + h * h
+        }
+    }
+    basel_sum(zeta2_term, basel_grid(h), h * h, n)
+    partial(zeta2_term, n) <= (h * h) * partial(basel_grid(h), n)
+    (h * h) * partial(basel_grid(h), n) <= partial(zeta2_term, n) + from_nat[Real](n) * (h * h)
+}

@@ -1,0 +1,132 @@
+// A squeeze argument for the Basel sum. Only an unbounded family of
+// approximations is needed because the full sequence already converges.
+
+from nat import Nat, from_nat, nat_lte_join_left, nat_lte_join_right, lte_and_lt, not_lt_zero
+from real.real_base import Real, lt_trans, lte_lt_trans, pos_gt_zero, lt_add_left, sum_bounds_imp_close, close_comm
+from real.real_field import div_lt_mul_pos, div_mul_cancel_left
+from real.real_ring import real_mul_comm
+from real.exp import div_lt_div_pos
+from real.exp_log_limits import seq_tends_to_infinity, from_nat_seq_tends_to_infinity
+from real.finite_product_mean import from_nat_real_pos_of_ne_zero
+from real.real_seq import converges_to, tail_bound, tail_bound_implies_is_close, is_close_triangle, eps_lt_half, neq_imp_abs_diff_pos
+
+numerals Nat
+numerals Real
+
+lemma basel_small_error(c: Real, e: Real, x: Real) {
+    e.is_positive and x > Real.0 and c / e < x implies c / x < e
+} by {
+    pos_gt_zero(e)
+    e > Real.0
+    div_lt_mul_pos(c, e, x)
+    c < e * x
+    real_mul_comm(e, x)
+    c < x * e
+    div_lt_div_pos(c, x * e, x)
+    c / x < (x * e) / x
+    x != Real.0
+    div_mul_cancel_left(x, e)
+    (x * e) / x = e
+}
+
+lemma basel_close_of_bounds(p: Real, l: Real, h: Real, e: Real) {
+    p <= l + h and l <= p + h and h < e implies l.is_close(p, e)
+} by {
+    lt_add_left(h, e, l)
+    l + h < l + e
+    lte_lt_trans(p, l + h, l + e)
+    p < l + e
+    lt_add_left(h, e, p)
+    p + h < p + e
+    lte_lt_trans(l, p + h, p + e)
+    l < p + e
+    sum_bounds_imp_close(l, p, e)
+}
+
+lemma basel_nat_threshold(x: Real) {
+    exists(t: Nat) {
+        forall(n: Nat) { t <= n implies x < from_nat[Real](n) }
+    }
+} by {
+    from_nat_seq_tends_to_infinity
+    seq_tends_to_infinity(from_nat[Real]) = forall(b: Real) {
+        exists(t: Nat) {
+            forall(n: Nat) { t <= n implies b < from_nat[Real](n) }
+        }
+    }
+    forall(b: Real) {
+        exists(t: Nat) {
+            forall(n: Nat) { t <= n implies b < from_nat[Real](n) }
+        }
+    }
+}
+
+/// A convergent sequence that comes within c/n of l at arbitrarily large
+/// indices must converge to l. In the Basel sum these indices need not
+/// include every partial sum.
+theorem basel_limit(a: Nat -> Real, r: Real, l: Real, c: Real) {
+    converges_to(a, r) and (forall(b: Nat) {
+        exists(n: Nat) {
+            b < n and a(n) <= l + c / from_nat[Real](n)
+            and l <= a(n) + c / from_nat[Real](n)
+        }
+    }) implies converges_to(a, l)
+} by {
+    if r != l {
+        // Choose a radius small enough that the two neighborhoods are disjoint.
+        neq_imp_abs_diff_pos(r, l)
+        (r - l).abs.is_positive
+        eps_lt_half((r - l).abs)
+        let e: Real satisfy { e.is_positive and e + e < (r - l).abs }
+
+        // The tail lies within e of r, and eventually the error is below e.
+        converges_to(a, r) = forall(d: Real) {
+            d.is_positive implies exists(k: Nat) { tail_bound(a, r, k, d) }
+        }
+        exists(k: Nat) { tail_bound(a, r, k, e) }
+        let u: Nat satisfy { tail_bound(a, r, u, e) }
+        basel_nat_threshold(c / e)
+        let t: Nat satisfy {
+            forall(n: Nat) { t <= n implies c / e < from_nat[Real](n) }
+        }
+
+        // One approximation beyond both thresholds would lie in both neighborhoods.
+        let b = u.join(t)
+        let n: Nat satisfy {
+            b < n and a(n) <= l + c / from_nat[Real](n)
+            and l <= a(n) + c / from_nat[Real](n)
+        }
+        nat_lte_join_left(u, t)
+        u <= b
+        lte_and_lt(u, b, n)
+        u < n
+        u <= n
+        tail_bound_implies_is_close(a, r, u, e, n)
+        a(n).is_close(r, e)
+        close_comm(a(n), r, e)
+        r.is_close(a(n), e)
+
+        nat_lte_join_right(u, t)
+        t <= b
+        lte_and_lt(t, b, n)
+        t < n
+        t <= n
+        c / e < from_nat[Real](n)
+        not_lt_zero(t)
+        n != Nat.0
+        from_nat_real_pos_of_ne_zero(n)
+        from_nat[Real](n) > Real.0
+        basel_small_error(c, e, from_nat[Real](n))
+        c / from_nat[Real](n) < e
+        basel_close_of_bounds(a(n), l, c / from_nat[Real](n), e)
+        l.is_close(a(n), e)
+
+        is_close_triangle(r, l, a(n), e, e)
+        r.is_close(l, e + e)
+        (r - l).abs < e + e
+        lt_trans((r - l).abs, e + e, (r - l).abs)
+        (r - l).abs < (r - l).abs
+        false
+    }
+    r = l
+}

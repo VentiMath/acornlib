@@ -1,0 +1,47 @@
+from nat import Nat, from_nat
+from list import partial
+from real import Real, pi, basel_cutoff, converges_to, tail_bound
+
+lemma basel_cutoff_spec(eps: Real) {
+    eps.is_positive implies tail_bound(partial(function(k: Nat) {
+        Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+    }), pi * pi / from_nat[Real](Nat.6), basel_cutoff(eps), eps)
+}
+
+lemma basel_tail(eps: Real) {
+    eps.is_positive implies exists(m: Nat) {
+        tail_bound(partial(function(k: Nat) {
+            Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+        }), pi * pi / from_nat[Real](Nat.6), m, eps)
+    }
+} by {
+    basel_cutoff_spec(eps)
+    tail_bound(partial(function(k: Nat) {
+        Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+    }), pi * pi / from_nat[Real](Nat.6), basel_cutoff(eps), eps)
+}
+
+lemma basel_convergence(q: Nat -> Real, l: Real) {
+    (forall(e: Real) { e.is_positive implies exists(m: Nat) { tail_bound(q, l, m, e) } })
+    implies converges_to(q, l)
+} by {
+    converges_to(q, l) = forall(e: Real) {
+        e.is_positive implies exists(m: Nat) { tail_bound(q, l, m, e) }
+    }
+}
+
+/// Freek Top 100 #14. Euler's Basel sum of reciprocal squares is π²/6.
+/// The first term corresponds to k = 0 and has denominator 1.
+/// The corresponding theorem in Lean is hasSum_zeta_two.
+theorem top100_014_basel {
+    converges_to(partial(function(k: Nat) {
+        Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+    }), pi * pi / from_nat[Real](Nat.6))
+} by {
+    forall(eps: Real) {
+        basel_tail(eps)
+    }
+    basel_convergence(partial(function(k: Nat) {
+        Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+    }), pi * pi / from_nat[Real](Nat.6))
+}

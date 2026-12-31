@@ -35,7 +35,7 @@ from number_theory import count_coprime_to, is_perfect
 from power_sums import positive_power_sum, faulhaber_form
 from pair import Pair
 from rat import Rat
-from real import Real, converges_to
+from real import Real, converges_to, pi
 from data.basic.functions import compose
 from real import finite_dot, finite_square_sum
 from real import harmonic
@@ -80,6 +80,15 @@ theorem top100_011_infinitude_of_primes(n: Nat) {
     exists(p: Nat) {
         n < p and p.is_prime
     }
+}
+
+/// Freek Top 100 #14. Euler's Basel sum of reciprocal squares is π²/6.
+/// The first term corresponds to k = 0 and has denominator 1.
+/// The corresponding theorem in Lean is hasSum_zeta_two.
+theorem top100_014_basel {
+    converges_to(partial(function(k: Nat) {
+        Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+    }), pi * pi / from_nat[Real](Nat.6))
 }
 
 /// Freek Top 100 #23. The integer solutions of x² + y² = z² are precisely

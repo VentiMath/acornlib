@@ -1,0 +1,35 @@
+{"goal":"Nat.2 + Nat.1 = Nat.3","p":[]}
+{"goal":"from_nat[Real](Nat.3) = two + Real.1","p":[]}
+{"goal":"three = two + Real.1","p":[]}
+{"goal":"from_nat[Real](Nat.3) = three","p":[]}
+{"goal":"from_nat[Real](Nat.6) = three * two","p":[]}
+{"goal":"basel_six","p":[]}
+{"goal":"from_nat[Real](Nat.6) > Real.0","p":[]}
+{"goal":"from_nat[Real](Nat.6) != Real.0","p":[{"c":"function(x0: Real) { not x0 > Real.0 or x0.is_positive }(from_nat[Real](Nat.6))"}]}
+{"goal":"from_nat[Real](Nat.6) * l = pi * pi","p":[]}
+{"goal":"two * three * l = pi * pi","p":[]}
+{"goal":"two * (three * l) = pi * pi","p":[]}
+{"goal":"pi = two * pi_over_two","p":[]}
+{"goal":"pi * pi = two * two * (pi_over_two * pi_over_two)","p":[]}
+{"goal":"two * (three * l) = two * (two * (pi_over_two * pi_over_two))","p":[]}
+{"goal":"three * l = two * (pi_over_two * pi_over_two)","p":[]}
+{"goal":"basel_target","p":[]}
+{"goal":"three * (d * s) = d * (three * s)","p":[]}
+{"goal":"three * (d * s) = d * (two * (t * t) + Real.1)","p":[{"c":"three * d * s = three * (d * s)"},{"c":"d * three = three * d"},{"c":"d * (three * s) = d * three * s"},{"c":"d * (two * (t * t) + Real.1) != three * (d * s)"},{"c":"t * h = pi_over_two and three * s = two * (t * t) + Real.1"},{"r":"br","c":"two * (t * t) + Real.1 = three * s","f":[4],"k":"pos_and_right","i":0}]}
+{"goal":"d * Real.1 = d","p":[{"c":"function(x0: Real) { x0 * Real.1 = x0 }(d)"}]}
+{"goal":"three * (d * s) = d * (two * (t * t)) + d","p":[]}
+{"goal":"d * (two * (t * t)) = two * (t * t * d)","p":[]}
+{"goal":"t * t * d = pi_over_two * pi_over_two","p":[{"c":"h * h = d"},{"c":"t * h * (t * h) = t * t * (h * h)"},{"c":"t * t * d != pi_over_two * pi_over_two"},{"c":"t * h = pi_over_two and three * s = two * (t * t) + Real.1"},{"r":"br","c":"t * h = pi_over_two","f":[3],"k":"pos_and_left","i":0}]}
+{"goal":"three * (d * s) = two * (pi_over_two * pi_over_two) + d","p":[]}
+{"goal":"three * (d * s) = three * (pi * pi / from_nat[Real](Nat.6)) + d","p":[]}
+{"goal":"basel_scale_identity","p":[]}
+{"goal":"three = Real.1 + two","p":[{"c":"function(x0: Real, x1: Real) { x0 + x1 = x1 + x0 }(Real.1, two)"}]}
+{"goal":"Real.1 < three","p":[]}
+{"goal":"Real.1 <= three","p":[]}
+{"goal":"Real.0 < h * h","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"Real.0 < h and t * h = pi_over_two and three * s = two * (t * t) + Real.1"},{"r":"br","c":"Real.0 < h and t * h = pi_over_two","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < h","f":[2],"k":"pos_and_left","i":0}]}
+{"goal":"three * w = three * l + h * h","p":[{"c":"Real.0 < h and t * h = pi_over_two and three * s = two * (t * t) + Real.1"},{"r":"br","c":"two * (t * t) + Real.1 = three * s","f":[0],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[0]}]}
+{"goal":"Real.1 <= three and Real.0 < h * h and three * w = three * l + h * h","p":[]}
+{"goal":"l <= w","p":[{"c":"three * l + h * h != three * w or not Real.0 < h * h or not Real.1 <= three or (l <= w and w <= l + h * h)"},{"r":"br","c":"three * l + h * h != three * w or not Real.0 < h * h or not Real.1 <= three or l <= w","f":[0],"k":"pos_and_left","i":3}]}
+{"goal":"w <= l + h * h","p":[{"c":"three * l + h * h != three * w or not Real.0 < h * h or not Real.1 <= three or (l <= w and w <= l + h * h)"},{"r":"br","c":"three * l + h * h != three * w or not Real.0 < h * h or not Real.1 <= three or w <= l + h * h","f":[0],"k":"pos_and_right","i":3}]}
+{"goal":"l <= w and w <= l + h * h","p":[]}
+{"goal":"basel_scale","p":[]}

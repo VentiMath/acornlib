@@ -1,0 +1,123 @@
+// Euler's Basel sum by doubling a uniform grid in the first quadrant.
+// The exact grid identity and the termwise estimate give a common error
+// bound. The convergence of the full series then identifies its value.
+
+from nat import Nat, from_nat, not_lt_zero, pos_of_ne_zero
+from list import partial
+from real.real_base import Real
+from real.real_ring import limit, converges_to
+from real.real_seq import tail_bound
+from real.pi import pi, pi_over_two
+from real.exp import two, three
+from real.zeta_values import zeta2_term, zeta2_converges_to_limit
+from real.basel_grid import basel_grid
+from real.basel_exact import basel_exact
+from real.basel_terms import basel_terms
+from real.basel_scale import basel_scale
+from real.basel_bounds import basel_bounds
+from real.basel_limit import basel_limit
+
+lemma basel_approximation(b: Nat) {
+    exists(n: Nat) {
+        b < n and
+        partial(zeta2_term, n) <= pi * pi / from_nat[Real](Nat.6) + (pi_over_two * pi_over_two) / from_nat[Real](n) and
+        pi * pi / from_nat[Real](Nat.6) <= partial(zeta2_term, n) + (pi_over_two * pi_over_two) / from_nat[Real](n)
+    }
+} by {
+    basel_exact(b)
+    let (n: Nat, h: Real) satisfy {
+        b < n and Real.0 < h and from_nat[Real](n) * h = pi_over_two and
+        three * partial(basel_grid(h), n) = two * (from_nat[Real](n) * from_nat[Real](n)) + Real.1
+    }
+    b < n
+    not_lt_zero(b)
+    n != Nat.0
+    pos_of_ne_zero(n)
+    Nat.0 < n
+    Real.0 < h
+    let t = from_nat[Real](n)
+    let g = partial(basel_grid(h), n)
+    let w = (h * h) * g
+    let s = partial(zeta2_term, n)
+    let l = pi * pi / from_nat[Real](Nat.6)
+    t * h = pi_over_two
+    three * g = two * (t * t) + Real.1
+    basel_terms(n, h)
+    s <= w
+    w <= s + t * (h * h)
+    basel_scale(t, h, g)
+    l <= w
+    w <= l + h * h
+    from_nat[Real](n) * h = pi_over_two
+    w <= s + from_nat[Real](n) * (h * h)
+    Nat.0 < n and Real.0 < h and from_nat[Real](n) * h = pi_over_two and
+        s <= w and w <= s + from_nat[Real](n) * (h * h) and l <= w and w <= l + h * h
+    basel_bounds(n, h, pi_over_two, s, w, l)
+    s <= l + (pi_over_two * pi_over_two) / from_nat[Real](n)
+    l <= s + (pi_over_two * pi_over_two) / from_nat[Real](n)
+    partial(zeta2_term, n) <= pi * pi / from_nat[Real](Nat.6) + (pi_over_two * pi_over_two) / from_nat[Real](n)
+    pi * pi / from_nat[Real](Nat.6) <= partial(zeta2_term, n) + (pi_over_two * pi_over_two) / from_nat[Real](n)
+    exists(k: Nat) {
+        b < k and
+        partial(zeta2_term, k) <= pi * pi / from_nat[Real](Nat.6) + (pi_over_two * pi_over_two) / from_nat[Real](k) and
+        pi * pi / from_nat[Real](Nat.6) <= partial(zeta2_term, k) + (pi_over_two * pi_over_two) / from_nat[Real](k)
+    }
+}
+
+/// Euler's evaluation of the sum of the reciprocal squares.
+theorem basel_zeta_two {
+    converges_to(partial(zeta2_term), pi * pi / from_nat[Real](Nat.6))
+} by {
+    zeta2_converges_to_limit
+    converges_to(partial(zeta2_term), limit(partial(zeta2_term)))
+    forall(b: Nat) {
+        basel_approximation(b)
+    }
+    basel_limit(partial(zeta2_term), limit(partial(zeta2_term)),
+        pi * pi / from_nat[Real](Nat.6), pi_over_two * pi_over_two)
+    converges_to(partial(zeta2_term), pi * pi / from_nat[Real](Nat.6))
+}
+
+lemma basel_tail_transfer(f: Nat -> Real, g: Nat -> Real, l: Real, j: Nat, eps: Real) {
+    f = g and tail_bound(partial(f), l, j, eps) implies tail_bound(partial(g), l, j, eps)
+} by {
+    f = g
+    partial(f) = partial(g)
+}
+
+/// A tail index for the reciprocal-square series at any positive tolerance.
+let basel_cutoff(eps: Real) -> n: Nat satisfy {
+    eps.is_positive implies tail_bound(partial(function(k: Nat) {
+        Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+    }), pi * pi / from_nat[Real](Nat.6), n, eps)
+} by {
+    let a = partial(zeta2_term)
+    let l = pi * pi / from_nat[Real](Nat.6)
+    basel_zeta_two
+    converges_to(a, l)
+    converges_to(a, l) = forall(e: Real) {
+        e.is_positive implies exists(m: Nat) { tail_bound(a, l, m, e) }
+    }
+    if eps.is_positive {
+        let j: Nat satisfy { tail_bound(a, l, j, eps) }
+        tail_bound(partial(zeta2_term), pi * pi / from_nat[Real](Nat.6), j, eps)
+        zeta2_term = function(k: Nat) { Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc)) }
+        basel_tail_transfer(zeta2_term, function(k: Nat) {
+            Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+        }, pi * pi / from_nat[Real](Nat.6), j, eps)
+        tail_bound(partial(function(k: Nat) {
+            Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+        }), pi * pi / from_nat[Real](Nat.6), j, eps)
+        exists(m: Nat) {
+            eps.is_positive implies tail_bound(partial(function(k: Nat) {
+                Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+            }), pi * pi / from_nat[Real](Nat.6), m, eps)
+        }
+    } else {
+        exists(m: Nat) {
+            eps.is_positive implies tail_bound(partial(function(k: Nat) {
+                Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+            }), pi * pi / from_nat[Real](Nat.6), m, eps)
+        }
+    }
+}
