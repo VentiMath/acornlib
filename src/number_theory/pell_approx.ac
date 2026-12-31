@@ -1,0 +1,54 @@
+from nat import Nat, lt_suc, pos_of_ne_zero, alt_suc_ne_zero
+from number_theory.pell_nonsquare import pell_nonsquare
+from number_theory.pell_approx_scaled import pell_approx_scaled
+from number_theory.pell_approx_bounds import pell_approx_bounds
+
+numerals Nat
+
+/// The integers p² − dq² take a bounded nonzero value for arbitrarily large q.
+/// Take the scale one larger than (2d + 3)b so even a unit of error forces q > b.
+theorem pell_approx(d: Nat, b: Nat) {
+    0 < d and (forall(t: Nat) { t * t != d }) implies
+        exists(p: Nat, q: Nat, k: Nat) {
+            0 < p and b < q and 0 < k and k <= d + d + 3 and
+            (p * p = d * (q * q) + k or d * (q * q) = p * p + k)
+        }
+} by {
+    if 0 < d and (forall(t: Nat) { t * t != d }) {
+        let c = d + d + 3
+        let n = (c * b).suc
+        alt_suc_ne_zero(c * b)
+        n != 0
+        pos_of_ne_zero(n)
+        0 < n
+        lt_suc(c * b)
+        c * b < n
+        pell_approx_scaled(d, n)
+        let (p: Nat, q: Nat) satisfy {
+            0 < p and 0 < q and q <= n and
+            p * p * n <= d * (q * q) * n + (d + d + 3) * q and
+            d * (q * q) * n <= p * p * n + (d + d + 3) * q
+        }
+        pell_nonsquare(d, p, q)
+        p * p != d * (q * q)
+        p * p * n <= d * (q * q) * n + c * q
+        d * (q * q) * n <= p * p * n + c * q
+        p * p != d * (q * q) and c * b < n and q <= n and
+            p * p * n <= d * (q * q) * n + c * q and d * (q * q) * n <= p * p * n + c * q
+        pell_approx_bounds(p * p, d * (q * q), n, c, q, b)
+        b < q and exists(k: Nat) {
+            0 < k and k <= c and (p * p = d * (q * q) + k or d * (q * q) = p * p + k)
+        }
+        b < q
+        let k: Nat satisfy {
+            0 < k and k <= c and (p * p = d * (q * q) + k or d * (q * q) = p * p + k)
+        }
+        k <= d + d + 3
+        0 < p and b < q and 0 < k and k <= d + d + 3 and
+            (p * p = d * (q * q) + k or d * (q * q) = p * p + k)
+        exists(u: Nat, v: Nat, w: Nat) {
+            0 < u and b < v and 0 < w and w <= d + d + 3 and
+            (u * u = d * (v * v) + w or d * (v * v) = u * u + w)
+        }
+    }
+}

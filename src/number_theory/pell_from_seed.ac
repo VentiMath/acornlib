@@ -1,0 +1,30 @@
+from nat import Nat
+from int import Int
+from number_theory.pell import is_pell_solution
+from number_theory.pell_growth import pell_equation, pell_above, pell_unbounded
+
+numerals Nat
+
+/// A single positive solution gives natural solutions above every bound, with
+/// the norm equation written as an equality of sums to avoid truncated subtraction.
+theorem pell_from_seed(d: Nat, n: Nat) {
+    (exists(u: Nat, v: Nat) {
+        0 < u and 0 < v and is_pell_solution(Int.from_nat(d), Int.from_nat(u), Int.from_nat(v))
+    }) implies exists(x: Nat, y: Nat) { 0 < x and n < y and x * x = d * (y * y) + 1 }
+} by {
+    if exists(u: Nat, v: Nat) {
+        0 < u and 0 < v and is_pell_solution(Int.from_nat(d), Int.from_nat(u), Int.from_nat(v))
+    } {
+        pell_above(d, 0)
+        pell_unbounded(d)
+        forall(m: Nat) { pell_above(d, m) }
+        pell_above(d, n)
+        let (x: Nat, y: Nat) satisfy {
+            0 < x and n < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+        }
+        pell_equation(d, x, y)
+        x * x = d * (y * y) + 1
+        0 < x and n < y and x * x = d * (y * y) + 1
+        exists(a: Nat, b: Nat) { 0 < a and n < b and a * a = d * (b * b) + 1 }
+    }
+}

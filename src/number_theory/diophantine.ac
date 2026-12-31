@@ -25,7 +25,8 @@
 ///      solution (x, y), the square (x² + 2y², 2xy) is again a solution
 ///      (pell.ac), and the y-coordinate strictly grows, so iterating from the
 ///      fundamental solution (3, 2) yields solutions with y-coordinates
-///      exceeding every bound (Section 5).
+///      exceeding every bound (Section 5). For every positive nonsquare d,
+///      see pell_infinitely_many_solutions in pell_general.ac.
 from nat import Nat, add_comm, add_assoc, add_comm_4, mul_comm, mul_assoc, distrib_left,
     distrib_right, mul_one_left, mul_one_right, add_imp_sub, divides_mul, divides_sub, mul_to_zero,
     mul_cancel_left, gcd_divides_left, gcd_divides_right, divides_gcd, gcd_of_prime,
@@ -806,21 +807,3 @@ theorem pell_two_solutions_unbounded(n: Nat) {
         is_pell_solution(Int.2, Int.from_nat(a), Int.from_nat(b)) and n <= b
     }
 }
-
-// Pell's equation x² - D·y² = 1 for a general nonsquare D.  The composition
-// law pell_solution_square in pell.ac holds for every d, and iterating it
-// from the fundamental solution gives infinitely many solutions whenever the
-// fundamental solution is known.  The library proves the fundamental solution
-// only for d = 2 (pell.ac, Section 2); the general existence of the
-// fundamental solution from the continued fraction of √D would require the
-// convergence of continued fractions to √D as a real number, which the
-// library does not yet formalize (see the comment at the end of pell.ac).
-//
-// theorem pell_infinitely_many_solutions(d: Nat) {
-//     forall(n: Nat) {
-//         exists(a: Nat, b: Nat) {
-//             is_pell_solution(Int.from_nat(d), Int.from_nat(a), Int.from_nat(b)) and
-//             n <= b
-//         }
-//     }
-// }

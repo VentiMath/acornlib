@@ -1,0 +1,27 @@
+from nat import Nat
+from pair import Pair
+from number_theory import pell_solution_above
+
+lemma pell_solution_spec(d: Nat, n: Nat) {
+    Nat.0 < d and (forall(t: Nat) { t * t != d }) implies
+    Nat.0 < pell_solution_above(d, n).first and n < pell_solution_above(d, n).second and
+        pell_solution_above(d, n).first * pell_solution_above(d, n).first =
+            d * (pell_solution_above(d, n).second * pell_solution_above(d, n).second) + Nat.1
+}
+
+/// Freek Top 100 #39. For every positive nonsquare d and any bound n,
+/// Pell's equation x² − dy² = 1 has a positive solution with y > n.
+/// The additive form of the equation is exact over the natural numbers.
+/// Lean counterpart: Pell.exists_of_not_isSquare gives a nontrivial solution.
+theorem top100_039_pell(d: Nat, n: Nat) {
+    Nat.0 < d and (forall(t: Nat) { t * t != d }) implies
+        exists(x: Nat, y: Nat) { Nat.0 < x and n < y and x * x = d * (y * y) + Nat.1 }
+} by {
+    if Nat.0 < d and (forall(t: Nat) { t * t != d }) {
+        pell_solution_spec(d, n)
+        Nat.0 < pell_solution_above(d, n).first and n < pell_solution_above(d, n).second and
+            pell_solution_above(d, n).first * pell_solution_above(d, n).first =
+                d * (pell_solution_above(d, n).second * pell_solution_above(d, n).second) + Nat.1
+        exists(x: Nat, y: Nat) { Nat.0 < x and n < y and x * x = d * (y * y) + Nat.1 }
+    }
+}

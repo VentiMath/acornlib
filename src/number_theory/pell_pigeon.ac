@@ -1,0 +1,38 @@
+from nat import Nat, lt_suc, lt_suc_right, lte_and_lt
+from list import map, length_range, range_contains_of_lt, lt_of_range_contains,
+    map_contains, unique_is_smallest_containing_list, range_pigeonhole
+
+/// Among n + 1 indices taking only values below n, two ordered indices agree.
+theorem pell_pigeon(n: Nat, f: Nat -> Nat) {
+    (forall(i: Nat) { i <= n implies f(i) < n }) implies
+        exists(i: Nat, j: Nat) { i < j and j <= n and f(i) = f(j) }
+} by {
+    if forall(i: Nat) { i <= n implies f(i) < n } {
+        forall(x: Nat) {
+            if map(n.suc.range, f).contains(x) {
+                map_contains[Nat, Nat](n.suc.range, f, x)
+                let i: Nat satisfy { n.suc.range.contains(i) and f(i) = x }
+                lt_of_range_contains(n.suc, i)
+                i < n.suc
+                lt_suc_right(i, n)
+                i <= n
+                f(i) < n
+                x < n
+                range_contains_of_lt(n, x)
+                n.range.contains(x)
+            }
+        }
+        unique_is_smallest_containing_list[Nat](map(n.suc.range, f), n.range)
+        map(n.suc.range, f).unique.length <= n.range.length
+        length_range(n)
+        map(n.suc.range, f).unique.length <= n
+        lt_suc(n)
+        lte_and_lt(map(n.suc.range, f).unique.length, n, n.suc)
+        map(n.suc.range, f).unique.length < n.suc
+        range_pigeonhole[Nat](n.suc, f)
+        let (i: Nat, j: Nat) satisfy { i < j and j < n.suc and f(i) = f(j) }
+        lt_suc_right(j, n)
+        j <= n
+        exists(x: Nat, y: Nat) { x < y and y <= n and f(x) = f(y) }
+    }
+}

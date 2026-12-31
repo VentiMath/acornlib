@@ -1,0 +1,673 @@
+/// Dividing two elements of the same nonzero norm in Z[√d].
+/// The numerator of the quotient is the product with the conjugate.
+/// Congruence of both coordinates modulo the norm makes the quotient integral.
+from int import Int, abs, abs_zero_imp_zero, member_abs_neg, member_abs_nonneg, neg_neg, mul_neg_left,
+    mul_neg_right, mul_cancel_left, mul_zero_imp_factor_zero, sub_add_cancel_right,
+    mul_sub_distrib_left, mul_sub_distrib_right, mul_distrib_left, mul_distrib_right,
+    mul_from_nat, add_from_nat, sub_eq_zero, sub_imp_add, from_nat_pos, zero_not_pos, mul_zero_left
+from nat import Nat, div_mod_decomp, pos_of_ne_zero, lt_mul_both, lt_trans, alt_suc_ne_zero, lt_not_ref
+from number_theory.pell import is_pell_solution, pell_norm
+
+numerals Int
+
+/// A product regrouped in pairs.
+theorem pell_quotient_pairs(a: Int, b: Int, c: Int, e: Int) {
+    a * b * (c * e) = a * c * (b * e)
+} by {
+    a * b * (c * e) = a * b * c * e
+    a * b * c = a * (b * c)
+    a * (b * c) = a * (c * b)
+    a * (c * b) = a * c * b
+    a * b * c * e = a * c * b * e
+    a * c * b * e = a * c * (b * e)
+}
+
+/// Subtracting a pair of differences cancels the two minus signs.
+theorem pell_quotient_regroup(a: Int, b: Int, c: Int, e: Int) {
+    (a - b) - (c - e) = (a + e) - (b + c)
+} by {
+    (a - b) - (c - e) = (a - b) + -(c - e)
+    -(c - e) = e - c
+    (a - b) - (c - e) = (a - b) + (e - c)
+    (a - b) + (e - c) = (a + -b) + (e + -c)
+    (a + -b) + (e + -c) = (a + e) + (-b + -c)
+    -b + -c = -(b + c)
+    (a + e) + -(b + c) = (a + e) - (b + c)
+}
+
+/// The four terms of a product of differences.
+theorem pell_quotient_expand(a: Int, b: Int, c: Int, e: Int) {
+    (a - b) * (c - e) = (a * c + b * e) - (a * e + b * c)
+} by {
+    (a - b) * (c - e) = a * (c - e) - b * (c - e)
+    a * (c - e) = a * c - a * e
+    b * (c - e) = b * c - b * e
+    pell_quotient_regroup(a * c, a * e, b * c, b * e)
+    (a * c - a * e) - (b * c - b * e) = (a * c + b * e) - (a * e + b * c)
+}
+
+/// Expansion of a scaled square of a difference.
+theorem pell_quotient_square(d: Int, a: Int, b: Int) {
+    d * ((a - b) * (a - b)) =
+        (d * (a * a) + d * (b * b)) - (d * (a * b) + d * (a * b))
+} by {
+    pell_quotient_expand(a, b, a, b)
+    (a - b) * (a - b) = (a * a + b * b) - (a * b + b * a)
+    a * b = b * a
+    (a - b) * (a - b) = (a * a + b * b) - (a * b + a * b)
+    d * ((a * a + b * b) - (a * b + a * b)) = d * (a * a + b * b) - d * (a * b + a * b)
+    d * (a * a + b * b) = d * (a * a) + d * (b * b)
+    d * (a * b + a * b) = d * (a * b) + d * (a * b)
+}
+
+/// The mixed products in the two squares agree.
+theorem pell_quotient_cross(d: Int, p: Int, q: Int, r: Int, s: Int) {
+    p * r * (d * (q * s)) = d * (p * s * (q * r))
+} by {
+    p * r * (d * (q * s)) = p * r * d * (q * s)
+    p * r * d = d * (p * r)
+    d * (p * r) * (q * s) = d * (p * r * (q * s))
+    pell_quotient_pairs(p, r, s, q)
+    p * r * (s * q) = p * s * (r * q)
+    q * s = s * q
+    q * r = r * q
+    p * r * (q * s) = p * s * (q * r)
+}
+
+/// A common subtrahend cancels in a difference.
+theorem pell_quotient_cancel(a: Int, b: Int, t: Int) {
+    (a - t) - (b - t) = a - b
+} by {
+    (a - t) - (b - t) = (a + -t) - (b + -t)
+    sub_add_cancel_right(a, b, -t)
+    (a + -t) - (b + -t) = a - b
+}
+
+/// If both entries differ by a common amount, so do their replacements.
+theorem pell_quotient_shift(a: Int, b: Int, t: Int, x: Int, y: Int) {
+    x = a - t and y = b - t implies x - y = a - b
+} by {
+    if x = a - t and y = b - t {
+        pell_quotient_cancel(a, b, t)
+        (a - t) - (b - t) = a - b
+        x - y = a - b
+    }
+}
+
+/// The terms left after cancellation of the mixed products.
+theorem pell_quotient_norm_expansion(a: Int, b: Int, c: Int, e: Int, d: Int) {
+    a * b = d * (c * e) implies
+        pell_norm(d, a - b, c - e) = (a * a + b * b) - (d * (c * c) + d * (e * e))
+} by {
+    if a * b = d * (c * e) {
+        pell_quotient_expand(a, b, a, b)
+        (a - b) * (a - b) = (a * a + b * b) - (a * b + b * a)
+        b * a = a * b
+        (a - b) * (a - b) = (a * a + b * b) - (a * b + a * b)
+        pell_quotient_square(d, c, e)
+        d * ((c - e) * (c - e)) =
+            (d * (c * c) + d * (e * e)) - (d * (c * e) + d * (c * e))
+        d * ((c - e) * (c - e)) = (d * (c * c) + d * (e * e)) - (a * b + a * b)
+        pell_quotient_shift(a * a + b * b, d * (c * c) + d * (e * e), a * b + a * b,
+            (a - b) * (a - b), d * ((c - e) * (c - e)))
+        (a - b) * (a - b) - d * ((c - e) * (c - e)) = (a * a + b * b) - (d * (c * c) + d * (e * e))
+        pell_norm(d, a - b, c - e) = (a - b) * (a - b) - d * ((c - e) * (c - e))
+        pell_norm(d, a - b, c - e) = (a * a + b * b) - (d * (c * c) + d * (e * e))
+    }
+}
+
+/// Regrouping a square of a product with one scalar factor.
+theorem pell_quotient_scaled(d: Int, u: Int, v: Int) {
+    d * (u * v * (u * v)) = (u * u) * (d * (v * v))
+} by {
+    pell_quotient_pairs(u, v, u, v)
+    u * v * (u * v) = u * u * (v * v)
+    d * (u * u * (v * v)) = d * (u * u) * (v * v)
+    d * (u * u) = u * u * d
+    u * u * d * (v * v) = u * u * (d * (v * v))
+}
+
+/// Regrouping a square of a product with two scalar factors.
+theorem pell_quotient_scaled_pair(d: Int, u: Int, v: Int) {
+    d * (u * v) * (d * (u * v)) = d * (u * u) * (d * (v * v))
+} by {
+    pell_quotient_pairs(d, u * v, d, u * v)
+    d * (u * v) * (d * (u * v)) = d * d * (u * v * (u * v))
+    d * d * (u * v * (u * v)) = d * (d * (u * v * (u * v)))
+    pell_quotient_scaled(d, u, v)
+    d * (u * v * (u * v)) = (u * u) * (d * (v * v))
+    d * ((u * u) * (d * (v * v))) = d * (u * u) * (d * (v * v))
+}
+
+/// The norm of a product with a conjugate is the product of the norms.
+theorem pell_quotient_product(d: Int, p: Int, q: Int, r: Int, s: Int) {
+    pell_norm(d, p * r - d * (q * s), p * s - q * r) =
+        pell_norm(d, p, q) * pell_norm(d, r, s)
+} by {
+    pell_quotient_cross(d, p, q, r, s)
+    p * r * (d * (q * s)) = d * (p * s * (q * r))
+    pell_quotient_norm_expansion(p * r, d * (q * s), p * s, q * r, d)
+    pell_norm(d, p * r - d * (q * s), p * s - q * r) =
+        (p * r * (p * r) + d * (q * s) * (d * (q * s))) -
+        (d * (p * s * (p * s)) + d * (q * r * (q * r)))
+    pell_quotient_pairs(p, r, p, r)
+    p * r * (p * r) = p * p * (r * r)
+    pell_quotient_scaled_pair(d, q, s)
+    d * (q * s) * (d * (q * s)) = d * (q * q) * (d * (s * s))
+    p * r * (p * r) + d * (q * s) * (d * (q * s)) =
+        p * p * (r * r) + d * (q * q) * (d * (s * s))
+    pell_quotient_scaled(d, p, s)
+    d * (p * s * (p * s)) = (p * p) * (d * (s * s))
+    pell_quotient_scaled(d, r, q)
+    d * (r * q * (r * q)) = (r * r) * (d * (q * q))
+    q * r = r * q
+    (r * r) * (d * (q * q)) = d * (q * q) * (r * r)
+    d * (q * r * (q * r)) = d * (q * q) * (r * r)
+    d * (p * s * (p * s)) + d * (q * r * (q * r)) =
+        p * p * (d * (s * s)) + d * (q * q) * (r * r)
+    pell_norm(d, p * r - d * (q * s), p * s - q * r) =
+        (p * p * (r * r) + d * (q * q) * (d * (s * s))) -
+        (p * p * (d * (s * s)) + d * (q * q) * (r * r))
+    pell_quotient_expand(p * p, d * (q * q), r * r, d * (s * s))
+    (p * p - d * (q * q)) * (r * r - d * (s * s)) =
+        (p * p * (r * r) + d * (q * q) * (d * (s * s))) -
+        (p * p * (d * (s * s)) + d * (q * q) * (r * r))
+    pell_norm(d, p * r - d * (q * s), p * s - q * r) =
+        (p * p - d * (q * q)) * (r * r - d * (s * s))
+    pell_norm(d, p, q) = p * p - d * (q * q)
+    pell_norm(d, r, s) = r * r - d * (s * s)
+}
+
+/// Dividing both coordinates by a common factor divides the norm by its square.
+theorem pell_quotient_scale_norm(d: Int, a: Int, b: Int, k: Int) {
+    pell_norm(d, a * k, b * k) = k * k * pell_norm(d, a, b)
+} by {
+    pell_quotient_pairs(a, k, a, k)
+    a * k * (a * k) = a * a * (k * k)
+    a * a * (k * k) = k * k * (a * a)
+    pell_quotient_scaled(d, k, b)
+    d * (k * b * (k * b)) = k * k * (d * (b * b))
+    k * b = b * k
+    d * (b * k * (b * k)) = k * k * (d * (b * b))
+    pell_norm(d, a * k, b * k) = a * k * (a * k) - d * (b * k * (b * k))
+    pell_norm(d, a * k, b * k) = k * k * (a * a) - k * k * (d * (b * b))
+    k * k * (a * a - d * (b * b)) = k * k * (a * a) - k * k * (d * (b * b))
+    pell_norm(d, a, b) = a * a - d * (b * b)
+}
+
+/// An integer difference arising from two equal remainders.
+theorem pell_quotient_mod(a: Nat, b: Nat, k: Nat) {
+    a.mod(k) = b.mod(k) implies
+        Int.from_nat(k).divides(Int.from_nat(a) - Int.from_nat(b))
+} by {
+    if a.mod(k) = b.mod(k) {
+        div_mod_decomp(a, k)
+        a.div(k) * k + a.mod(k) = a
+        div_mod_decomp(b, k)
+        b.div(k) * k + b.mod(k) = b
+        b.div(k) * k + a.mod(k) = b
+        add_from_nat(a.div(k) * k, a.mod(k))
+        Int.from_nat(a.div(k) * k) + Int.from_nat(a.mod(k)) = Int.from_nat(a)
+        add_from_nat(b.div(k) * k, a.mod(k))
+        Int.from_nat(b.div(k) * k) + Int.from_nat(a.mod(k)) = Int.from_nat(b)
+        sub_add_cancel_right(Int.from_nat(a.div(k) * k), Int.from_nat(b.div(k) * k), Int.from_nat(a.mod(k)))
+        Int.from_nat(a) - Int.from_nat(b) =
+            Int.from_nat(a.div(k) * k) - Int.from_nat(b.div(k) * k)
+        mul_from_nat(a.div(k), k)
+        Int.from_nat(a.div(k)) * Int.from_nat(k) = Int.from_nat(a.div(k) * k)
+        mul_from_nat(b.div(k), k)
+        Int.from_nat(b.div(k)) * Int.from_nat(k) = Int.from_nat(b.div(k) * k)
+        (Int.from_nat(a.div(k)) - Int.from_nat(b.div(k))) * Int.from_nat(k) =
+            Int.from_nat(a.div(k)) * Int.from_nat(k) - Int.from_nat(b.div(k)) * Int.from_nat(k)
+        (Int.from_nat(a.div(k)) - Int.from_nat(b.div(k))) * Int.from_nat(k) =
+            Int.from_nat(a) - Int.from_nat(b)
+        exists(t: Int) { t * Int.from_nat(k) = Int.from_nat(a) - Int.from_nat(b) }
+        Int.from_nat(k).divides(Int.from_nat(a) - Int.from_nat(b))
+    }
+}
+
+/// Closure of multiples under subtraction.
+theorem pell_quotient_sub(k: Int, a: Int, b: Int) {
+    k.divides(a) and k.divides(b) implies k.divides(a - b)
+} by {
+    if k.divides(a) and k.divides(b) {
+        let x: Int satisfy { x * k = a }
+        let y: Int satisfy { y * k = b }
+        (x - y) * k = x * k - y * k
+        (x - y) * k = a - b
+        exists(t: Int) { t * k = a - b }
+        k.divides(a - b)
+    }
+}
+
+/// Closure of multiples under scalar multiplication.
+theorem pell_quotient_mul(k: Int, a: Int, b: Int) {
+    k.divides(a) implies k.divides(b * a)
+} by {
+    if k.divides(a) {
+        let x: Int satisfy { x * k = a }
+        (b * x) * k = b * (x * k)
+        (b * x) * k = b * a
+        exists(t: Int) { t * k = b * a }
+        k.divides(b * a)
+    }
+}
+
+/// Replacing one factor by a congruent integer.
+theorem pell_quotient_factor(k: Int, a: Int, b: Int, c: Int) {
+    k.divides(a - b) implies k.divides(c * a - c * b)
+} by {
+    if k.divides(a - b) {
+        pell_quotient_mul(k, a - b, c)
+        k.divides(c * (a - b))
+        c * (a - b) = c * a - c * b
+        k.divides(c * a - c * b)
+    }
+}
+
+/// Transitivity of congruence.
+theorem pell_quotient_trans(k: Int, a: Int, b: Int, c: Int) {
+    k.divides(a - c) and k.divides(b - c) implies k.divides(a - b)
+} by {
+    if k.divides(a - c) and k.divides(b - c) {
+        pell_quotient_sub(k, a - c, b - c)
+        k.divides((a - c) - (b - c))
+        pell_quotient_cancel(a, b, c)
+        (a - c) - (b - c) = a - b
+        k.divides(a - b)
+    }
+}
+
+/// The off-diagonal coordinate is divisible by the common modulus.
+theorem pell_quotient_off_diagonal(k: Int, p: Int, q: Int, r: Int, s: Int) {
+    k.divides(r - p) and k.divides(s - q) implies k.divides(p * s - q * r)
+} by {
+    if k.divides(r - p) and k.divides(s - q) {
+        pell_quotient_factor(k, s, q, p)
+        k.divides(p * s - p * q)
+        pell_quotient_factor(k, r, p, q)
+        k.divides(q * r - q * p)
+        q * p = p * q
+        k.divides(q * r - p * q)
+        pell_quotient_trans(k, p * s, q * r, p * q)
+        k.divides(p * s - q * r)
+    }
+}
+
+/// The diagonal coordinate is divisible since the modulus divides the norm.
+theorem pell_quotient_diagonal(d: Int, k: Int, p: Int, q: Int, r: Int, s: Int) {
+    k.divides(r - p) and k.divides(s - q) and k.divides(pell_norm(d, p, q))
+    implies k.divides(p * r - d * (q * s))
+} by {
+    if k.divides(r - p) and k.divides(s - q) and k.divides(pell_norm(d, p, q)) {
+        pell_quotient_factor(k, s, q, q)
+        k.divides(q * s - q * q)
+        pell_quotient_factor(k, q * s, q * q, d)
+        k.divides(d * (q * s) - d * (q * q))
+        pell_norm(d, p, q) = p * p - d * (q * q)
+        k.divides(p * p - d * (q * q))
+        pell_quotient_trans(k, d * (q * s), p * p, d * (q * q))
+        k.divides(d * (q * s) - p * p)
+        pell_quotient_factor(k, r, p, p)
+        k.divides(p * r - p * p)
+        pell_quotient_trans(k, p * r, d * (q * s), p * p)
+        k.divides(p * r - d * (q * s))
+    }
+}
+
+/// Cross multiplication of a norm by the square of the other denominator.
+theorem pell_quotient_weighted(d: Int, p: Int, q: Int, s: Int) {
+    pell_norm(d, p, q) * (s * s) =
+        p * s * (p * s) - d * (q * s * (q * s))
+} by {
+    pell_norm(d, p, q) = p * p - d * (q * q)
+    (p * p - d * (q * q)) * (s * s) = p * p * (s * s) - d * (q * q) * (s * s)
+    pell_quotient_pairs(p, s, p, s)
+    p * s * (p * s) = p * p * (s * s)
+    pell_quotient_pairs(q, s, q, s)
+    q * s * (q * s) = q * q * (s * s)
+    d * (q * q) * (s * s) = d * (q * q * (s * s))
+    d * (q * q) * (s * s) = d * (q * s * (q * s))
+    pell_norm(d, p, q) * (s * s) = p * p * (s * s) - d * (q * q) * (s * s)
+}
+
+/// Distinct positive denominators force a nonzero determinant.
+theorem pell_quotient_det(d: Int, p: Int, q: Int, r: Int, s: Int) {
+    pell_norm(d, p, q) = pell_norm(d, r, s) and pell_norm(d, p, q) != 0 and
+    q * q != s * s implies p * s - q * r != 0
+} by {
+    if pell_norm(d, p, q) = pell_norm(d, r, s) and pell_norm(d, p, q) != 0 and q * q != s * s {
+        if p * s - q * r = 0 {
+            sub_eq_zero(p * s, q * r)
+            p * s = q * r
+            q * r = r * q
+            p * s = r * q
+            q * s = s * q
+            pell_quotient_weighted(d, p, q, s)
+            pell_norm(d, p, q) * (s * s) = p * s * (p * s) - d * (q * s * (q * s))
+            pell_quotient_weighted(d, r, s, q)
+            pell_norm(d, r, s) * (q * q) = r * q * (r * q) - d * (s * q * (s * q))
+            p * s * (p * s) = r * q * (r * q)
+            q * s * (q * s) = s * q * (s * q)
+            pell_norm(d, p, q) * (s * s) = pell_norm(d, r, s) * (q * q)
+            pell_norm(d, p, q) * (s * s) = pell_norm(d, p, q) * (q * q)
+            mul_cancel_left(pell_norm(d, p, q), s * s, q * q)
+            s * s = q * q
+            false
+        }
+        p * s - q * r != 0
+    }
+}
+
+/// A nonzero common norm, with either sign, makes the quotient a unit.
+theorem pell_quotient_cancel_norm(d: Int, a: Int, b: Int, k: Int) {
+    k != 0 and pell_norm(d, a * k, b * k) = k * k implies is_pell_solution(d, a, b)
+} by {
+    if k != 0 and pell_norm(d, a * k, b * k) = k * k {
+        pell_quotient_scale_norm(d, a, b, k)
+        pell_norm(d, a * k, b * k) = k * k * pell_norm(d, a, b)
+        k * k * pell_norm(d, a, b) = k * k
+        k * k * 1 = k * k
+        k * k * pell_norm(d, a, b) = k * k * 1
+        mul_zero_imp_factor_zero(k, k)
+        k * k != 0
+        mul_cancel_left(k * k, pell_norm(d, a, b), 1)
+        pell_norm(d, a, b) = 1
+        a * a - d * (b * b) = 1
+        is_pell_solution(d, a, b)
+    }
+}
+
+/// Absolute values preserve squares.
+theorem pell_quotient_abs(a: Int) {
+    Int.from_nat(abs(a)) * Int.from_nat(abs(a)) = a * a
+} by {
+    a.abs = Int.from_nat(abs(a))
+    if not a.is_negative {
+        member_abs_nonneg(a)
+        a.abs = a
+        Int.from_nat(abs(a)) * Int.from_nat(abs(a)) = a * a
+    }
+    if a.is_negative {
+        member_abs_neg(a)
+        a.abs = -a
+        -Int.from_nat(abs(a)) = a
+        mul_neg_left(Int.from_nat(abs(a)), -Int.from_nat(abs(a)))
+        -Int.from_nat(abs(a)) * -Int.from_nat(abs(a)) =
+            -(Int.from_nat(abs(a)) * -Int.from_nat(abs(a)))
+        mul_neg_right(Int.from_nat(abs(a)), Int.from_nat(abs(a)))
+        Int.from_nat(abs(a)) * -Int.from_nat(abs(a)) =
+            -(Int.from_nat(abs(a)) * Int.from_nat(abs(a)))
+        neg_neg(Int.from_nat(abs(a)) * Int.from_nat(abs(a)))
+        -Int.from_nat(abs(a)) * -Int.from_nat(abs(a)) = Int.from_nat(abs(a)) * Int.from_nat(abs(a))
+        Int.from_nat(abs(a)) * Int.from_nat(abs(a)) = a * a
+    }
+}
+
+/// Positive naturals remain nonzero in the integers.
+theorem pell_quotient_nonzero(n: Nat) {
+    Nat.0 < n implies Int.from_nat(n) != 0
+} by {
+    if Nat.0 < n {
+        from_nat_pos(n)
+        Int.from_nat(n).is_positive
+        zero_not_pos
+        Int.from_nat(n) != 0
+    }
+}
+
+/// An integer solution gives a natural solution by taking absolute values.
+theorem pell_quotient_nat(d: Nat, a: Int, b: Int) {
+    is_pell_solution(Int.from_nat(d), a, b) and b != 0 implies
+        exists(x: Nat, y: Nat) {
+            Nat.0 < x and Nat.0 < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+        }
+} by {
+    if is_pell_solution(Int.from_nat(d), a, b) and b != 0 {
+        a * a - Int.from_nat(d) * (b * b) = 1
+        pell_quotient_abs(a)
+        Int.from_nat(abs(a)) * Int.from_nat(abs(a)) = a * a
+        pell_quotient_abs(b)
+        Int.from_nat(abs(b)) * Int.from_nat(abs(b)) = b * b
+        Int.from_nat(abs(a)) * Int.from_nat(abs(a)) -
+            Int.from_nat(d) * (Int.from_nat(abs(b)) * Int.from_nat(abs(b))) = 1
+        is_pell_solution(Int.from_nat(d), Int.from_nat(abs(a)), Int.from_nat(abs(b)))
+        sub_imp_add(a * a, Int.from_nat(d) * (b * b), 1)
+        Int.from_nat(d) * (b * b) + 1 = a * a
+        mul_from_nat(abs(b), abs(b))
+        b * b = Int.from_nat(abs(b) * abs(b))
+        mul_from_nat(d, abs(b) * abs(b))
+        Int.from_nat(d) * (b * b) = Int.from_nat(d * (abs(b) * abs(b)))
+        add_from_nat(d * (abs(b) * abs(b)), Nat.1)
+        Int.from_nat(d * (abs(b) * abs(b))) + 1 = Int.from_nat(d * (abs(b) * abs(b)) + Nat.1)
+        a * a = Int.from_nat(d * (abs(b) * abs(b)) + Nat.1)
+        d * (abs(b) * abs(b)) + Nat.1 = (d * (abs(b) * abs(b))).suc
+        alt_suc_ne_zero(d * (abs(b) * abs(b)))
+        (d * (abs(b) * abs(b))).suc != Nat.0
+        pos_of_ne_zero((d * (abs(b) * abs(b))).suc)
+        Nat.0 < (d * (abs(b) * abs(b))).suc
+        pell_quotient_nonzero((d * (abs(b) * abs(b))).suc)
+        Int.from_nat((d * (abs(b) * abs(b))).suc) != 0
+        a * a != 0
+        a != 0
+        abs_zero_imp_zero(a)
+        abs(a) != Nat.0
+        pos_of_ne_zero(abs(a))
+        Nat.0 < abs(a)
+        abs_zero_imp_zero(b)
+        abs(b) != Nat.0
+        pos_of_ne_zero(abs(b))
+        Nat.0 < abs(b)
+        exists(x: Nat, y: Nat) {
+            Nat.0 < x and Nat.0 < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+        }
+    }
+}
+
+/// The two possible signs of the common norm give the same square and divisibility.
+theorem pell_quotient_sign(n: Int, k: Int) {
+    k != 0 and (n = k or n = -k) implies
+        n != 0 and k.divides(n) and n * n = k * k
+} by {
+    if k != 0 and (n = k or n = -k) {
+        if n = -k {
+            n != 0
+            -1 * k = -(1 * k)
+            -1 * k = n
+            exists(t: Int) { t * k = n }
+            k.divides(n)
+            -k * -k = -(k * -k)
+            k * -k = -(k * k)
+            -k * -k = k * k
+            n * n = k * k
+            n != 0 and k.divides(n) and n * n = k * k
+        } else {
+            n = k
+            n != 0
+            n * n = k * k
+            1 * k = n
+            exists(t: Int) { t * k = n }
+            k.divides(n)
+            n != 0 and k.divides(n) and n * n = k * k
+        }
+        n != 0 and k.divides(n) and n * n = k * k
+    }
+}
+
+/// The integral quotient of two distinct representatives of the same norm.
+theorem pell_quotient_integer(d: Int, p: Int, q: Int, r: Int, s: Int, k: Int) {
+    k != 0 and q * q != s * s and k.divides(r - p) and k.divides(s - q) and
+    pell_norm(d, p, q) = pell_norm(d, r, s) and (pell_norm(d, p, q) = k or pell_norm(d, p, q) = -k)
+    implies exists(a: Int, b: Int) { is_pell_solution(d, a, b) and b != 0 }
+} by {
+    if k != 0 and q * q != s * s and k.divides(r - p) and k.divides(s - q) and
+        pell_norm(d, p, q) = pell_norm(d, r, s) and (pell_norm(d, p, q) = k or pell_norm(d, p, q) = -k) {
+        pell_quotient_sign(pell_norm(d, p, q), k)
+        pell_norm(d, p, q) != 0 and k.divides(pell_norm(d, p, q)) and
+            pell_norm(d, p, q) * pell_norm(d, p, q) = k * k
+        pell_norm(d, p, q) != 0
+        k.divides(pell_norm(d, p, q))
+        pell_norm(d, p, q) * pell_norm(d, p, q) = k * k
+        pell_quotient_det(d, p, q, r, s)
+        p * s - q * r != 0
+        pell_quotient_off_diagonal(k, p, q, r, s)
+        k.divides(p * s - q * r)
+        let b: Int satisfy { b * k = p * s - q * r }
+        b * k != 0
+        mul_zero_left(k)
+        0 * k = 0
+        if b = 0 {
+            b * k = 0 * k
+            false
+        }
+        b != 0
+        pell_quotient_diagonal(d, k, p, q, r, s)
+        k.divides(p * r - d * (q * s))
+        let a: Int satisfy { a * k = p * r - d * (q * s) }
+        pell_quotient_product(d, p, q, r, s)
+        pell_norm(d, p * r - d * (q * s), p * s - q * r) =
+            pell_norm(d, p, q) * pell_norm(d, r, s)
+        pell_norm(d, p, q) * pell_norm(d, r, s) = k * k
+        pell_norm(d, a * k, b * k) = k * k
+        pell_quotient_cancel_norm(d, a, b, k)
+        is_pell_solution(d, a, b)
+        exists(x: Int, y: Int) { is_pell_solution(d, x, y) and y != 0 }
+    }
+}
+
+/// A square of a larger positive natural is larger.
+theorem pell_quotient_distinct(q: Nat, s: Nat) {
+    Nat.0 < q and q < s implies Int.from_nat(q) * Int.from_nat(q) != Int.from_nat(s) * Int.from_nat(s)
+} by {
+    if Nat.0 < q and q < s {
+        q != Nat.0
+        lt_trans(Nat.0, q, s)
+        Nat.0 < s
+        s != Nat.0
+        lt_mul_both(q, q, s)
+        q * q < q * s
+        lt_mul_both(s, q, s)
+        s * q < s * s
+        q * s = s * q
+        q * s < s * s
+        lt_trans(q * q, q * s, s * s)
+        q * q < s * s
+        lt_not_ref(q * q)
+        q * q != s * s
+        Int.from_nat(q * q) != Int.from_nat(s * s)
+        mul_from_nat(q, q)
+        Int.from_nat(q) * Int.from_nat(q) = Int.from_nat(q * q)
+        mul_from_nat(s, s)
+        Int.from_nat(s) * Int.from_nat(s) = Int.from_nat(s * s)
+        Int.from_nat(q) * Int.from_nat(q) != Int.from_nat(s) * Int.from_nat(s)
+    }
+}
+
+/// The value of the integer norm on embedded natural coordinates.
+theorem pell_quotient_embedding(d: Nat, p: Nat, q: Nat) {
+    pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) =
+        Int.from_nat(p * p) - Int.from_nat(d * (q * q))
+} by {
+    mul_from_nat(p, p)
+    Int.from_nat(p) * Int.from_nat(p) = Int.from_nat(p * p)
+    mul_from_nat(q, q)
+    Int.from_nat(q) * Int.from_nat(q) = Int.from_nat(q * q)
+    mul_from_nat(d, q * q)
+    Int.from_nat(d) * (Int.from_nat(q) * Int.from_nat(q)) = Int.from_nat(d * (q * q))
+    pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) =
+        Int.from_nat(p) * Int.from_nat(p) - Int.from_nat(d) * (Int.from_nat(q) * Int.from_nat(q))
+}
+
+/// A positive error gives the positive norm.
+theorem pell_quotient_pos(d: Nat, p: Nat, q: Nat, k: Nat) {
+    p * p = d * (q * q) + k implies
+        pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = Int.from_nat(k)
+} by {
+    if p * p = d * (q * q) + k {
+        pell_quotient_embedding(d, p, q)
+        pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) =
+            Int.from_nat(p * p) - Int.from_nat(d * (q * q))
+        add_from_nat(d * (q * q), k)
+        Int.from_nat(p * p) = Int.from_nat(d * (q * q)) + Int.from_nat(k)
+        Int.from_nat(p * p) = Int.from_nat(k) + Int.from_nat(d * (q * q))
+        Int.from_nat(p * p) - Int.from_nat(d * (q * q)) = Int.from_nat(k)
+        pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = Int.from_nat(k)
+    }
+}
+
+/// A negative error gives the negative norm.
+theorem pell_quotient_neg(d: Nat, p: Nat, q: Nat, k: Nat) {
+    d * (q * q) = p * p + k implies
+        pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = -Int.from_nat(k)
+} by {
+    if d * (q * q) = p * p + k {
+        pell_quotient_embedding(d, p, q)
+        pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) =
+            Int.from_nat(p * p) - Int.from_nat(d * (q * q))
+        add_from_nat(p * p, k)
+        Int.from_nat(d * (q * q)) = Int.from_nat(p * p) + Int.from_nat(k)
+        Int.from_nat(p * p) - Int.from_nat(d * (q * q)) = -Int.from_nat(k)
+        pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = -Int.from_nat(k)
+    }
+}
+
+/// Two pairs with the same signed norm and coordinate residues determine a
+/// positive solution. Their distinct denominators rule out the trivial unit.
+theorem pell_quotient(d: Nat, p: Nat, q: Nat, r: Nat, s: Nat, k: Nat) {
+    Nat.0 < d and Nat.0 < k and Nat.0 < q and q < s and
+    p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k) and
+    ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+        (d * (q * q) = p * p + k and d * (s * s) = r * r + k))
+    implies exists(x: Nat, y: Nat) {
+        Nat.0 < x and Nat.0 < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+    }
+} by {
+    if Nat.0 < d and Nat.0 < k and Nat.0 < q and q < s and
+        p.mod(k) = r.mod(k) and q.mod(k) = s.mod(k) and
+        ((p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+            (d * (q * q) = p * p + k and d * (s * s) = r * r + k)) {
+        pell_quotient_nonzero(k)
+        Int.from_nat(k) != 0
+        pell_quotient_distinct(q, s)
+        Int.from_nat(q) * Int.from_nat(q) != Int.from_nat(s) * Int.from_nat(s)
+        pell_quotient_mod(r, p, k)
+        Int.from_nat(k).divides(Int.from_nat(r) - Int.from_nat(p))
+        pell_quotient_mod(s, q, k)
+        Int.from_nat(k).divides(Int.from_nat(s) - Int.from_nat(q))
+        (p * p = d * (q * q) + k and r * r = d * (s * s) + k) or
+            (d * (q * q) = p * p + k and d * (s * s) = r * r + k)
+        if p * p = d * (q * q) + k and r * r = d * (s * s) + k {
+            pell_quotient_pos(d, p, q, k)
+            pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = Int.from_nat(k)
+            pell_quotient_pos(d, r, s, k)
+            pell_norm(Int.from_nat(d), Int.from_nat(r), Int.from_nat(s)) = Int.from_nat(k)
+            pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) =
+                pell_norm(Int.from_nat(d), Int.from_nat(r), Int.from_nat(s))
+            pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = Int.from_nat(k) or
+                pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = -Int.from_nat(k)
+            pell_quotient_integer(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q),
+                Int.from_nat(r), Int.from_nat(s), Int.from_nat(k))
+            exists(a: Int, b: Int) { is_pell_solution(Int.from_nat(d), a, b) and b != 0 }
+        } else {
+            d * (q * q) = p * p + k
+            d * (s * s) = r * r + k
+            pell_quotient_neg(d, p, q, k)
+            pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = -Int.from_nat(k)
+            pell_quotient_neg(d, r, s, k)
+            pell_norm(Int.from_nat(d), Int.from_nat(r), Int.from_nat(s)) = -Int.from_nat(k)
+            pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) =
+                pell_norm(Int.from_nat(d), Int.from_nat(r), Int.from_nat(s))
+            pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = Int.from_nat(k) or
+                pell_norm(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q)) = -Int.from_nat(k)
+            pell_quotient_integer(Int.from_nat(d), Int.from_nat(p), Int.from_nat(q),
+                Int.from_nat(r), Int.from_nat(s), Int.from_nat(k))
+            exists(a: Int, b: Int) { is_pell_solution(Int.from_nat(d), a, b) and b != 0 }
+        }
+        exists(a: Int, b: Int) { is_pell_solution(Int.from_nat(d), a, b) and b != 0 }
+        let (a: Int, b: Int) satisfy { is_pell_solution(Int.from_nat(d), a, b) and b != 0 }
+        pell_quotient_nat(d, a, b)
+        exists(x: Nat, y: Nat) {
+            Nat.0 < x and Nat.0 < y and is_pell_solution(Int.from_nat(d), Int.from_nat(x), Int.from_nat(y))
+        }
+    }
+}

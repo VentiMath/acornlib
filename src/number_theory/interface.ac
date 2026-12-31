@@ -3608,3 +3608,10 @@ let even_perfect_exponent(n: Nat) -> p: Nat satisfy {
         p = Nat.0
     }
 }
+
+/// A positive solution above the bound n for a positive nonsquare d.
+/// No minimality is required.
+let pell_solution_above(d: Nat, n: Nat) -> w: Pair[Nat, Nat] satisfy {
+    Nat.0 < d and (forall(t: Nat) { t * t != d }) implies
+        Nat.0 < w.first and n < w.second and w.first * w.first = d * (w.second * w.second) + Nat.1
+}
