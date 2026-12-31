@@ -1,0 +1,61 @@
+from nat import Nat
+from comm_ring import CommRing
+from algebra.algebraic_geometry import PolyC, polyc_constant
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix
+from data.fin.fin_matrix_eigen import matrix_apply
+from data.basic.functions import function_extensionality
+from cramer_matrix import matrix_det, matrix_cramer, cramer_mul_vector
+from ch_coeff import ch_coeff, ch_coeff_scale
+from ch_pencil import ch_pencil
+
+/// The characteristic polynomial of A is det(XI − A).
+define matrix_charpoly[R: CommRing](n: Nat, a: Matrix[R, n, n]) -> PolyC[R] {
+    matrix_det[PolyC[R]](n, ch_pencil[R](n, a))
+}
+
+/// A vector over the base ring viewed as a vector of constant polynomials.
+define ch_constant_vector[R: CommRing](n: Nat, v: Fin[n] -> R, i: Fin[n]) -> PolyC[R] {
+    polyc_constant[R](v(i))
+}
+
+/// The determinant of XI − A with column i replaced by the constant vector v.
+define ch_witness[R: CommRing](n: Nat, a: Matrix[R, n, n], v: Fin[n] -> R, i: Fin[n]) -> PolyC[R] {
+    matrix_cramer[PolyC[R]](n, ch_pencil[R](n, a), ch_constant_vector[R](n, v), i)
+}
+
+/// Cramer’s identity over the polynomial ring gives (XI − A)w = det(XI − A)v.
+theorem ch_witness_identity[R: CommRing](n: Nat, a: Matrix[R, n, n], v: Fin[n] -> R, i: Fin[n]) {
+    matrix_apply[PolyC[R]](n, ch_pencil[R](n, a), ch_witness[R](n, a, v), i) =
+        matrix_charpoly[R](n, a) * polyc_constant[R](v(i))
+} by {
+    let b = ch_pencil[R](n, a)
+    let u = ch_constant_vector[R](n, v)
+    let w = ch_witness[R](n, a, v)
+    forall(j: Fin[n]) {
+        w(j) = matrix_cramer[PolyC[R]](n, b, u, j)
+    }
+    function_extensionality(w, matrix_cramer[PolyC[R]](n, b, u))
+    w = matrix_cramer[PolyC[R]](n, b, u)
+    cramer_mul_vector[PolyC[R]](n, b, u, i)
+    matrix_apply[PolyC[R]](n, b, w, i) = matrix_det[PolyC[R]](n, b) * u(i)
+    u(i) = polyc_constant[R](v(i))
+    matrix_charpoly[R](n, a) = matrix_det[PolyC[R]](n, b)
+}
+
+/// At each degree the right-hand side is the corresponding coefficient times v.
+theorem ch_witness_coeff[R: CommRing](n: Nat, a: Matrix[R, n, n], v: Fin[n] -> R, k: Nat, i: Fin[n]) {
+    ch_coeff[R](matrix_apply[PolyC[R]](n, ch_pencil[R](n, a), ch_witness[R](n, a, v), i), k) =
+        ch_coeff[R](matrix_charpoly[R](n, a), k) * v(i)
+} by {
+    let p = matrix_charpoly[R](n, a)
+    let c = polyc_constant[R](v(i))
+    let lhs = matrix_apply[PolyC[R]](n, ch_pencil[R](n, a), ch_witness[R](n, a, v), i)
+    ch_witness_identity[R](n, a, v, i)
+    lhs = p * c
+    p * c = c * p
+    ch_coeff_scale[R](v(i), p, k)
+    ch_coeff[R](c * p, k) = v(i) * ch_coeff[R](p, k)
+    v(i) * ch_coeff[R](p, k) = ch_coeff[R](p, k) * v(i)
+    ch_coeff[R](lhs, k) = ch_coeff[R](p, k) * v(i)
+}

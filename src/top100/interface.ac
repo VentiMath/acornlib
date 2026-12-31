@@ -1,6 +1,8 @@
 from algebra.field.field import Field
 from data.fin.fin import Fin
-from data.fin.fin_matrix import Matrix
+from data.fin.fin_matrix import Matrix, matrix_zero
+from ch_characteristic import matrix_charpoly
+from ch_evaluation import matrix_polynomial_eval
 from data.fin.fin_matrix_eigen import matrix_apply
 from cramer_matrix import matrix_det, matrix_cramer
 from cramer_solution import cramer_solution
@@ -148,6 +150,12 @@ theorem top100_037_cubic_formula(a: Complex, b: Complex, c: Complex, d: Complex)
 /// Freek Top 100 #44: the binomial theorem for commutative rings.
 theorem top100_044_binomial_theorem[R: CommRing](a: R, b: R, n: Nat) {
     (a + b).pow(n) = partial(binomial_term[R](a, b, n), n.suc)
+}
+
+/// Freek Top 100 #49. Cayley–Hamilton over an arbitrary commutative ring.
+/// For every finite square size, evaluating det(XI − A) at A gives the zero matrix.
+theorem top100_049_cayley_hamilton[R: CommRing](n: Nat, a: Matrix[R, n, n]) {
+    matrix_polynomial_eval[R](n, a, matrix_charpoly[R](n, a)) = matrix_zero[R](n, n)
 }
 
 /// Freek Top 100 #51: Wilson's theorem.

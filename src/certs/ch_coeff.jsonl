@@ -1,0 +1,66 @@
+{"goal":"Zero.0[PolyC[R]] = polyc_zero[R]","p":[]}
+{"goal":"polyc_zero[R].underlying = polynomial_zero[R]","p":[{"c":"function[T0: CommRing] { PolyC.new[T0](polynomial_zero[T0]) = polyc_zero[T0] }[R]"},{"c":"function[T0: CommRing](x0: Polynomial[T0]) { PolyC.new[T0](x0).underlying = x0 }[R](polynomial_zero[R])"}]}
+{"goal":"polynomial_zero[R].coeff(k) = R.0","p":[]}
+{"goal":"ch_coeff_zero","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](Zero.0[PolyC[R]], k)"}]}
+{"goal":"(p + q).underlying = polynomial_add[R](p.underlying, q.underlying)","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { PolyC.new[T0](polynomial_add[T0](x0.underlying, x1.underlying)) = polyc_add[T0](x0, x1) }[R](p, q)"},{"c":"function[T0: CommRing](x0: Polynomial[T0]) { PolyC.new[T0](x0).underlying = x0 }[R](polynomial_add[R](p.underlying, q.underlying))"}]}
+{"goal":"polynomial_add[R](p.underlying, q.underlying) = p.underlying + q.underlying","p":[]}
+{"goal":"(p + q).underlying.coeff(k) = p.underlying.coeff(k) + q.underlying.coeff(k)","p":[]}
+{"goal":"ch_coeff_add","p":[{"c":"function[T0: lib(algebra.add_comm_semigroup).AddCommSemigroup](x0: T0, x1: T0) { x0 + x1 = x1 + x0 }[R](p.underlying.coeff(k), q.underlying.coeff(k))"},{"r":"inst","c":"function[T0: lib(algebra.add_comm_semigroup).AddCommSemigroup](x0: T0, x1: T0) { x0 + x1 = x1 + x0 }[R](ch_coeff[R](p, k), ch_coeff[R](q, k))","f":[0]},{"c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](p + q, k)"},{"r":"inst","c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](p, k)","f":[2]},{"r":"inst","c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](q, k)","f":[2]}]}
+{"goal":"(-p).underlying = polynomial_neg[R](p.underlying)","p":[{"c":"function[T0: CommRing](x0: PolyC[T0]) { PolyC.new[T0](polynomial_neg[T0](x0.underlying)) = polyc_neg[T0](x0) }[R](p)"},{"c":"function[T0: CommRing](x0: Polynomial[T0]) { PolyC.new[T0](x0).underlying = x0 }[R](polynomial_neg[R](p.underlying))"}]}
+{"goal":"polynomial_neg[R](p.underlying) = -p.underlying","p":[]}
+{"goal":"(-p).underlying.coeff(k) = -p.underlying.coeff(k)","p":[]}
+{"goal":"ch_coeff_neg","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](p, k)"},{"r":"inst","c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](-p, k)","f":[0]}]}
+{"goal":"lib(algebra.add_group).AddGroup.sub[PolyC[R]](p, q) = p + -q","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { lib(algebra.add).Add.add[PolyC[T0]](x0, x1) = x0 + x1 }[R](p, -q)"},{"c":"function[T0: CommRing](x0: PolyC[T0]) { lib(algebra.neg).Neg.neg[PolyC[T0]](x0) = -x0 }[R](q)"},{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0, x1: T0) { x0 + -x1 = x0 - x1 }[PolyC[R]](p, q)"}]}
+{"goal":"ch_coeff[R](p, k) - ch_coeff[R](q, k) = ch_coeff[R](p, k) + -ch_coeff[R](q, k)","p":[{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0, x1: T0) { x0 + -x1 = x0 - x1 }[R](ch_coeff[R](p, k), ch_coeff[R](q, k))"}]}
+{"goal":"ch_coeff_sub","p":[]}
+{"goal":"exists(k0: Nat) { polynomial_support_bounded_by[R](p.underlying, k0) }","p":[]}
+{"goal":"not k < m","p":[]}
+{"goal":"p.underlying.coeff(k) = R.0","p":[]}
+{"goal":"ch_coeff[R](p, k) = R.0","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](p, k)"}]}
+{"goal":"forall(x0: Nat) { m <= x0 implies ch_coeff[R](p, x0) = R.0 }","p":[{"c":"not forall(x0: Nat) { not m <= x0 or R.0 = ch_coeff[R](p, x0) }"},{"r":"br","c":"exists(k0: Nat) { m <= k0 and R.0 != ch_coeff[R](p, k0) }","f":[0],"k":"neg_forall_exists","i":0},{"r":"wit","c":"let w0: Nat satisfy { m <= w0 and R.0 != ch_coeff[R](p, w0) }"},{"r":"br","c":"m <= w0","f":[2],"k":"pos_and_left","i":0},{"r":"br","c":"ch_coeff[R](p, w0) != R.0","f":[2],"k":"pos_and_right","i":0},{"r":"br","c":"m <= w0","f":[2],"k":"pos_and_left","i":0},{"c":"function(x0: Nat) { not m <= x0 or ch_coeff[R](p, x0) = R.0 }(w0)"}]}
+{"goal":"ch_coeff_bounded","p":[{"c":"not exists(k0: Nat) { forall(x0: Nat) { not k0 <= x0 or R.0 = ch_coeff[R](p, x0) } }"},{"r":"br","c":"(forall(x0: Nat) { not forall(x1: Nat) { not x0 <= x1 or R.0 = ch_coeff[R](p, x1) } })","f":[0],"k":"neg_exists","i":0},{"r":"inst","c":"function(x0: Nat) { not forall(x1: Nat) { not x0 <= x1 or R.0 = ch_coeff[R](p, x1) } }(m)","f":[1]},{"r":"br","c":"exists(k0: Nat) { m <= k0 and R.0 != ch_coeff[R](p, k0) }","f":[2],"k":"neg_forall_exists","i":0},{"r":"br","c":"function(x0: Nat) { exists(k0: Nat) { x0 <= k0 and R.0 != ch_coeff[R](p, k0) } }(m)","f":[2],"k":"neg_forall_exists","i":0},{"r":"wit","c":"let w0: Nat satisfy { m <= w0 and R.0 != ch_coeff[R](p, w0) }"},{"r":"br","c":"m <= w0","f":[5],"k":"pos_and_left","i":0},{"r":"br","c":"ch_coeff[R](p, w0) != R.0","f":[5],"k":"pos_and_right","i":0},{"r":"br","c":"(forall(x0: Nat) { exists(k0: Nat) { x0 <= k0 and R.0 != ch_coeff[R](p, k0) } })","f":[1],"k":"neg_forall_exists","i":0},{"r":"wit","c":"let w1(arg0: Nat) -> w1_result: Nat satisfy { arg0 <= w1_result and R.0 != ch_coeff[R](p, w1_result) }"},{"r":"br","c":"(forall(x0: Nat) { x0 <= w1(x0) })","f":[9],"k":"pos_and_left","i":0},{"r":"br","c":"(forall(x0: Nat) { ch_coeff[R](p, w1(x0)) != R.0 })","f":[9],"k":"pos_and_right","i":0},{"r":"inst","c":"function(x0: Nat) { x0 <= w1(x0) and R.0 != ch_coeff[R](p, w1(x0)) }(m)","f":[9]},{"r":"br","c":"m <= w1(m)","f":[12],"k":"pos_and_left","i":0},{"r":"br","c":"ch_coeff[R](p, w1(m)) != R.0","f":[12],"k":"pos_and_right","i":0},{"r":"br","c":"function(x0: Nat) { x0 <= w1(x0) }(m)","f":[12],"k":"pos_and_left","i":0},{"c":"function(x0: Nat) { not m <= x0 or ch_coeff[R](p, x0) = R.0 }(w1(m))"}]}
+{"goal":"polynomial_mul_term_coeff[R](q, p, k, i) = q.coeff(i) * p.coeff(k - i)","p":[{"c":"function[T0: lib(semiring).Semiring](x0: Polynomial[T0], x1: Nat, x2: Polynomial[T0], x3: Nat) { x0.coeff(x1) * x2.coeff(x3 - x1) = polynomial_mul_term_coeff[T0](x0, x2, x3, x1) }[R](q, i, p, k)"}]}
+{"goal":"q.coeff(d) = r","p":[]}
+{"goal":"q.coeff(i) * p.coeff(k - i) = v","p":[]}
+{"goal":"g(i) = v","p":[{"c":"function(x0: Nat) { nat_single_nonzero(v, d, x0) = g(x0) }(i)"},{"c":"nat_single_nonzero(v, d, i) != v"},{"c":"function[T0: Zero](x0: Nat, x1: Nat, x2: T0) { (if x0 = x1 { x2 } else { T0.0 }) = nat_single_nonzero[T0](x2, x0, x1) }[R](d, i, v)"},{"r":"br","c":"i != d or nat_single_nonzero(v, d, i) = v","f":[2],"k":"ite_left_then","i":0}]}
+{"goal":"polynomial_mul_term_coeff[R](q, p, k, i) = g(i)","p":[]}
+{"goal":"q.coeff(i) = R.0","p":[]}
+{"goal":"q.coeff(i) * p.coeff(k - i) = R.0","p":[]}
+{"goal":"g(i) = R.0","p":[{"c":"function(x0: Nat) { nat_single_nonzero(v, d, x0) = g(x0) }(i)"},{"c":"nat_single_nonzero(v, d, i) != R.0"},{"c":"function[T0: Zero](x0: Nat, x1: Nat, x2: T0) { (if x0 = x1 { x2 } else { T0.0 }) = nat_single_nonzero[T0](x2, x0, x1) }[R](d, i, v)"},{"c":"i != d or nat_single_nonzero(v, d, i) = v"},{"r":"br","c":"nat_single_nonzero(v, d, i) = R.0 or i = d","f":[2],"k":"ite_left_else","i":0}]}
+{"goal":"polynomial_mul_term_coeff[R](q, p, k, i) = g(i)","p":[]}
+{"goal":"polynomial_mul_term_coeff[R](q, p, k, i) = g(i)","p":[]}
+{"goal":"function(x0: Nat) { polynomial_mul_term_coeff[R](q, p, k, x0) } = g","p":[]}
+{"goal":"polynomial_mul_coeff[R](q, p, k) = partial[R](function(x0: Nat) { polynomial_mul_term_coeff[R](q, p, k, x0) }, k.suc)","p":[{"c":"function[T0: lib(semiring).Semiring](x0: Polynomial[T0], x1: Polynomial[T0], x2: Nat) { partial[T0](polynomial_mul_term_coeff[T0](x0, x1, x2), x2.suc) = polynomial_mul_coeff[T0](x0, x1, x2) }[R](q, p, k)"}]}
+{"goal":"polynomial_mul_coeff[R](q, p, k) = partial[R](g, k.suc)","p":[]}
+{"goal":"polynomial_mul[R](q, p).coeff(k) = partial[R](g, k.suc)","p":[]}
+{"goal":"ch_monomial_coeff","p":[]}
+{"goal":"(q * p).underlying = polynomial_mul[R](q.underlying, p.underlying)","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { PolyC.new[T0](polynomial_mul[T0](x0.underlying, x1.underlying)) = polyc_mul[T0](x0, x1) }[R](q, p)"},{"c":"function[T0: CommRing](x0: Polynomial[T0]) { PolyC.new[T0](x0).underlying = x0 }[R](polynomial_mul[R](q.underlying, p.underlying))"}]}
+{"goal":"q.underlying = polynomial_constant(r)","p":[{"c":"function[T0: CommRing](x0: Polynomial[T0]) { PolyC.new[T0](x0).underlying = x0 }[R](polynomial_constant(r))"},{"c":"function[T0: CommRing](x0: T0) { PolyC.new[T0](polynomial_constant[T0](x0)) = polyc_constant[T0](x0) }[R](r)"}]}
+{"goal":"polynomial_constant(r) = polynomial_monomial(Nat.0, r)","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0) { polynomial_monomial[T0](Nat.0, x0) = polynomial_constant[T0](x0) }[R](r)"}]}
+{"goal":"q.underlying = polynomial_monomial(Nat.0, r)","p":[]}
+{"goal":"k - Nat.0 = k","p":[]}
+{"goal":"(q * p).underlying.coeff(k) = partial[R](nat_single_nonzero(v, Nat.0), k.suc)","p":[]}
+{"goal":"Nat.0 <= k","p":[]}
+{"goal":"Nat.0 < k.suc","p":[]}
+{"goal":"(q * p).underlying.coeff(k) = v","p":[]}
+{"goal":"ch_coeff[R](q * p, k) = r * ch_coeff[R](p, k)","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0) { lib(list).scalar_mul[T0](x0, x1) = x0 * x1 }[R](r, p.underlying.coeff(k))"},{"r":"inst","c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0) { lib(list).scalar_mul[T0](x0, x1) = x0 * x1 }[R](r, ch_coeff[R](p, k))","f":[0]},{"c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](q * p, k)"},{"r":"inst","c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](p, k - Nat.0)","f":[2]}]}
+{"goal":"ch_coeff_scale","p":[]}
+{"goal":"(x * p).underlying = polynomial_mul[R](x.underlying, p.underlying)","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { PolyC.new[T0](polynomial_mul[T0](x0.underlying, x1.underlying)) = polyc_mul[T0](x0, x1) }[R](x, p)"},{"c":"function[T0: CommRing](x0: Polynomial[T0]) { PolyC.new[T0](x0).underlying = x0 }[R](polynomial_mul[R](x.underlying, p.underlying))"}]}
+{"goal":"x.underlying = polynomial_monomial(Nat.1, R.1)","p":[{"c":"function[T0: CommRing] { PolyC.new[T0](polynomial_monomial[T0](Nat.1, T0.1)) = polyc_x[T0] }[R]"},{"c":"function[T0: CommRing](x0: Polynomial[T0]) { PolyC.new[T0](x0).underlying = x0 }[R](polynomial_monomial(Nat.1, R.1))"}]}
+{"goal":"(x * p).underlying.coeff(Nat.0) = partial[R](g, Nat.0.suc)","p":[]}
+{"goal":"partial[R](g, Nat.0.suc) = g(Nat.0)","p":[]}
+{"goal":"Nat.0 != Nat.1","p":[]}
+{"goal":"g(Nat.0) = R.0","p":[{"c":"function[T0: Zero](x0: Nat, x1: Nat, x2: T0) { (if x0 = x1 { x2 } else { T0.0 }) = nat_single_nonzero[T0](x2, x0, x1) }[R](Nat.1, Nat.0, R.1 * p.underlying.coeff(Nat.0 - Nat.1))"},{"c":"Nat.1 != Nat.0 or nat_single_nonzero(R.1 * p.underlying.coeff(Nat.0 - Nat.1), Nat.1, Nat.0) = R.1 * p.underlying.coeff(Nat.0 - Nat.1)"},{"r":"br","c":"nat_single_nonzero(R.1 * p.underlying.coeff(Nat.0 - Nat.1), Nat.1, Nat.0) = R.0 or Nat.1 = Nat.0","f":[0],"k":"ite_left_else","i":0}]}
+{"goal":"ch_coeff[R](x * p, Nat.0) = R.0","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](x * p, Nat.0)"}]}
+{"goal":"ch_coeff_x_zero","p":[]}
+{"goal":"(x * p).underlying = polynomial_mul[R](x.underlying, p.underlying)","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { PolyC.new[T0](polynomial_mul[T0](x0.underlying, x1.underlying)) = polyc_mul[T0](x0, x1) }[R](x, p)"},{"c":"function[T0: CommRing](x0: Polynomial[T0]) { PolyC.new[T0](x0).underlying = x0 }[R](polynomial_mul[R](x.underlying, p.underlying))"}]}
+{"goal":"x.underlying = polynomial_monomial(Nat.1, R.1)","p":[{"c":"function[T0: CommRing] { PolyC.new[T0](polynomial_monomial[T0](Nat.1, T0.1)) = polyc_x[T0] }[R]"},{"c":"function[T0: CommRing](x0: Polynomial[T0]) { PolyC.new[T0](x0).underlying = x0 }[R](polynomial_monomial(Nat.1, R.1))"}]}
+{"goal":"k.suc - Nat.1 = k","p":[]}
+{"goal":"R.1 * v = v","p":[{"c":"function[T0: lib(algebra.monoid.monoid).Monoid](x0: T0) { T0.1 * x0 = x0 }[R](v)"}]}
+{"goal":"(x * p).underlying.coeff(k.suc) = partial[R](nat_single_nonzero(v, Nat.1), k.suc.suc)","p":[]}
+{"goal":"Nat.0 <= k","p":[]}
+{"goal":"Nat.1 <= k.suc","p":[]}
+{"goal":"Nat.1 < k.suc.suc","p":[]}
+{"goal":"(x * p).underlying.coeff(k.suc) = v","p":[]}
+{"goal":"ch_coeff[R](x * p, k.suc) = ch_coeff[R](p, k)","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](p, k.suc - Nat.1)"},{"r":"inst","c":"function[T0: CommRing](x0: PolyC[T0], x1: Nat) { x0.underlying.coeff(x1) = ch_coeff[T0](x0, x1) }[R](x * p, k.suc)","f":[0]}]}
+{"goal":"ch_coeff_x_suc","p":[]}

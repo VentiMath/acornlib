@@ -1,0 +1,66 @@
+from nat import Nat, lt_or_lte
+from comm_ring import CommRing
+from algebra.algebraic_geometry import PolyC
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix, matrix_one_entry
+from ch_coeff import ch_coeff, ch_coeff_bounded
+from ch_horner import ch_horner
+from ch_stable import ch_support, ch_stable
+
+/// A polynomial admits a finite cutoff for Horner evaluation.
+theorem ch_support_exists[R: CommRing](p: PolyC[R]) {
+    exists(m: Nat) { ch_support[R](p, m) }
+} by {
+    ch_coeff_bounded[R](p)
+    let m: Nat satisfy { forall(k: Nat) { m <= k implies ch_coeff[R](p, k) = R.0 } }
+    ch_support[R](p, m)
+    exists(t: Nat) { ch_support[R](p, t) }
+}
+
+/// A length that includes all the nonzero coefficients of p.
+let ch_length[R: CommRing](p: PolyC[R]) -> m: Nat satisfy {
+    ch_support[R](p, m)
+} by {
+    ch_support_exists[R](p)
+}
+
+/// The action p(A)v, computed by Horner evaluation with all coefficients of p.
+define matrix_polynomial_vector[R: CommRing](n: Nat, a: Matrix[R, n, n],
+    p: PolyC[R], v: Fin[n] -> R, i: Fin[n]) -> R {
+    ch_horner[R](n, a, p, v, Nat.0, ch_length[R](p), i)
+}
+
+/// Any length containing the support gives the same value of p(A)v.
+theorem ch_evaluation_bound[R: CommRing](n: Nat, a: Matrix[R, n, n],
+    p: PolyC[R], v: Fin[n] -> R, m: Nat, i: Fin[n]) {
+    ch_support[R](p, m) implies
+        matrix_polynomial_vector[R](n, a, p, v, i) = ch_horner[R](n, a, p, v, Nat.0, m, i)
+} by {
+    if ch_support[R](p, m) {
+        let l = ch_length[R](p)
+        ch_support[R](p, l)
+        matrix_polynomial_vector[R](n, a, p, v, i) = ch_horner[R](n, a, p, v, Nat.0, l, i)
+        if l <= m {
+            ch_stable[R](n, a, p, v, l, m, i)
+            ch_horner[R](n, a, p, v, Nat.0, l, i) = ch_horner[R](n, a, p, v, Nat.0, m, i)
+        } else {
+            lt_or_lte(m, l)
+            m < l
+            m <= l
+            ch_stable[R](n, a, p, v, m, l, i)
+            ch_horner[R](n, a, p, v, Nat.0, m, i) = ch_horner[R](n, a, p, v, Nat.0, l, i)
+        }
+        matrix_polynomial_vector[R](n, a, p, v, i) = ch_horner[R](n, a, p, v, Nat.0, m, i)
+    }
+}
+
+/// Entry (i,j) of p(A) is coordinate i of p(A) applied to the jth standard basis vector.
+define matrix_polynomial_entry[R: CommRing](n: Nat, a: Matrix[R, n, n],
+    p: PolyC[R], i: Fin[n], j: Fin[n]) -> R {
+    matrix_polynomial_vector[R](n, a, p, matrix_one_entry[R](n, j), i)
+}
+
+/// The value of the scalar polynomial p at A, with its columns given by Horner evaluation.
+define matrix_polynomial_eval[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R]) -> Matrix[R, n, n] {
+    Matrix[R, n, n].new(matrix_polynomial_entry[R](n, a, p))
+}

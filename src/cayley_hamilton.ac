@@ -1,0 +1,65 @@
+from nat import Nat
+from comm_ring import CommRing
+from algebra.algebraic_geometry import PolyC
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix, matrix_entry, matrix_entry_self, matrix_one_entry,
+    matrix_zero, matrix_entry_zero, matrix_ext
+from data.fin.fin_matrix_eigen import matrix_apply
+from ch_coeff import ch_coeff
+from ch_pencil import ch_pencil
+from ch_characteristic import matrix_charpoly, ch_witness, ch_witness_coeff
+from ch_row import ch_previous, ch_row_recurrence
+from ch_cancel import ch_recurrence
+from ch_evaluation import matrix_polynomial_vector, matrix_polynomial_entry, matrix_polynomial_eval
+from ch_tail import ch_annihilation
+
+/// Compare coefficients on both sides of (XI − A)q(X) = det(XI − A)v.
+theorem ch_characteristic_recurrence[R: CommRing](n: Nat, a: Matrix[R, n, n], v: Fin[n] -> R) {
+    ch_recurrence[R](n, a, matrix_charpoly[R](n, a), v, ch_witness[R](n, a, v))
+} by {
+    let p = matrix_charpoly[R](n, a)
+    let q = ch_witness[R](n, a, v)
+    forall(k: Nat, i: Fin[n]) {
+        let f = matrix_apply[PolyC[R]](n, ch_pencil[R](n, a), q, i)
+        let y = matrix_apply[R](n, a, ch_previous[R](n, q, k.suc), i)
+        ch_witness_coeff[R](n, a, v, k, i)
+        ch_coeff[R](f, k) = ch_coeff[R](p, k) * v(i)
+        ch_row_recurrence[R](n, a, q, k, i)
+        ch_coeff[R](f, k) + y = ch_previous[R](n, q, k, i)
+        ch_coeff[R](p, k) * v(i) + matrix_apply[R](n, a, ch_previous[R](n, q, k.suc), i) =
+            ch_previous[R](n, q, k, i)
+    }
+    ch_recurrence[R](n, a, p, v, q)
+}
+
+/// The characteristic polynomial evaluated at A annihilates every vector.
+theorem cayley_hamilton_vector[R: CommRing](n: Nat, a: Matrix[R, n, n], v: Fin[n] -> R, i: Fin[n]) {
+    matrix_polynomial_vector[R](n, a, matrix_charpoly[R](n, a), v, i) = R.0
+} by {
+    ch_characteristic_recurrence[R](n, a, v)
+    ch_annihilation[R](n, a, matrix_charpoly[R](n, a), v, ch_witness[R](n, a, v), i)
+}
+
+/// Cayley–Hamilton. Every finite square matrix over a commutative ring
+/// satisfies its characteristic polynomial det(XI − A).
+theorem cayley_hamilton[R: CommRing](n: Nat, a: Matrix[R, n, n]) {
+    matrix_polynomial_eval[R](n, a, matrix_charpoly[R](n, a)) = matrix_zero[R](n, n)
+} by {
+    let p = matrix_charpoly[R](n, a)
+    let b = matrix_polynomial_eval[R](n, a, p)
+    let z = matrix_zero[R](n, n)
+    b.entry = matrix_polynomial_entry[R](n, a, p)
+    forall(i: Fin[n], j: Fin[n]) {
+        let e = matrix_one_entry[R](n, j)
+        cayley_hamilton_vector[R](n, a, e, i)
+        matrix_polynomial_vector[R](n, a, p, e, i) = R.0
+        matrix_polynomial_entry[R](n, a, p, i, j) = matrix_polynomial_vector[R](n, a, p, e, i)
+        matrix_entry_self[R](n, n, b, i, j)
+        matrix_entry[R](n, n, b, i, j) = b.entry(i, j)
+        matrix_entry[R](n, n, b, i, j) = R.0
+        matrix_entry_zero[R](n, n, i, j)
+        matrix_entry[R](n, n, b, i, j) = matrix_entry[R](n, n, z, i, j)
+    }
+    matrix_ext[R](n, n, b, z)
+    b = z
+}

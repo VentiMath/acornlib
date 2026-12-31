@@ -1,0 +1,31 @@
+{"goal":"ch_shift_zero","p":[{"c":"function[T0: CommRing](x0: Nat, x1: PolyC[T0]) { Nat.zero != x0 or ch_shift[T0](x1, x0) = T0.0 }[R](Nat.0, p)"}]}
+{"goal":"ch_shift_suc","p":[{"c":"function[T0: CommRing](x0: Nat, x1: Nat, x2: PolyC[T0]) { x0.suc != x1 or ch_shift[T0](x2, x1) = ch_coeff[T0](x2, x0) }[R](k, k.suc, p)"}]}
+{"goal":"k = Nat.0","p":[]}
+{"goal":"ch_shift[R](p, k) = R.0","p":[]}
+{"goal":"ch_coeff[R](polyc_x[R] * p, Nat.0) = R.0","p":[]}
+{"goal":"ch_coeff[R](polyc_x[R] * p, k) = ch_shift[R](p, k)","p":[]}
+{"goal":"k = l.suc","p":[]}
+{"goal":"ch_shift[R](p, k) = ch_coeff[R](p, l)","p":[]}
+{"goal":"ch_coeff[R](polyc_x[R] * p, k) = ch_shift[R](p, k)","p":[]}
+{"goal":"ch_coeff_x","p":[]}
+{"goal":"lib(algebra.add_group).AddGroup.sub[PolyC[R]](q, c) * p = lib(algebra.add_group).AddGroup.sub[PolyC[R]](q * p, c * p)","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { lib(algebra.mul).Mul.mul[PolyC[T0]](x0, x1) = x0 * x1 }[R](lib(algebra.add_group).AddGroup.sub[PolyC[R]](q, c), p)"},{"r":"inst","c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { lib(algebra.mul).Mul.mul[PolyC[T0]](x0, x1) = x0 * x1 }[R](c, p)","f":[0]},{"r":"inst","c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { lib(algebra.mul).Mul.mul[PolyC[T0]](x0, x1) = x0 * x1 }[R](q, p)","f":[0]}]}
+{"goal":"ch_coeff[R](lib(algebra.add_group).AddGroup.sub[PolyC[R]](q, c) * p, k) = ch_coeff[R](q * p, k) - ch_coeff[R](c * p, k)","p":[]}
+{"goal":"ch_coeff[R](c * p, k) = r * ch_coeff[R](p, k)","p":[]}
+{"goal":"ch_coeff_restore","p":[]}
+{"goal":"lib(data.fin.fin_matrix).Matrix[PolyC[R], n, n].entry(b) = ch_pencil_entry[R](n, a)","p":[{"c":"lib(data.fin.fin_matrix).Matrix[PolyC[R], n, n].entry(b) != ch_pencil_entry[R](n, a)"},{"r":"br","c":"exists(k0: lib(data.fin.fin).Fin[n]) { ch_pencil_entry[R](n, a, k0) != lib(data.fin.fin_matrix).Matrix[PolyC[R], n, n].entry(b, k0) }","f":[0],"k":"fn_neq_exists","i":0},{"r":"wit","c":"let w0: lib(data.fin.fin).Fin[n] satisfy { lib(data.fin.fin_matrix).Matrix[PolyC[R], n, n].entry(b, w0) != ch_pencil_entry[R](n, a, w0) }"},{"r":"br","c":"exists(k0: lib(data.fin.fin).Fin[n]) { ch_pencil_entry[R](n, a, w0, k0) != lib(data.fin.fin_matrix).Matrix[PolyC[R], n, n].entry(b, w0, k0) }","f":[2],"k":"fn_neq_exists","i":0},{"r":"br","c":"exists(k1: lib(data.fin.fin).Fin[n]) { ch_pencil_entry[R](n, a, w0, k1) != lib(data.fin.fin_matrix).Matrix[PolyC[R], n, n].entry(b, w0, k1) }","f":[2],"k":"fn_neq_exists","i":0},{"r":"wit","c":"let w1: lib(data.fin.fin).Fin[n] satisfy { lib(data.fin.fin_matrix).Matrix[PolyC[R], n, n].entry(b, w0, w1) != ch_pencil_entry[R](n, a, w0, w1) }"},{"c":"function[T0](x0: Nat, x1: Nat, x2: (lib(data.fin.fin).Fin[x0], lib(data.fin.fin).Fin[x1]) -> T0, x3: lib(data.fin.fin).Fin[x0], x4: lib(data.fin.fin).Fin[x1]) { lib(data.fin.fin_matrix).Matrix[T0, x0, x1].entry(lib(data.fin.fin_matrix).Matrix[T0, x0, x1].new(x2), x3, x4) = x2(x3, x4) }[PolyC[R]](n, n, ch_pencil_entry[R](n, a), w0, w1)"},{"c":"function[T0: CommRing](x0: Nat, x1: lib(data.fin.fin_matrix).Matrix[T0, x0, x0]) { lib(data.fin.fin_matrix).Matrix[PolyC[T0], x0, x0].new(ch_pencil_entry[T0](x0, x1)) = ch_pencil[T0](x0, x1) }[R](n, a)"}]}
+{"goal":"lib(data.fin.fin_matrix).Matrix[PolyC[R], n, n].entry(b)(i, j) = ch_pencil_entry[R](n, a, i, j)","p":[]}
+{"goal":"ch_pencil_entry[R](n, a, i, j) = lib(algebra.add_group).AddGroup.sub[PolyC[R]](if i = j { polyc_x[R] } else { Zero.0[PolyC[R]] }, polyc_constant(lib(data.fin.fin_matrix).Matrix[R, n, n].entry(a)(i, j)))","p":[{"c":"function[T0: CommRing](x0: Nat, x1: lib(data.fin.fin).Fin[x0], x2: lib(data.fin.fin).Fin[x0], x3: lib(data.fin.fin_matrix).Matrix[T0, x0, x0]) { lib(algebra.add_group).AddGroup.sub[PolyC[T0]](if x1 = x2 { polyc_x[T0] } else { Zero.0[PolyC[T0]] }, polyc_constant[T0](lib(data.fin.fin_matrix).Matrix[T0, x0, x0].entry(x3, x1, x2))) = ch_pencil_entry[T0](x0, x3, x1, x2) }[R](n, i, j, a)"}]}
+{"goal":"ch_pencil_entry[R](n, a, i, j) = lib(algebra.add_group).AddGroup.sub[PolyC[R]](q, polyc_constant(r))","p":[]}
+{"goal":"lib(data.fin.fin_matrix).Matrix[PolyC[R], n, n].entry(b)(i, j) = lib(algebra.add_group).AddGroup.sub[PolyC[R]](q, polyc_constant(r))","p":[]}
+{"goal":"t = matrix_entry[PolyC[R]](n, n, b, i, j) * v(j)","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { lib(algebra.mul).Mul.mul[PolyC[T0]](x0, x1) = x0 * x1 }[R](matrix_entry[PolyC[R]](n, n, b, i, j), v(j))"},{"c":"function[T0: lib(semiring).Semiring](x0: Nat, x1: lib(data.fin.fin_matrix).Matrix[T0, x0, x0], x2: lib(data.fin.fin).Fin[x0], x3: lib(data.fin.fin).Fin[x0], x4: lib(data.fin.fin).Fin[x0] -> T0) { matrix_entry[T0](x0, x0, x1, x2, x3) * x4(x3) = matrix_apply_term[T0](x0, x1, x4, x2, x3) }[PolyC[R]](n, b, i, j, v)"}]}
+{"goal":"t = lib(algebra.add_group).AddGroup.sub[PolyC[R]](q, polyc_constant(r)) * v(j)","p":[]}
+{"goal":"ch_coeff[R](t, k) + r * ch_coeff[R](v(j), k) = ch_coeff[R](q * v(j), k)","p":[]}
+{"goal":"q = polyc_x[R]","p":[{"c":"(if i = j { polyc_x[R] } else { Zero.0[PolyC[R]] }) = q"},{"r":"br","c":"j != i or polyc_x[R] = q","f":[0],"k":"ite_left_then","i":0}]}
+{"goal":"result = ch_shift[R](v(i), k)","p":[{"c":"(if i = j { ch_shift[R](v(i), k) } else { R.0 }) = result"},{"r":"br","c":"j != i or ch_shift[R](v(i), k) = result","f":[0],"k":"ite_left_then","i":0}]}
+{"goal":"ch_coeff[R](q * v(j), k) = result","p":[]}
+{"goal":"q = Zero.0[PolyC[R]]","p":[{"c":"(if i = j { polyc_x[R] } else { Zero.0[PolyC[R]] }) = q"},{"r":"br","c":"Zero.0[PolyC[R]] = q or j = i","f":[0],"k":"ite_left_else","i":0}]}
+{"goal":"q * v(j) = Zero.0[PolyC[R]]","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { lib(algebra.mul).Mul.mul[PolyC[T0]](x0, x1) = x0 * x1 }[R](q, v(j))"}]}
+{"goal":"result = R.0","p":[{"c":"(if i = j { ch_shift[R](v(i), k) } else { R.0 }) = result"},{"r":"br","c":"R.0 = result or j = i","f":[0],"k":"ite_left_else","i":0}]}
+{"goal":"ch_coeff[R](q * v(j), k) = result","p":[]}
+{"goal":"ch_coeff[R](t, k) + r * ch_coeff[R](v(j), k) = result","p":[]}
+{"goal":"ch_pencil_term","p":[]}

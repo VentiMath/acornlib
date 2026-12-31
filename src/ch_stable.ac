@@ -1,0 +1,204 @@
+from nat import Nat, lte_ref, lte_trans, lt_suc, add_zero_right, add_zero_left, add_suc_left,
+    add_suc_right, add_sub
+from comm_ring import CommRing
+from algebra.algebraic_geometry import PolyC
+from algebra.ring.ring import mul_zero_left
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix
+from data.fin.fin_matrix_eigen import matrix_apply, matrix_apply_zero, matrix_apply_pointwise_eq
+from data.fin.fin_vector import fin_vector_zero, fin_vector_zero_apply
+from ch_coeff import ch_coeff
+from ch_horner import ch_horner, ch_horner_zero, ch_horner_suc
+
+/// All coefficients from degree m onwards vanish.
+define ch_support[R: CommRing](p: PolyC[R], m: Nat) -> Bool {
+    forall(k: Nat) { m <= k implies ch_coeff[R](p, k) = R.0 }
+}
+
+/// The next degree also bounds the support.
+lemma support_next[R: CommRing](p: PolyC[R], k: Nat) {
+    ch_support[R](p, k) implies ch_support[R](p, k.suc)
+} by {
+    if ch_support[R](p, k) {
+        ch_support[R](p, k) = (forall(j: Nat) { k <= j implies ch_coeff[R](p, j) = R.0 })
+        (forall(j: Nat) { k <= j implies ch_coeff[R](p, j) = R.0 })
+        forall(j: Nat) {
+            if k.suc <= j {
+                lt_suc(k)
+                k <= k.suc
+                lte_trans(k, k.suc, j)
+                k <= j
+                ch_coeff[R](p, j) = R.0
+            }
+        }
+        ch_support[R](p, k.suc)
+    }
+}
+
+/// A single Horner step is zero when the coefficient and the remaining vector vanish.
+lemma zero_step[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    k: Nat, m: Nat, i: Fin[n]) {
+    ch_support[R](p, k) and (forall(j: Fin[n]) { ch_horner[R](n, a, p, v, k.suc, m, j) = R.0 })
+        implies ch_horner[R](n, a, p, v, k, m.suc, i) = R.0
+} by {
+    if ch_support[R](p, k) and (forall(j: Fin[n]) { ch_horner[R](n, a, p, v, k.suc, m, j) = R.0 }) {
+        ch_support[R](p, k) = (forall(j: Nat) { k <= j implies ch_coeff[R](p, j) = R.0 })
+        lte_ref(k)
+        ch_coeff[R](p, k) = R.0
+        mul_zero_left[R](v(i))
+        ch_coeff[R](p, k) * v(i) = R.0
+        let w = ch_horner[R](n, a, p, v, k.suc, m)
+        forall(j: Fin[n]) {
+            fin_vector_zero_apply[R](n, j)
+            w(j) = R.0
+            w(j) = fin_vector_zero[R](n, j)
+        }
+        matrix_apply_pointwise_eq[R](n, a, w, fin_vector_zero[R](n), i)
+        matrix_apply[R](n, a, w, i) = matrix_apply[R](n, a, fin_vector_zero[R](n), i)
+        matrix_apply_zero[R](n, a, i)
+        matrix_apply[R](n, a, w, i) = R.0
+        ch_horner_suc[R](n, a, p, v, k, m, i)
+        ch_horner[R](n, a, p, v, k, m.suc, i) = ch_coeff[R](p, k) * v(i) + matrix_apply[R](n, a, w, i)
+        R.0 + R.0 = R.0
+        ch_horner[R](n, a, p, v, k, m.suc, i) = R.0
+    }
+}
+
+/// Every finite tail starting beyond the support evaluates to zero.
+lemma zero_tail[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    k: Nat, m: Nat, i: Fin[n]) {
+    ch_support[R](p, k) implies ch_horner[R](n, a, p, v, k, m, i) = R.0
+} by {
+    define q(l: Nat) -> Bool {
+        forall(s: Nat, j: Fin[n]) {
+            ch_support[R](p, s) implies ch_horner[R](n, a, p, v, s, l, j) = R.0
+        }
+    }
+    forall(s: Nat, j: Fin[n]) {
+        ch_horner_zero[R](n, a, p, v, s, j)
+        ch_horner[R](n, a, p, v, s, Nat.0, j) = R.0
+    }
+    q(Nat.0)
+    forall(l: Nat) {
+        if q(l) {
+            (forall(s: Nat, j: Fin[n]) {
+                ch_support[R](p, s) implies ch_horner[R](n, a, p, v, s, l, j) = R.0
+            })
+            forall(s: Nat, j: Fin[n]) {
+                if ch_support[R](p, s) {
+                    support_next[R](p, s)
+                    ch_support[R](p, s.suc)
+                    forall(r: Fin[n]) { ch_horner[R](n, a, p, v, s.suc, l, r) = R.0 }
+                    zero_step[R](n, a, p, v, s, l, j)
+                    ch_horner[R](n, a, p, v, s, l.suc, j) = R.0
+                }
+            }
+            q(l.suc)
+        }
+    }
+    q(Nat.0) and (forall(l: Nat) { q(l) implies q(l.suc) })
+    Nat.induction(q)
+    (forall(l: Nat) { q(l) })
+    q(m)
+    (forall(s: Nat, j: Fin[n]) {
+        ch_support[R](p, s) implies ch_horner[R](n, a, p, v, s, m, j) = R.0
+    })
+}
+
+/// The same leading coefficient and equal tails give equal Horner evaluations.
+lemma equal_step[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    k: Nat, m: Nat, t: Nat, i: Fin[n]) {
+    (forall(j: Fin[n]) {
+        ch_horner[R](n, a, p, v, k.suc, m, j) = ch_horner[R](n, a, p, v, k.suc, t, j)
+    }) implies ch_horner[R](n, a, p, v, k, m.suc, i) = ch_horner[R](n, a, p, v, k, t.suc, i)
+} by {
+    if forall(j: Fin[n]) {
+        ch_horner[R](n, a, p, v, k.suc, m, j) = ch_horner[R](n, a, p, v, k.suc, t, j)
+    } {
+        let u = ch_horner[R](n, a, p, v, k.suc, m)
+        let w = ch_horner[R](n, a, p, v, k.suc, t)
+        (forall(j: Fin[n]) { u(j) = w(j) })
+        matrix_apply_pointwise_eq[R](n, a, u, w, i)
+        matrix_apply[R](n, a, u, i) = matrix_apply[R](n, a, w, i)
+        ch_horner_suc[R](n, a, p, v, k, m, i)
+        ch_horner[R](n, a, p, v, k, m.suc, i) = ch_coeff[R](p, k) * v(i) + matrix_apply[R](n, a, u, i)
+        ch_horner_suc[R](n, a, p, v, k, t, i)
+        ch_horner[R](n, a, p, v, k, t.suc, i) = ch_coeff[R](p, k) * v(i) + matrix_apply[R](n, a, w, i)
+        ch_horner[R](n, a, p, v, k, m.suc, i) = ch_horner[R](n, a, p, v, k, t.suc, i)
+    }
+}
+
+/// Appending d zero coefficients preserves the evaluation from any starting degree.
+lemma extend_horner[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    k: Nat, m: Nat, d: Nat, i: Fin[n]) {
+    ch_support[R](p, k + m) implies
+        ch_horner[R](n, a, p, v, k, m, i) = ch_horner[R](n, a, p, v, k, d + m, i)
+} by {
+    define q(l: Nat) -> Bool {
+        forall(s: Nat, j: Fin[n]) {
+            ch_support[R](p, s + l) implies
+                ch_horner[R](n, a, p, v, s, l, j) = ch_horner[R](n, a, p, v, s, d + l, j)
+        }
+    }
+    forall(s: Nat, j: Fin[n]) {
+        if ch_support[R](p, s + Nat.0) {
+            add_zero_right(s)
+            ch_support[R](p, s)
+            zero_tail[R](n, a, p, v, s, d, j)
+            ch_horner[R](n, a, p, v, s, d, j) = R.0
+            ch_horner_zero[R](n, a, p, v, s, j)
+            add_zero_right(d)
+            ch_horner[R](n, a, p, v, s, Nat.0, j) = ch_horner[R](n, a, p, v, s, d + Nat.0, j)
+        }
+    }
+    q(Nat.0)
+    forall(l: Nat) {
+        if q(l) {
+            (forall(s: Nat, j: Fin[n]) {
+                ch_support[R](p, s + l) implies
+                    ch_horner[R](n, a, p, v, s, l, j) = ch_horner[R](n, a, p, v, s, d + l, j)
+            })
+            forall(s: Nat, j: Fin[n]) {
+                if ch_support[R](p, s + l.suc) {
+                    add_suc_left(s, l)
+                    add_suc_right(s, l)
+                    s.suc + l = s + l.suc
+                    ch_support[R](p, s.suc + l)
+                    forall(r: Fin[n]) {
+                        ch_horner[R](n, a, p, v, s.suc, l, r) = ch_horner[R](n, a, p, v, s.suc, d + l, r)
+                    }
+                    equal_step[R](n, a, p, v, s, l, d + l, j)
+                    ch_horner[R](n, a, p, v, s, l.suc, j) = ch_horner[R](n, a, p, v, s, (d + l).suc, j)
+                    add_suc_right(d, l)
+                    ch_horner[R](n, a, p, v, s, l.suc, j) = ch_horner[R](n, a, p, v, s, d + l.suc, j)
+                }
+            }
+            q(l.suc)
+        }
+    }
+    q(Nat.0) and (forall(l: Nat) { q(l) implies q(l.suc) })
+    Nat.induction(q)
+    (forall(l: Nat) { q(l) })
+    q(m)
+    (forall(s: Nat, j: Fin[n]) {
+        ch_support[R](p, s + m) implies
+            ch_horner[R](n, a, p, v, s, m, j) = ch_horner[R](n, a, p, v, s, d + m, j)
+    })
+}
+
+/// Horner evaluation is independent of the cutoff once all coefficients are included.
+theorem ch_stable[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    m: Nat, t: Nat, i: Fin[n]) {
+    ch_support[R](p, m) and m <= t implies
+        ch_horner[R](n, a, p, v, Nat.0, m, i) = ch_horner[R](n, a, p, v, Nat.0, t, i)
+} by {
+    if ch_support[R](p, m) and m <= t {
+        add_zero_left(m)
+        ch_support[R](p, Nat.0 + m)
+        extend_horner[R](n, a, p, v, Nat.0, m, t - m, i)
+        ch_horner[R](n, a, p, v, Nat.0, m, i) = ch_horner[R](n, a, p, v, Nat.0, t - m + m, i)
+        add_sub(t, m)
+        t - m + m = t
+        ch_horner[R](n, a, p, v, Nat.0, m, i) = ch_horner[R](n, a, p, v, Nat.0, t, i)
+    }
+}

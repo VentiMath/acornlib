@@ -1,0 +1,97 @@
+from nat import Nat
+from comm_ring import CommRing
+from algebra.algebraic_geometry import PolyC
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix, matrix_entry, matrix_entry_self
+from data.fin.fin_matrix_eigen import matrix_apply, matrix_apply_eq, matrix_apply_term
+from data.fin.fin_sum import fin_sum
+from data.fin.fin_sum_enum import fin_sum_single_nonzero
+from list import List, map, sum
+from cramer_enum import cramer_indices, cramer_fin_sum
+from ch_coeff import ch_coeff
+from ch_pencil import ch_pencil, ch_shift, ch_pencil_term, ch_shift_suc
+from ch_sum import ch_sum_coeff, ch_unbalance
+
+/// The product of a polynomial matrix and a polynomial vector, at coefficient k.
+theorem ch_row_sum[R: CommRing](n: Nat, f: Fin[n] -> PolyC[R], k: Nat, g: Fin[n] -> R) {
+    (forall(j: Fin[n]) { ch_coeff[R](f(j), k) = g(j) }) implies
+        ch_coeff[R](fin_sum[PolyC[R]](n, f), k) = fin_sum[R](n, g)
+} by {
+    if forall(j: Fin[n]) { ch_coeff[R](f(j), k) = g(j) } {
+        let xs = cramer_indices(n)
+        ch_sum_coeff[R, Fin[n]](xs, f, k, g)
+        cramer_fin_sum[PolyC[R]](n, f)
+        cramer_fin_sum[R](n, g)
+        fin_sum[PolyC[R]](n, f) = sum[PolyC[R]](map[Fin[n], PolyC[R]](xs, f))
+        fin_sum[R](n, g) = sum[R](map[Fin[n], R](xs, g))
+        ch_coeff[R](sum[PolyC[R]](map[Fin[n], PolyC[R]](xs, f)), k) = sum[R](map[Fin[n], R](xs, g))
+        ch_coeff[R](fin_sum[PolyC[R]](n, f), k) = fin_sum[R](n, g)
+    }
+}
+
+/// Two rows whose terms cancel off the diagonal sum to their diagonal contribution.
+theorem ch_row_cancel[R: CommRing](n: Nat, b: Fin[n] -> R, c: Fin[n] -> R, i: Fin[n], r: R) {
+    (forall(j: Fin[n]) { b(j) + c(j) = if i = j { r } else { R.0 } }) implies
+        fin_sum[R](n, b) + fin_sum[R](n, c) = r
+} by {
+    if forall(j: Fin[n]) { b(j) + c(j) = if i = j { r } else { R.0 } } {
+        define d(j: Fin[n]) -> R { if i = j { r } else { R.0 } }
+        forall(j: Fin[n]) {
+            d(j) = b(j) + c(j)
+            if j != i { d(j) = R.0 }
+        }
+        (forall(j: Fin[n]) { j != i implies d(j) = R.0 })
+        fin_sum_single_nonzero[R](n, d, i)
+        fin_sum[R](n, d) = d(i)
+        d(i) = r
+        fin_sum[R](n, d) = r
+        let xs = cramer_indices(n)
+        ch_unbalance[R, Fin[n]](xs, d, b, c)
+        sum[R](map[Fin[n], R](xs, d)) = sum[R](map[Fin[n], R](xs, b)) + sum[R](map[Fin[n], R](xs, c))
+        cramer_fin_sum[R](n, d)
+        cramer_fin_sum[R](n, b)
+        cramer_fin_sum[R](n, c)
+        fin_sum[R](n, b) + fin_sum[R](n, c) = r
+    }
+}
+
+/// The previous coefficient of each coordinate, with a zero before the constant term.
+define ch_previous[R: CommRing](n: Nat, q: Fin[n] -> PolyC[R], k: Nat, i: Fin[n]) -> R {
+    ch_shift[R](q(i), k)
+}
+
+/// Comparing coefficients in (XI − A)q gives the previous vector minus A times the current one.
+theorem ch_row_recurrence[R: CommRing](n: Nat, a: Matrix[R, n, n], q: Fin[n] -> PolyC[R],
+    k: Nat, i: Fin[n]) {
+    ch_coeff[R](matrix_apply[PolyC[R]](n, ch_pencil[R](n, a), q, i), k) +
+        matrix_apply[R](n, a, ch_previous[R](n, q, k.suc), i) = ch_previous[R](n, q, k, i)
+} by {
+    let d = ch_pencil[R](n, a)
+    let f = matrix_apply_term[PolyC[R]](n, d, q, i)
+    define b(j: Fin[n]) -> R { ch_coeff[R](f(j), k) }
+    let w = ch_previous[R](n, q, k.suc)
+    let c = matrix_apply_term[R](n, a, w, i)
+    let r = ch_shift[R](q(i), k)
+    forall(j: Fin[n]) {
+        ch_pencil_term[R](n, a, q, i, j, k)
+        ch_coeff[R](f(j), k) + a.entry(i, j) * ch_coeff[R](q(j), k) = if i = j { r } else { R.0 }
+        ch_shift_suc[R](q(j), k)
+        w(j) = ch_shift[R](q(j), k.suc)
+        w(j) = ch_coeff[R](q(j), k)
+        matrix_entry_self[R](n, n, a, i, j)
+        c(j) = matrix_entry[R](n, n, a, i, j) * w(j)
+        c(j) = a.entry(i, j) * ch_coeff[R](q(j), k)
+        ch_coeff[R](f(j), k) = b(j)
+        b(j) + c(j) = if i = j { r } else { R.0 }
+    }
+    ch_row_cancel[R](n, b, c, i, r)
+    fin_sum[R](n, b) + fin_sum[R](n, c) = r
+    ch_row_sum[R](n, f, k, b)
+    ch_coeff[R](fin_sum[PolyC[R]](n, f), k) = fin_sum[R](n, b)
+    matrix_apply_eq[PolyC[R]](n, d, q, i)
+    matrix_apply[PolyC[R]](n, d, q, i) = fin_sum[PolyC[R]](n, f)
+    matrix_apply_eq[R](n, a, w, i)
+    matrix_apply[R](n, a, w, i) = fin_sum[R](n, c)
+    ch_previous[R](n, q, k, i) = r
+    ch_coeff[R](matrix_apply[PolyC[R]](n, d, q, i), k) + matrix_apply[R](n, a, w, i) = r
+}

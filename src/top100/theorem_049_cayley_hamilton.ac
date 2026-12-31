@@ -1,0 +1,14 @@
+from nat import Nat
+from comm_ring import CommRing
+from data.fin.fin_matrix import Matrix, matrix_zero
+from ch_characteristic import matrix_charpoly
+from ch_evaluation import matrix_polynomial_eval
+from cayley_hamilton import cayley_hamilton
+
+/// Freek Top 100 #49. Cayley–Hamilton over an arbitrary commutative ring.
+/// For every finite square size, evaluating det(XI − A) at A gives the zero matrix.
+theorem top100_049_cayley_hamilton[R: CommRing](n: Nat, a: Matrix[R, n, n]) {
+    matrix_polynomial_eval[R](n, a, matrix_charpoly[R](n, a)) = matrix_zero[R](n, n)
+} by {
+    cayley_hamilton[R](n, a)
+}
