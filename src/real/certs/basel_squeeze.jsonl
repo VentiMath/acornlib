@@ -1,0 +1,34 @@
+{"goal":"a != Real.0","p":[{"c":"Real.0 < a and Real.0 < b and a <= b + a * b"},{"r":"br","c":"Real.0 < a and Real.0 < b","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < a","f":[1],"k":"pos_and_left","i":0},{"c":"function[T0: lib(order).LinearOrder](x0: T0, x1: T0) { (not x0 > x1 and not x0 < x1) = (x0 = x1) }[Real](Real.0, a)"},{"r":"br","c":"Real.0 != a or (not Real.0 > a and not Real.0 < a)","f":[3],"k":"bool_eq_l_or_not_r","i":0},{"r":"br","c":"not Real.0 > a or Real.0 != a","f":[4],"k":"pos_and_left","i":1},{"r":"br","c":"not Real.0 < a or Real.0 != a","f":[4],"k":"pos_and_right","i":1}]}
+{"goal":"b != Real.0","p":[{"c":"Real.0 < a and Real.0 < b and a <= b + a * b"},{"r":"br","c":"Real.0 < a and Real.0 < b","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < b","f":[1],"k":"pos_and_right","i":0},{"c":"function[T0: lib(order).LinearOrder](x0: T0, x1: T0) { (not x0 > x1 and not x0 < x1) = (x0 = x1) }[Real](Real.0, b)"},{"r":"br","c":"Real.0 != b or (not Real.0 > b and not Real.0 < b)","f":[3],"k":"bool_eq_l_or_not_r","i":0},{"r":"br","c":"not Real.0 > b or Real.0 != b","f":[4],"k":"pos_and_left","i":1},{"r":"br","c":"not Real.0 < b or Real.0 != b","f":[4],"k":"pos_and_right","i":1}]}
+{"goal":"a * b * (Real.1 / b) = a","p":[]}
+{"goal":"a * b * (Real.1 / a) = b","p":[{"c":"function(x0: Real, x1: Real) { x0 * x1 = x1 * x0 }(b, a)"}]}
+{"goal":"a * b * (Real.1 / a + Real.1) = b + a * b","p":[{"c":"function(x0: Real) { x0 * Real.1 = x0 }(a * b)"}]}
+{"goal":"a * b * (Real.1 / b) <= a * b * (Real.1 / a + Real.1)","p":[{"c":"Real.0 < a and Real.0 < b and a <= b + a * b"},{"r":"br","c":"a <= b + a * b","f":[0],"k":"pos_and_right","i":0}]}
+{"goal":"Real.0 < a * b","p":[{"c":"lib(order).is_order_embedding[lib(nat).Nat, lib(nat).Nat](lib(nat).Nat.suc)"},{"c":"Real.0 < a and Real.0 < b and a <= b + a * b"},{"r":"br","c":"Real.0 < a and Real.0 < b","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < b","f":[2],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[2]}]}
+{"goal":"Real.1 / b <= Real.1 / a + Real.1","p":[]}
+{"goal":"basel_inverse_bound","p":[]}
+{"goal":"Real.0 < x","p":[{"c":"not Real.0 < x"},{"c":"Real.0 < x and x <= pi_over_two"},{"r":"br","c":"Real.0 < x","f":[1],"k":"pos_and_left","i":0}]}
+{"goal":"x <= pi_over_two","p":[{"c":"not x <= pi_over_two"},{"c":"Real.0 < x and x <= pi_over_two"},{"r":"br","c":"x <= pi_over_two","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"Real.0 < x and x <= pi_over_two","p":[]}
+{"goal":"Real.0 < x.sin","p":[{"c":"not Real.0 < x or not x <= pi_over_two or (Real.0 < x.sin and x.sin <= x and x * x.cos <= x.sin)"},{"r":"br","c":"not Real.0 < x or not x <= pi_over_two or (Real.0 < x.sin and x.sin <= x)","f":[0],"k":"pos_and_left","i":2},{"r":"br","c":"not Real.0 < x or not x <= pi_over_two or Real.0 < x.sin","f":[1],"k":"pos_and_left","i":2}]}
+{"goal":"x.sin <= x","p":[{"c":"not Real.0 < x or not x <= pi_over_two or (Real.0 < x.sin and x.sin <= x and x * x.cos <= x.sin)"},{"r":"br","c":"not Real.0 < x or not x <= pi_over_two or (Real.0 < x.sin and x.sin <= x)","f":[0],"k":"pos_and_left","i":2},{"r":"br","c":"not Real.0 < x or not x <= pi_over_two or x.sin <= x","f":[1],"k":"pos_and_right","i":2}]}
+{"goal":"x * x.cos <= x.sin","p":[{"c":"not Real.0 < x or not x <= pi_over_two or (Real.0 < x.sin and x.sin <= x and x * x.cos <= x.sin)"},{"r":"br","c":"not Real.0 < x or not x <= pi_over_two or x * x.cos <= x.sin","f":[0],"k":"pos_and_right","i":2}]}
+{"goal":"Real.0 <= x.sin","p":[]}
+{"goal":"Real.0 <= x","p":[]}
+{"goal":"Real.0 < a","p":[]}
+{"goal":"Real.0 < b","p":[]}
+{"goal":"b <= a","p":[]}
+{"goal":"Real.1 / a <= Real.1 / b","p":[{"c":"not b > Real.0 or not b <= a or Real.1 / a <= Real.1 / b"},{"c":"not b > Real.0 or not b <= a"},{"c":"not b > Real.0"},{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 > x1 = x1 < x0 }[Real](b, Real.0)"}]}
+{"goal":"Real.0 <= x.cos","p":[]}
+{"goal":"Real.0 <= x * x.cos","p":[]}
+{"goal":"x * x.cos * (x * x.cos) <= b","p":[]}
+{"goal":"a * (x.cos * x.cos) <= b","p":[]}
+{"goal":"a * (x.cos * x.cos) + a * b <= b + a * b","p":[]}
+{"goal":"x.cos * x.cos + b = Real.1","p":[{"c":"function(x0: Real, x1: Real) { x0 + x1 = x1 + x0 }(b, x.cos * x.cos)"}]}
+{"goal":"a * (x.cos * x.cos) + a * b = a","p":[{"c":"function(x0: Real, x1: Real) { x0 * x1 = x1 * x0 }(a, x.cos * x.cos + b)"},{"c":"function(x0: Real) { Real.1 * x0 = x0 }(x * x)"}]}
+{"goal":"a <= b + a * b","p":[]}
+{"goal":"Real.1 / b <= Real.1 / a + Real.1","p":[]}
+{"goal":"basel_csc(x) = Real.1 / b","p":[{"c":"function(x0: Real) { Real.1 / (x0.sin * x0.sin) = basel_csc(x0) }(x)"}]}
+{"goal":"Real.1 / (x * x) <= basel_csc(x)","p":[]}
+{"goal":"basel_csc(x) <= Real.1 / (x * x) + Real.1","p":[]}
+{"goal":"basel_squeeze","p":[]}

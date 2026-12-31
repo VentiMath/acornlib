@@ -1,0 +1,72 @@
+{"goal":"grid_angle_pos","p":[{"c":"not Real.0 < from_nat[Real](k.suc) or not Real.0 < h or Real.0 < from_nat[Real](k.suc) * h"},{"c":"not Real.0 < from_nat[Real](k.suc) or not Real.0 < h"},{"c":"not Real.0 < from_nat[Real](k.suc)"},{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 > x1 = x1 < x0 }[Real](from_nat[Real](k.suc), Real.0)"},{"c":"not Real.0 < from_nat[Real](k.suc) or from_nat[Real](k.suc) > Real.0"},{"c":"not from_nat[Real](k.suc) > Real.0 or Real.0 < from_nat[Real](k.suc)"},{"c":"function(x0: Nat) { from_nat[Real](x0.suc) > Real.0 }(k)"}]}
+{"goal":"Real.0 < from_nat[Real](k.suc) * h","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two and k < n"},{"r":"br","c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < h","f":[2],"k":"pos_and_left","i":0}]}
+{"goal":"h > Real.0","p":[{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two and k < n"},{"r":"br","c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < h","f":[1],"k":"pos_and_left","i":0},{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 > x1 = x1 < x0 }[Real](h, Real.0)"}]}
+{"goal":"k.suc <= n","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two and k < n"},{"r":"br","c":"k < n","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"from_nat[Real](k.suc) <= from_nat[Real](n)","p":[]}
+{"goal":"from_nat[Real](k.suc) * h <= from_nat[Real](n) * h","p":[]}
+{"goal":"from_nat[Real](k.suc) * h <= pi_over_two","p":[{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two and k < n"},{"r":"br","c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"from_nat[Real](n) * h = pi_over_two","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"basel_grid_le","p":[]}
+{"goal":"h / two + h / two = h","p":[]}
+{"goal":"half_angle_add","p":[]}
+{"goal":"basel_grid_half","p":[]}
+{"goal":"y > Real.0","p":[{"c":"Real.0 < x and Real.0 < y and x + y = pi_over_two"},{"r":"br","c":"Real.0 < x and Real.0 < y","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < y","f":[1],"k":"pos_and_right","i":0},{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 > x1 = x1 < x0 }[Real](y, Real.0)"}]}
+{"goal":"y.is_positive","p":[]}
+{"goal":"x < x + y","p":[]}
+{"goal":"x < pi_over_two","p":[{"c":"Real.0 < x and Real.0 < y and x + y = pi_over_two"},{"r":"br","c":"x + y = pi_over_two","f":[0],"k":"pos_and_right","i":0}]}
+{"goal":"y = pi_over_two - x","p":[{"c":"Real.0 < x and Real.0 < y and x + y = pi_over_two"},{"r":"br","c":"x + y = pi_over_two","f":[0],"k":"pos_and_right","i":0}]}
+{"goal":"basel_csc(x) + basel_csc(pi_over_two - x) = two * two * basel_csc(x + x)","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"Real.0 < x and Real.0 < y and x + y = pi_over_two"},{"r":"br","c":"Real.0 < x and Real.0 < y","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < x","f":[2],"k":"pos_and_left","i":0}]}
+{"goal":"basel_csc(x) + basel_csc(y) = two * two * basel_csc(x + x)","p":[]}
+{"goal":"paired_angles","p":[{"c":"Real.0 < x and Real.0 < y and x + y = pi_over_two"},{"r":"br","c":"x + y = pi_over_two","f":[0],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[0]}]}
+{"goal":"Real.0 < h / two","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two and n + n = i.suc + j.suc"},{"r":"br","c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < h","f":[2],"k":"pos_and_left","i":0}]}
+{"goal":"x + y = from_nat[Real](i.suc + j.suc) * (h / two)","p":[]}
+{"goal":"x + y = pi_over_two","p":[{"c":"from_nat[Real](i.suc) * (h / two) = x"},{"c":"from_nat[Real](j.suc) * (h / two) = y"},{"c":"from_nat[Real](i.suc) + from_nat[Real](j.suc) = from_nat[Real](i.suc + j.suc)"},{"c":"from_nat[Real](i.suc) * (h / two) + from_nat[Real](j.suc) * (h / two) = (from_nat[Real](i.suc) + from_nat[Real](j.suc)) * (h / two)"},{"c":"from_nat[Real](n + n) * (h / two) = from_nat[Real](n) * h"},{"c":"x + y != pi_over_two"},{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two and n + n = i.suc + j.suc"},{"r":"br","c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two","f":[6],"k":"pos_and_left","i":0},{"r":"br","c":"from_nat[Real](n) * h = pi_over_two","f":[7],"k":"pos_and_right","i":0},{"r":"br","c":"i.suc + j.suc = n + n","f":[6],"k":"pos_and_right","i":0}]}
+{"goal":"Real.0 < x","p":[]}
+{"goal":"Real.0 < y","p":[]}
+{"goal":"Real.0 < x and Real.0 < y and x + y = pi_over_two","p":[]}
+{"goal":"basel_csc(x) + basel_csc(y) = two * two * basel_csc(x + x)","p":[]}
+{"goal":"x + x = from_nat[Real](i.suc) * h","p":[]}
+{"goal":"basel_csc(x + x) = basel_grid(h, i)","p":[{"c":"function(x0: Nat, x1: Real) { basel_csc(from_nat[Real](x0.suc) * x1) = basel_grid(x1, x0) }(i, h)"}]}
+{"goal":"basel_grid(h / two, i) + basel_grid(h / two, j) = two * two * basel_grid(h, i)","p":[{"c":"function(x0: Real, x1: Real) { x0 + x1 = x1 + x0 }(basel_csc(x), basel_csc(y))"},{"r":"inst","c":"function(x0: Real, x1: Real) { x0 + x1 = x1 + x0 }(basel_grid(h / two, i), basel_grid(h / two, j))","f":[0]},{"c":"function(x0: Nat, x1: Real) { basel_csc(from_nat[Real](x0.suc) * x1) = basel_grid(x1, x0) }(i, h / two)"},{"r":"inst","c":"function(x0: Nat, x1: Real) { basel_csc(from_nat[Real](x0.suc) * x1) = basel_grid(x1, x0) }(j, h / two)","f":[2]}]}
+{"goal":"grid_pair","p":[{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two and n + n = i.suc + j.suc"},{"r":"br","c":"i.suc + j.suc = n + n","f":[0],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[0]}]}
+{"goal":"two * a = two * two","p":[]}
+{"goal":"a = two","p":[]}
+{"goal":"a + v = v + a","p":[{"c":"function(x0: Real, x1: Real) { x0 + x1 = x1 + x0 }(v, a)"}]}
+{"goal":"Real.1 + Real.1 = two","p":[]}
+{"goal":"a + v + Real.1 + Real.1 = a + v + (Real.1 + Real.1)","p":[{"c":"function(x0: Real, x1: Real, x2: Real) { x0 + x1 + x2 = x0 + (x1 + x2) }(a + v, Real.1, Real.1)"}]}
+{"goal":"a + v + Real.1 + Real.1 = v + a + a","p":[]}
+{"goal":"v + a + a = v + (a + a)","p":[{"c":"function(x0: Real, x1: Real, x2: Real) { x0 + x1 + x2 = x0 + (x1 + x2) }(v, a, a)"}]}
+{"goal":"a + v + Real.1 + Real.1 = v + two * two * Real.1","p":[]}
+{"goal":"a + v + Real.1 + Real.1 = two * two * (b + Real.1)","p":[]}
+{"goal":"a + two * two * b + Real.1 + Real.1 = two * two * (b + Real.1)","p":[]}
+{"goal":"grid_finish","p":[]}
+{"goal":"pi_over_two = Real.0","p":[{"c":"Nat.0 = n"},{"c":"from_nat[Real](Nat.0) = Real.0"},{"c":"Real.0 * h = Real.0"},{"c":"Real.0 != pi_over_two"},{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two"},{"r":"br","c":"from_nat[Real](n) * h = pi_over_two","f":[4],"k":"pos_and_right","i":0}]}
+{"goal":"false","p":[]}
+{"goal":"exists(k0: Nat) { n = k0.suc }","p":[{"r":"fact","c":"false = true"},{"c":"(forall(x0: Bool) { (x0 and not x0) = false })"},{"r":"br","c":"(forall(x0: Bool) { not false or (x0 and not x0) })","f":[1],"k":"bool_eq_l_or_not_r","i":0},{"r":"eq","c":"(forall(x0: Bool) { x0 and not x0 })","f":[0,2]},{"r":"br","c":"(forall(x0: Bool) { not x0 })","f":[3],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[3,4]}]}
+{"goal":"i.suc + j.suc = n + n","p":[]}
+{"goal":"Real.0 < h and from_nat[Real](n) * h = pi_over_two and i.suc + j.suc = n + n","p":[{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two"},{"r":"br","c":"from_nat[Real](n) * h = pi_over_two","f":[0],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[0]}]}
+{"goal":"basel_grid(h / two, i) + basel_grid(h / two, j) = two * two * basel_grid(h, i)","p":[{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two"},{"r":"br","c":"from_nat[Real](n) * h = pi_over_two","f":[0],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[0]}]}
+{"goal":"f(i) = basel_grid(h / two, i)","p":[]}
+{"goal":"f(j) = basel_grid(h / two, j)","p":[]}
+{"goal":"g(i) = basel_grid(h, i)","p":[]}
+{"goal":"f(i) + f(j) = c * g(i)","p":[]}
+{"goal":"i.suc + j.suc = m.suc + m.suc implies f(i) + f(j) = c * g(i)","p":[{"c":"function(x0: Nat, x1: Nat) { m.suc + m.suc != x0.suc + x1.suc or c * g(x0) = f(x0) + f(x1) }(i, j)"}]}
+{"goal":"partial[Real](f, m.suc + m.suc) = f(m) + c * partial[Real](g, m) + f(m + m.suc)","p":[{"c":"not forall(x0: Nat, x1: Nat) { x0.suc + x1.suc != m.suc + m.suc or c * g(x0) = f(x0) + f(x1) } or f(m) + c * partial[Real](g, m) + f(m + m.suc) = partial[Real](f, m.suc + m.suc)"},{"c":"not forall(x2: Nat, x3: Nat) { x2.suc + x3.suc != m.suc + m.suc or c * g(x2) = f(x2) + f(x3) }"},{"r":"br","c":"exists(k0: Nat, k1: Nat) { k0.suc + k1.suc = m.suc + m.suc and c * g(k0) != f(k0) + f(k1) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"br","c":"exists(k0: Nat, k1: Nat) { k0.suc + k1.suc = m.suc + m.suc and c * g(k0) != f(k0) + f(k1) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"wit","c":"let w0: Nat satisfy { exists(k2: Nat) { w0.suc + k2.suc = m.suc + m.suc and c * g(w0) != f(w0) + f(k2) } }"},{"r":"wit","c":"let w1: Nat satisfy { m.suc + m.suc = w0.suc + w1.suc and c * g(w0) != f(w0) + f(w1) }"},{"r":"br","c":"w0.suc + w1.suc = m.suc + m.suc","f":[5],"k":"pos_and_left","i":0},{"r":"br","c":"f(w0) + f(w1) != c * g(w0)","f":[5],"k":"pos_and_right","i":0},{"r":"wit","c":"let w2: Nat satisfy { m.suc + m.suc = w0.suc + w2.suc and c * g(w0) != f(w0) + f(w2) }"},{"r":"br","c":"w0.suc + w2.suc = m.suc + m.suc","f":[8],"k":"pos_and_left","i":0},{"r":"br","c":"f(w0) + f(w2) != c * g(w0)","f":[8],"k":"pos_and_right","i":0},{"r":"br","c":"w0.suc + w2.suc = m.suc + m.suc","f":[8],"k":"pos_and_left","i":0},{"r":"br","c":"f(w0) + f(w2) != c * g(w0)","f":[8],"k":"pos_and_right","i":0},{"c":"function(x0: Nat, x1: Nat) { m.suc + m.suc != x0.suc + x1.suc or c * g(x0) = f(x0) + f(x1) }(w0, w2)"}]}
+{"goal":"(m + m.suc).suc = m.suc + m.suc","p":[{"c":"function(x0: Nat, x1: Nat) { x0.suc + x1 = (x0 + x1).suc }(m, m.suc)"}]}
+{"goal":"from_nat[Real]((m + m.suc).suc) * (h / two) = pi_over_two","p":[{"c":"m.suc = n"},{"c":"from_nat[Real](n + n) * (h / two) = from_nat[Real](n) * h"},{"c":"m.suc + m.suc = (m + m.suc).suc"},{"c":"from_nat[Real]((m + m.suc).suc) * (h / two) != pi_over_two"},{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two"},{"r":"br","c":"from_nat[Real](n) * h = pi_over_two","f":[4],"k":"pos_and_right","i":0}]}
+{"goal":"f(m + m.suc) = basel_grid(h / two, m + m.suc)","p":[]}
+{"goal":"basel_grid(h / two, m + m.suc) = basel_csc(from_nat[Real]((m + m.suc).suc) * (h / two))","p":[{"c":"function(x0: Nat, x1: Real) { basel_csc(from_nat[Real](x0.suc) * x1) = basel_grid(x1, x0) }(m + m.suc, h / two)"}]}
+{"goal":"f(m + m.suc) = basel_csc(pi_over_two)","p":[]}
+{"goal":"f(m + m.suc) = Real.1","p":[]}
+{"goal":"from_nat[Real](m.suc) * h = pi_over_two","p":[]}
+{"goal":"g(m) = basel_csc(pi_over_two)","p":[{"c":"function(x0: Nat) { basel_grid(h, x0) = g(x0) }(m)"},{"c":"function(x0: Nat, x1: Real) { basel_csc(from_nat[Real](x0.suc) * x1) = basel_grid(x1, x0) }(m, h)"}]}
+{"goal":"g(m) = Real.1","p":[]}
+{"goal":"f(m) + f(m) = c * g(m)","p":[]}
+{"goal":"f(m) + f(m) = c * Real.1","p":[]}
+{"goal":"f(m) + f(m) = two * two * Real.1","p":[]}
+{"goal":"f(m) + two * two * partial[Real](g, m) + Real.1 + Real.1 = two * two * (partial[Real](g, m) + Real.1)","p":[]}
+{"goal":"f(m) + c * partial[Real](g, m) + Real.1 + Real.1 = c * (partial[Real](g, m) + Real.1)","p":[]}
+{"goal":"partial[Real](g, n) = partial[Real](g, m) + Real.1","p":[]}
+{"goal":"partial[Real](f, n + n) = f(m) + c * partial[Real](g, m) + Real.1","p":[]}
+{"goal":"partial[Real](f, n + n) + Real.1 = c * partial[Real](g, n)","p":[]}
+{"goal":"partial[Real](basel_grid(h / two), n + n) + Real.1 = two * two * partial[Real](basel_grid(h), n)","p":[]}
+{"goal":"basel_grid_double","p":[{"c":"Real.0 < h and from_nat[Real](n) * h = pi_over_two"},{"r":"br","c":"from_nat[Real](n) * h = pi_over_two","f":[0],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[0]}]}

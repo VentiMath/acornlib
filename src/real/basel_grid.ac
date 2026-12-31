@@ -1,0 +1,196 @@
+from nat import Nat, from_nat, from_nat_add, from_nat_zero, lt_imp_lte_suc, zero_or_suc, add_suc_left
+from list import partial
+from order import lt_imp_ne_symm
+from real.real_base import add_assoc, add_comm, one_half_positive, gt_zero_imp_pos, lt_add_pos, sub_moves_sides
+from real.real_ring import mul_distrib_left, mul_distrib_right, mul_zero_left, mul_one_right
+from real.real_field import Real, mul_le_mul_pos_right, mul_div_cancel
+from real.real_series import partial_suc
+from real.exp import two, two_nonzero, div_two_is_mul_half
+from real.pi import pi_over_two, pi_over_two_pos
+from real.harmonic import from_nat_suc_pos_real
+from real.integral_exp import from_nat_lte_mono
+from real.basel_algebra import basel_product_pos, basel_cancel, basel_double
+from real.basel_pair import basel_csc, basel_pair, basel_end
+from real.basel_grid_sum import basel_sum_fold
+
+/// The grid omits zero and includes the right endpoint.
+define basel_grid(h: Real, k: Nat) -> Real {
+    basel_csc(from_nat[Real](k.suc) * h)
+}
+
+lemma grid_angle_pos(k: Nat, h: Real) {
+    Real.0 < h implies Real.0 < from_nat[Real](k.suc) * h
+} by {
+    if Real.0 < h {
+        from_nat_suc_pos_real(k)
+        basel_product_pos(from_nat[Real](k.suc), h)
+    }
+}
+
+/// Every sampled angle lies in the positive part of the first quadrant.
+theorem basel_grid_le(n: Nat, h: Real, k: Nat) {
+    Real.0 < h and from_nat[Real](n) * h = pi_over_two and k < n implies
+        Real.0 < from_nat[Real](k.suc) * h and from_nat[Real](k.suc) * h <= pi_over_two
+} by {
+    grid_angle_pos(k, h)
+    Real.0 < from_nat[Real](k.suc) * h
+    h > Real.0
+    lt_imp_lte_suc(k, n)
+    k.suc <= n
+    from_nat_lte_mono(k.suc, n)
+    from_nat[Real](k.suc) <= from_nat[Real](n)
+    mul_le_mul_pos_right(from_nat[Real](k.suc), from_nat[Real](n), h)
+    from_nat[Real](k.suc) * h <= from_nat[Real](n) * h
+    from_nat[Real](k.suc) * h <= pi_over_two
+}
+
+lemma half_angle_add(a: Real, h: Real) {
+    a * (h / two) + a * (h / two) = a * h
+} by {
+    basel_double(h / two)
+    mul_div_cancel(h, two)
+    h / two + h / two = h
+    mul_distrib_right(a, h / two, h / two)
+}
+
+/// Refining the mesh leaves the endpoint fixed.
+theorem basel_grid_half(n: Nat, h: Real) {
+    from_nat[Real](n + n) * (h / two) = from_nat[Real](n) * h
+} by {
+    from_nat_add[Real](n, n)
+    mul_distrib_left(from_nat[Real](n), from_nat[Real](n), h / two)
+    half_angle_add(from_nat[Real](n), h)
+}
+
+lemma paired_angles(x: Real, y: Real) {
+    Real.0 < x and Real.0 < y and x + y = pi_over_two implies
+        basel_csc(x) + basel_csc(y) = (two * two) * basel_csc(x + x)
+} by {
+    if Real.0 < x and Real.0 < y and x + y = pi_over_two {
+        gt_zero_imp_pos(y)
+        y > Real.0
+        y.is_positive
+        lt_add_pos(x, y)
+        x < x + y
+        x < pi_over_two
+        add_comm(y, x)
+        sub_moves_sides(y, x, pi_over_two)
+        y = pi_over_two - x
+        basel_pair(x)
+        basel_csc(x) + basel_csc(pi_over_two - x) = (two * two) * basel_csc(x + x)
+        basel_csc(x) + basel_csc(y) = (two * two) * basel_csc(x + x)
+    }
+}
+
+lemma grid_pair(n: Nat, h: Real, i: Nat, j: Nat) {
+    Real.0 < h and from_nat[Real](n) * h = pi_over_two and i.suc + j.suc = n + n implies
+        basel_grid(h / two, i) + basel_grid(h / two, j) = (two * two) * basel_grid(h, i)
+} by {
+    if Real.0 < h and from_nat[Real](n) * h = pi_over_two and i.suc + j.suc = n + n {
+        let x = from_nat[Real](i.suc) * (h / two)
+        let y = from_nat[Real](j.suc) * (h / two)
+        div_two_is_mul_half(h)
+        basel_product_pos(h, Real.one_half)
+        Real.0 < h / two
+        grid_angle_pos(i, h / two)
+        grid_angle_pos(j, h / two)
+        from_nat_add[Real](i.suc, j.suc)
+        mul_distrib_left(from_nat[Real](i.suc), from_nat[Real](j.suc), h / two)
+        x + y = from_nat[Real](i.suc + j.suc) * (h / two)
+        basel_grid_half(n, h)
+        x + y = pi_over_two
+        Real.0 < x
+        Real.0 < y
+        Real.0 < x and Real.0 < y and x + y = pi_over_two
+        paired_angles(x, y)
+        basel_csc(x) + basel_csc(y) = (two * two) * basel_csc(x + x)
+        half_angle_add(from_nat[Real](i.suc), h)
+        x + x = from_nat[Real](i.suc) * h
+        basel_csc(x + x) = basel_grid(h, i)
+        basel_grid(h / two, i) + basel_grid(h / two, j) = (two * two) * basel_grid(h, i)
+    }
+}
+
+lemma grid_finish(a: Real, b: Real) {
+    a + a = (two * two) * Real.1 implies
+        a + (two * two) * b + Real.1 + Real.1 = (two * two) * (b + Real.1)
+} by {
+    if a + a = (two * two) * Real.1 {
+        mul_one_right(two * two)
+        basel_double(a)
+        two * a = two * two
+        basel_cancel(two, a, two)
+        a = two
+        let v = (two * two) * b
+        a + v = v + a
+        Real.1 + Real.1 = two
+        a + v + Real.1 + Real.1 = a + v + (Real.1 + Real.1)
+        a + v + Real.1 + Real.1 = v + a + a
+        v + a + a = v + (a + a)
+        a + v + Real.1 + Real.1 = v + (two * two) * Real.1
+        mul_distrib_right(two * two, b, Real.1)
+        a + v + Real.1 + Real.1 = (two * two) * (b + Real.1)
+        a + (two * two) * b + Real.1 + Real.1 = (two * two) * (b + Real.1)
+    }
+}
+
+/// Reflection pairs the interior points of the refined grid. The midpoint
+/// occurs in its own pair, and the last grid value is exactly one.
+theorem basel_grid_double(n: Nat, h: Real) {
+    Real.0 < h and from_nat[Real](n) * h = pi_over_two implies
+        partial(basel_grid(h / two), n + n) + Real.1 = (two * two) * partial(basel_grid(h), n)
+} by {
+    if Real.0 < h and from_nat[Real](n) * h = pi_over_two {
+        if n = Nat.0 {
+            from_nat_zero[Real]
+            mul_zero_left(h)
+            pi_over_two = Real.0
+            lt_imp_ne_symm[Real](Real.0, pi_over_two)
+            false
+        }
+        zero_or_suc(n)
+        let m: Nat satisfy { n = m.suc }
+        let f = basel_grid(h / two)
+        let g = basel_grid(h)
+        let c = two * two
+        forall(i: Nat, j: Nat) {
+            if i.suc + j.suc = m.suc + m.suc {
+                i.suc + j.suc = n + n
+                Real.0 < h and from_nat[Real](n) * h = pi_over_two and i.suc + j.suc = n + n
+                grid_pair(n, h, i, j)
+                basel_grid(h / two, i) + basel_grid(h / two, j) = (two * two) * basel_grid(h, i)
+                f(i) = basel_grid(h / two, i)
+                f(j) = basel_grid(h / two, j)
+                g(i) = basel_grid(h, i)
+                f(i) + f(j) = c * g(i)
+            }
+        }
+        forall(i: Nat, j: Nat) {
+            i.suc + j.suc = m.suc + m.suc implies f(i) + f(j) = c * g(i)
+        }
+        basel_sum_fold(f, g, c, m)
+        partial(f, m.suc + m.suc) = f(m) + c * partial(g, m) + f(m + m.suc)
+        basel_grid_half(n, h)
+        (m + m.suc).suc = m.suc + m.suc
+        from_nat[Real]((m + m.suc).suc) * (h / two) = pi_over_two
+        f(m + m.suc) = basel_grid(h / two, m + m.suc)
+        basel_grid(h / two, m + m.suc) = basel_csc(from_nat[Real]((m + m.suc).suc) * (h / two))
+        f(m + m.suc) = basel_csc(pi_over_two)
+        f(m + m.suc) = Real.1
+        from_nat[Real](m.suc) * h = pi_over_two
+        g(m) = basel_csc(pi_over_two)
+        g(m) = Real.1
+        grid_pair(n, h, m, m)
+        f(m) + f(m) = c * g(m)
+        f(m) + f(m) = c * Real.1
+        f(m) + f(m) = (two * two) * Real.1
+        grid_finish(f(m), partial(g, m))
+        f(m) + (two * two) * partial(g, m) + Real.1 + Real.1 = (two * two) * (partial(g, m) + Real.1)
+        f(m) + c * partial(g, m) + Real.1 + Real.1 = c * (partial(g, m) + Real.1)
+        partial_suc(g, m)
+        partial(g, n) = partial(g, m) + Real.1
+        partial(f, n + n) = f(m) + c * partial(g, m) + Real.1
+        partial(f, n + n) + Real.1 = c * partial(g, n)
+        partial(basel_grid(h / two), n + n) + Real.1 = (two * two) * partial(basel_grid(h), n)
+    }
+}

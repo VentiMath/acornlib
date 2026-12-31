@@ -1,10 +1,23 @@
 {
-  "interface": "182f10aa7ac6b8ab609437304490bd632204fd86b3aa214c1fac7f1a07eeec30",
+  "interface": "18ad39e321d6a5f4f0aa629901808b3075c61f741955ab0215c440ff2d4b31f2",
   "implementation": {
     "abs_conv.ac": "27e2f579fb4ee0a0abc19f195a3696d8845368332ca535e734d957e751ee11e3",
     "am_gm.ac": "bba54518a51bc7ee83382f6234afaf93f849865caa7c716c022e5e159a28dc29",
     "asymptotic_bounds.ac": "8755f8c6e34d76fe01db51f855a44587ccc1ad21fb89aae717a9d507bdf18675",
     "asymptotic_linear_combinations.ac": "cd91e75380e59c7dcc038682df7261ac22e2700a3d5f7a698928ca3283b238ed",
+    "basel.ac": "79bb99657c18672c888db5ffe96c40fa1413d9e06548dea529fc3a6dfd641f6f",
+    "basel_algebra.ac": "ba13d533557cdf7fda4ed726c990feb38d8671a7e744448d43fe1d3722cc03bb",
+    "basel_bounds.ac": "90b38c671867f6f12a808fb019e596fa65785158f414036da73b555fc2f4ada8",
+    "basel_exact.ac": "a9c56954745089be983ec7e0837f4d74a308fad338065bb1936eae43c427a9b6",
+    "basel_grid.ac": "8ee62f2cc3d3320f660cb30815676a32b712bbd7c6ebd9becd158445881d45a6",
+    "basel_grid_sum.ac": "1d13d245970faf473f54ed37d325dcf26624cc06329b4eb70ef90afc0490970f",
+    "basel_limit.ac": "be2ac2baca6f28510c9de6e46ab208a94dc39b3e1387c368aeabf73f9a97de6f",
+    "basel_pair.ac": "9157881091e234c3be2e555a780e0114aa8690404757c5f644432324df9f8965",
+    "basel_scale.ac": "0c99be3dcf0d43fa8c725c967d647195515fc7725f7b20b48c506f245e38ae1f",
+    "basel_squeeze.ac": "2eaaf43650d476251711d092b90e498714ece7d55423d4a7f9343536818f82cf",
+    "basel_sum.ac": "504b28b62d94ea44fd417a3da2c55c6a0b8c3e5d898c170b37d77fac6024cf4b",
+    "basel_terms.ac": "665531f2368077d62309264053b5b060fc124ac9db4950584f8e136b2a5efc71",
+    "basel_trig.ac": "99d7dcccb19337de75e0a7f02fa448b607e53dfda745fd366a3fff87bcbdc1ac",
     "beta_function.ac": "1ed3350aa1d3c1a6ac12cc539f1f30c59052e0d193fe42ffad3f2d54d32daf97",
     "bolzano_weierstrass.ac": "1bb4629dc43d922421d04753eb97747e5ccf3612fe147b3f863da71c265f4a57",
     "bounded_seq.ac": "952276400eccb900b68bed5240c11adedbc547989f2840af4939d7d746332de9",
@@ -235,7 +248,7 @@
     "uniform_convergence.ac": "7995e5063670d51697e72718dfc773ed9013e8f3a8719e1367723ef87f9d4b5b",
     "uniform_distribution.ac": "a255b91272d3f072a2163a25c5f1795aa5ae8be32a33661cf9b4fdd2a01e9038",
     "wallis_product.ac": "2760d83169203a2cdcade5a6a7f7302b82e4d3ec313101ae932879b38f862c3e",
-    "zeta_values.ac": "1f52aa9b104fad2e0c29d450ddf47af013abca5c9a113d05709726cf554f4908"
+    "zeta_values.ac": "0644d3b6cc2836bf4400de648a480c5ee29d17c6ade021bb32baa8fdbc4eaf60"
   },
   "dependencies": {
     "algebra.add": "63496f5fa02f250a2bf9857cac1ee67281fac403f2bd3e2efea4a2df17919f48",

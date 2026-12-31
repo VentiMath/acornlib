@@ -1,0 +1,45 @@
+{"goal":"-pi_over_two <= Real.0","p":[]}
+{"goal":"Real.0 <= pi_over_two - x","p":[{"c":"lib(order).is_order_embedding[lib(nat).Nat, lib(nat).Nat](lib(nat).Nat.suc)"},{"c":"Real.0 <= c and c <= x and x <= pi_over_two"},{"r":"br","c":"x <= pi_over_two","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"-pi_over_two <= pi_over_two - x","p":[]}
+{"goal":"-x <= -c","p":[{"c":"lib(order).is_order_embedding[lib(nat).Nat, lib(nat).Nat](lib(nat).Nat.suc)"},{"c":"Real.0 <= c and c <= x and x <= pi_over_two"},{"r":"br","c":"Real.0 <= c and c <= x","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"c <= x","f":[2],"k":"pos_and_right","i":0}]}
+{"goal":"-x + pi_over_two <= -c + pi_over_two","p":[]}
+{"goal":"-x + pi_over_two = pi_over_two - x","p":[{"c":"function(x0: Real, x1: Real) { x0 + x1 = x1 + x0 }(pi_over_two, -x)"},{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0, x1: T0) { x0 + -x1 = x0 - x1 }[Real](pi_over_two, x)"}]}
+{"goal":"-c + pi_over_two = pi_over_two - c","p":[{"c":"function(x0: Real, x1: Real) { x0 + x1 = x1 + x0 }(pi_over_two, -c)"},{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0, x1: T0) { x0 + -x1 = x0 - x1 }[Real](pi_over_two, c)"}]}
+{"goal":"pi_over_two - x <= pi_over_two - c","p":[]}
+{"goal":"-c <= Real.0","p":[{"c":"lib(order).is_order_embedding[lib(nat).Nat, lib(nat).Nat](lib(nat).Nat.suc)"},{"c":"Real.0 <= c and c <= x and x <= pi_over_two"},{"r":"br","c":"Real.0 <= c and c <= x","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 <= c","f":[2],"k":"pos_and_left","i":0}]}
+{"goal":"pi_over_two - c <= pi_over_two","p":[]}
+{"goal":"(pi_over_two - x).sin <= (pi_over_two - c).sin","p":[]}
+{"goal":"x.cos <= c.cos","p":[]}
+{"goal":"cos_nonincreasing_first_quadrant","p":[{"c":"lib(order).is_order_embedding[lib(nat).Nat, lib(nat).Nat](lib(nat).Nat.suc)"},{"c":"Real.0 <= c and c <= x and x <= pi_over_two"},{"r":"br","c":"x <= pi_over_two","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}
+{"goal":"exists(k0: Real) { Real.0 < k0 and k0 < x and has_derivative_at(Real.sin, k0, secant_slope(Real.sin, Real.0, x)) }","p":[]}
+{"goal":"has_derivative_at(Real.sin, c, c.cos)","p":[]}
+{"goal":"c.cos = secant_slope(Real.sin, Real.0, x)","p":[{"c":"lib(order).is_order_embedding[lib(nat).Nat, lib(nat).Nat](lib(nat).Nat.suc)"},{"c":"Real.0 < c and c < x and has_derivative_at(Real.sin, c, secant_slope(Real.sin, Real.0, x))"},{"r":"br","c":"has_derivative_at(Real.sin, c, secant_slope(Real.sin, Real.0, x))","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"secant_slope(Real.sin, Real.0, x) = (x.sin - Real.0.sin) / (x - Real.0)","p":[{"c":"function(x0: Real -> Real, x1: Real, x2: Real) { (x0(x1) - x0(x2)) / (x1 - x2) = secant_slope(x0, x2, x1) }(Real.sin, x, Real.0)"}]}
+{"goal":"x.sin - Real.0.sin = x.sin","p":[{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0, x1: T0) { x0 + -x1 = x0 - x1 }[Real](x.sin, Real.0.sin)"},{"c":"function(x0: Real) { x0 + Real.0 = x0 }(x.sin)"}]}
+{"goal":"x - Real.0 = x","p":[{"c":"function(x0: Real, x1: Real) { x0 - (x0 - x1) = x1 }(x, Real.0)"},{"c":"function(x0: Real, x1: Real) { x0 - x1 != Real.0 or x0 = x1 }(x, x - Real.0)"}]}
+{"goal":"c.cos = x.sin / x","p":[]}
+{"goal":"x != Real.0","p":[]}
+{"goal":"x.sin / x * x = x.sin","p":[]}
+{"goal":"c.cos * x = x.sin","p":[]}
+{"goal":"x * c.cos = c.cos * x","p":[]}
+{"goal":"x * c.cos = x.sin","p":[]}
+{"goal":"Real.0 < c and c < x and x * c.cos = x.sin","p":[{"c":"lib(order).is_order_embedding[lib(nat).Nat, lib(nat).Nat](lib(nat).Nat.suc)"},{"c":"Real.0 < c and c < x and has_derivative_at(Real.sin, c, secant_slope(Real.sin, Real.0, x))"},{"r":"br","c":"Real.0 < c and c < x","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"c < x","f":[2],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[2]}]}
+{"goal":"exists(k0: Real) { Real.0 < k0 and k0 < x and x * k0.cos = x.sin }","p":[{"c":"not exists(k0: Real) { Real.0 < k0 and k0 < x and x.sin = x * k0.cos }"},{"r":"br","c":"(forall(x0: Real) { not (Real.0 < x0 and x0 < x and x.sin = x * x0.cos) })","f":[0],"k":"neg_exists","i":0},{"r":"inst","c":"function(x0: Real) { not (Real.0 < x0 and x0 < x and x.sin = x * x0.cos) }(c)","f":[1]}]}
+{"goal":"sin_mean_value_from_zero","p":[]}
+{"goal":"Real.0 < x","p":[{"c":"not Real.0 < x"},{"c":"Real.0 < x and x <= pi_over_two"},{"r":"br","c":"Real.0 < x","f":[1],"k":"pos_and_left","i":0}]}
+{"goal":"x <= pi_over_two","p":[{"c":"not x <= pi_over_two"},{"c":"Real.0 < x and x <= pi_over_two"},{"r":"br","c":"x <= pi_over_two","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"Real.0 < x.sin","p":[{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 > x1 = x1 < x0 }[Real](x.sin, Real.0)"}]}
+{"goal":"x >= Real.0","p":[{"c":"not Real.0 < x or Real.0 <= x"},{"c":"Real.0 <= x"},{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 >= x1 = x1 <= x0 }[Real](x, Real.0)"}]}
+{"goal":"x.sin <= x","p":[]}
+{"goal":"exists(k0: Real) { Real.0 < k0 and k0 < x and x * k0.cos = x.sin }","p":[]}
+{"goal":"Real.0 < c","p":[{"c":"not Real.0 < c"},{"c":"Real.0 < c and c < x and x.sin = x * c.cos"},{"r":"br","c":"Real.0 < c and c < x","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 < c","f":[2],"k":"pos_and_left","i":0}]}
+{"goal":"c < x","p":[{"c":"not c < x"},{"c":"Real.0 < c and c < x and x.sin = x * c.cos"},{"r":"br","c":"Real.0 < c and c < x","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"c < x","f":[2],"k":"pos_and_right","i":0}]}
+{"goal":"x * c.cos = x.sin","p":[{"c":"x * c.cos != x.sin"},{"c":"Real.0 < c and c < x and x.sin = x * c.cos"},{"r":"br","c":"x * c.cos = x.sin","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"Real.0 <= c","p":[]}
+{"goal":"c <= x","p":[]}
+{"goal":"Real.0 <= c and c <= x and x <= pi_over_two","p":[]}
+{"goal":"x.cos <= c.cos","p":[]}
+{"goal":"x * x.cos <= x * c.cos","p":[{"c":"Real.0 < x and x <= pi_over_two"},{"r":"br","c":"Real.0 < x","f":[0],"k":"pos_and_left","i":0},{"c":"not Real.0 < x or Real.0 <= x"},{"c":"Real.0 <= x"},{"c":"function(x0: Real, x1: Real, x2: Real) { not x0 <= x1 or x2 * x0 <= x2 * x1 or x2.is_negative }(x.cos, c.cos, x)"},{"c":"x.is_negative"},{"c":"function(x0: Real) { not Real.0 <= x0 or not x0.is_negative }(x)"}]}
+{"goal":"x * x.cos <= x.sin","p":[]}
+{"goal":"Real.0 < x.sin and x.sin <= x and x * x.cos <= x.sin","p":[]}
+{"goal":"basel_trig_closed","p":[]}

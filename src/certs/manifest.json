@@ -481,7 +481,7 @@
     "theorems1000/ring_helpers.ac": "9c81e19c00cf522046a72ca7bbb532e3aa7e5b5370e400ef0888a994c2c222cc",
     "theorems1000/theorem_angle_bisector.ac": "361c37d54186ec718d657dbb1af7374771c8936bc4bc0c28ccc028feee4f200f",
     "theorems1000/theorem_apollonius.ac": "de3156c0b95d66f5a9962253ca8f4184a1c9f901045262493a39278792c519c0",
-    "theorems1000/theorem_basel.ac": "2097a8da995f917c8955dbf1da96137d930d95bc49260db79b1fd60712fb6367",
+    "theorems1000/theorem_basel.ac": "098076f90b674cedb209bf8af4b10c118e415e82d0954d1afcfaa04cd33ce7a0",
     "theorems1000/theorem_bernoulli_inequality.ac": "8a76f89379a491b5f6e8e7ee1417ba8135d6144e5cf3d9e30ce617e1932533d1",
     "theorems1000/theorem_bolzano.ac": "fb6c62fc5a3ff19df580fde911f605bec77fa56d8b3d81ce2c4bb15736a94f62",
     "theorems1000/theorem_bolzano_weierstrass.ac": "42308a0398bb13c055b0ec2d1ce59886282a4adeaad455a7e1b7cca187edc7d7",
@@ -589,10 +589,10 @@
     "polynomial": "4414a6320030cc5afc7bb92bb0deab5c8d42167e2a477251d566cef7c3d93dd1",
     "power_sums": "3c30750574e2c2ee5fddfd5911d1b68cac4064af71980892097afef418702741",
     "rat": "b8f3edaad1bcb45fb42104c5ac468c20f0d0c62893507a32fa0faa8c7d824d05",
-    "real": "182f10aa7ac6b8ab609437304490bd632204fd86b3aa214c1fac7f1a07eeec30",
+    "real": "18ad39e321d6a5f4f0aa629901808b3075c61f741955ab0215c440ff2d4b31f2",
     "semiring": "dc54b951669d380b048f3908d8c7e82fd16ed8cfa9534441827786ae764746e6",
     "sum_type": "76c7060f010e1a0fc1896c1407a92be3a6d37df28bbcfebc10f8a42062d84a6d",
-    "top100": "68af7f665b8522160d7bddc17415cbd43e7ce053855df6e7ebda40730f90fa79",
+    "top100": "e27bbfb68ef17010c5413e0210b988912f33c49deb7d053d2af2c5f571a85261",
     "zmod": "0e437179af3023e23884a2a73601f440ee6827036dcd2f4022bc95f564b92918"
   }
 }

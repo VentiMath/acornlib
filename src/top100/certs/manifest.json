@@ -1,5 +1,5 @@
 {
-  "interface": "68af7f665b8522160d7bddc17415cbd43e7ce053855df6e7ebda40730f90fa79",
+  "interface": "e27bbfb68ef17010c5413e0210b988912f33c49deb7d053d2af2c5f571a85261",
   "implementation": {
     "theorem_001_sqrt2_irrational.ac": "054ce7cd6a2d9fa3826381746ca453e52832fd9a4f7a61b14f94033ca55622a3",
     "theorem_002_fundamental_theorem_of_algebra.ac": "1adaec2f7c399dba3d2ef5a6c9a913e873fab0c6ac24be5ee9dcfbd9c5ff8eed",
@@ -7,6 +7,7 @@
     "theorem_004_pythagorean_theorem.ac": "cefd65411c85d2682a23dd64c99a9e7e2e5cd3ef50cb93ed279dc2c83fdf8922",
     "theorem_010_euler_fermat_generalization.ac": "8e411f63e0f57e22ca6f095bb67a4e69f49471c145cc98b8e897ad86b7cdf849",
     "theorem_011_infinitude_of_primes.ac": "adc0da2059c5556f362c745a299b84d354f83f9019cc689600461187881ba1f1",
+    "theorem_014_basel.ac": "c5b9b24ae0bb76a70d342333155217fa40dd6a59feb044ecc5b8cbbf2b4f1b0f",
     "theorem_023_pythagorean_triples.ac": "6994ebeeb166af8440ba7ae6528d0b7fca293ceb83aa03e1dee90e9a40d148b8",
     "theorem_025_schroeder_bernstein.ac": "e3b014945ff61ff101e72f4d8d883ed4cf8222357f3a405d9272d246ae079c9d",
     "theorem_025_schroeder_bernstein_corollaries.ac": "0cde228ce08872e259750b9e41c575505b066c728f868b9be3be762f7b9277dd",
@@ -214,7 +215,7 @@
     "ramsey_step": "102d6cb88d40703b6a8b490cb63d452a143e49b3e7218e842eb6b6eeed64a193",
     "ramsey_thin": "538db2727209ddf063ef7cef86e24015fe46d963099a5fe7200b794f296b90e9",
     "rat": "b8f3edaad1bcb45fb42104c5ac468c20f0d0c62893507a32fa0faa8c7d824d05",
-    "real": "182f10aa7ac6b8ab609437304490bd632204fd86b3aa214c1fac7f1a07eeec30",
+    "real": "18ad39e321d6a5f4f0aa629901808b3075c61f741955ab0215c440ff2d4b31f2",
     "semiring": "dc54b951669d380b048f3908d8c7e82fd16ed8cfa9534441827786ae764746e6",
     "zmod": "0e437179af3023e23884a2a73601f440ee6827036dcd2f4022bc95f564b92918"
   }

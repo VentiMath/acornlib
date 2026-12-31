@@ -1,0 +1,99 @@
+from nat import Nat, from_nat, from_nat_one, from_nat_add, add_one_right
+from order import lt_imp_lte
+from real.real_base import Real, add_comm, lt_add_pos
+from real.real_ring import real_mul_comm, mul_one_right, mul_distrib_right, mul_assoc
+from real.real_field import mul_div_cancel
+from real.exp import two, three, two_positive, two_nonzero, from_nat_two_eq, from_nat_6_eq
+from real.harmonic import from_nat_suc_pos_real
+from real.pi import pi, pi_over_two
+from real.basel_algebra import basel_cancel, basel_square, basel_product_pos
+from real.basel_bounds import basel_grid_bounds
+
+lemma basel_six {
+    from_nat[Real](Nat.6) = two * three
+} by {
+    from_nat_two_eq
+    from_nat_one[Real]
+    add_one_right(Nat.2)
+    Nat.2 + Nat.1 = Nat.3
+    from_nat_add[Real](Nat.2, Nat.1)
+    from_nat[Real](Nat.3) = two + Real.1
+    three = two + Real.1
+    from_nat[Real](Nat.3) = three
+    from_nat_6_eq
+    from_nat[Real](Nat.6) = three * two
+    real_mul_comm(two, three)
+}
+
+/// The factor two in pi = 2p changes the target value to 2p²/3.
+lemma basel_target {
+    three * (pi * pi / from_nat[Real](Nat.6)) = two * (pi_over_two * pi_over_two)
+} by {
+    from_nat_suc_pos_real(Nat.5)
+    from_nat[Real](Nat.6) > Real.0
+    from_nat[Real](Nat.6) != Real.0
+    let l = pi * pi / from_nat[Real](Nat.6)
+    mul_div_cancel(pi * pi, from_nat[Real](Nat.6))
+    from_nat[Real](Nat.6) * l = pi * pi
+    basel_six
+    (two * three) * l = pi * pi
+    mul_assoc(two, three, l)
+    two * (three * l) = pi * pi
+    let p = pi_over_two
+    pi = two * p
+    basel_square(two, p)
+    pi * pi = (two * two) * (p * p)
+    mul_assoc(two, two, p * p)
+    two * (three * l) = two * (two * (p * p))
+    two_nonzero
+    basel_cancel(two, three * l, two * (p * p))
+    three * l = two * (p * p)
+}
+
+lemma basel_scale_identity(t: Real, h: Real, s: Real) {
+    t * h = pi_over_two and three * s = two * (t * t) + Real.1 implies
+        three * ((h * h) * s) = three * (pi * pi / from_nat[Real](Nat.6)) + h * h
+} by {
+    let d = h * h
+    mul_assoc(three, d, s)
+    real_mul_comm(three, d)
+    mul_assoc(d, three, s)
+    three * (d * s) = d * (three * s)
+    three * (d * s) = d * (two * (t * t) + Real.1)
+    mul_distrib_right(d, two * (t * t), Real.1)
+    d * Real.1 = d
+    three * (d * s) = d * (two * (t * t)) + d
+    real_mul_comm(d, two * (t * t))
+    mul_assoc(two, t * t, d)
+    d * (two * (t * t)) = two * ((t * t) * d)
+    basel_square(t, h)
+    (t * t) * d = pi_over_two * pi_over_two
+    three * (d * s) = two * (pi_over_two * pi_over_two) + d
+    basel_target
+    three * (d * s) = three * (pi * pi / from_nat[Real](Nat.6)) + d
+}
+
+/// Scaling by the squared mesh width leaves a remainder of h²/3.
+theorem basel_scale(t: Real, h: Real, s: Real) {
+    Real.0 < h and t * h = pi_over_two and three * s = two * (t * t) + Real.1 implies
+        pi * pi / from_nat[Real](Nat.6) <= (h * h) * s and
+        (h * h) * s <= pi * pi / from_nat[Real](Nat.6) + h * h
+} by {
+    two_positive
+    lt_add_pos(Real.1, two)
+    three = Real.1 + two
+    Real.1 < three
+    lt_imp_lte(Real.1, three)
+    Real.1 <= three
+    basel_product_pos(h, h)
+    Real.0 < h * h
+    let l = pi * pi / from_nat[Real](Nat.6)
+    let w = (h * h) * s
+    basel_scale_identity(t, h, s)
+    three * w = three * l + h * h
+    Real.1 <= three and Real.0 < h * h and three * w = three * l + h * h
+    basel_grid_bounds(three, w, l, h * h)
+    l <= w
+    w <= l + h * h
+    l <= w and w <= l + h * h
+}

@@ -1,0 +1,93 @@
+from nat import Nat
+from real.real_base import Real
+from real.real_ring import mul_assoc, real_mul_comm, mul_one_left
+from real.real_field import mul_div_cancel, zero_is_different_than_one
+from real.exp import two, two_nonzero
+from real.pi import pi_over_two, sin_pi_over_two_one
+from real.inverse_trig import sin_pos_on_pos_lt_pi_over_two, cos_pos_on_pos_lt_pi_over_two
+from real.trig_identities import sin_add, sin_sq_add_cos_sq
+from real.trig_period import sin_pi_over_two_sub
+from real.taylor_general import real_pow_two_eq_mul
+from real.basel_algebra import basel_square, basel_double, basel_recip_add, basel_scale_recip
+from algebra.field.field import mul_not_zero
+
+/// The squared cosecant, used only away from zeros of sine.
+define basel_csc(x: Real) -> Real {
+    Real.1 / (x.sin * x.sin)
+}
+
+theorem basel_end {
+    basel_csc(pi_over_two) = Real.1
+} by {
+    sin_pi_over_two_one
+    pi_over_two.sin = Real.1
+    Real.1 * Real.1 = Real.1
+    zero_is_different_than_one
+    mul_div_cancel(Real.1, Real.1)
+    Real.1 * (Real.1 / Real.1) = Real.1
+    Real.1 / Real.1 = Real.1
+    basel_csc(pi_over_two) = Real.1
+}
+
+theorem basel_circle(x: Real) {
+    x.sin * x.sin + x.cos * x.cos = Real.1
+} by {
+    sin_sq_add_cos_sq(x)
+    real_pow_two_eq_mul(x.sin)
+    real_pow_two_eq_mul(x.cos)
+    x.sin * x.sin + x.cos * x.cos = Real.1
+}
+
+lemma basel_double_sine(x: Real) {
+    (x + x).sin * (x + x).sin = (two * two) * ((x.sin * x.sin) * (x.cos * x.cos))
+} by {
+    sin_add(x, x)
+    x.cos * x.sin = x.sin * x.cos
+    (x + x).sin = x.sin * x.cos + x.sin * x.cos
+    basel_double(x.sin * x.cos)
+    (x + x).sin = two * (x.sin * x.cos)
+    basel_square(two, x.sin * x.cos)
+    basel_square(x.sin, x.cos)
+    (x + x).sin * (x + x).sin = (two * two) * ((x.sin * x.sin) * (x.cos * x.cos))
+}
+
+/// Adding the squared cosecants of complementary angles doubles the angle.
+theorem basel_pair(x: Real) {
+    Real.0 < x and x < pi_over_two implies
+        basel_csc(x) + basel_csc(pi_over_two - x) = (two * two) * basel_csc(x + x)
+} by {
+    if Real.0 < x and x < pi_over_two {
+        sin_pos_on_pos_lt_pi_over_two(x)
+        cos_pos_on_pos_lt_pi_over_two(x)
+        x.sin > Real.0
+        x.cos > Real.0
+        x.sin != Real.0
+        x.cos != Real.0
+        let a = x.sin * x.sin
+        let b = x.cos * x.cos
+        mul_not_zero[Real](x.sin, x.sin)
+        mul_not_zero[Real](x.cos, x.cos)
+        a != Real.0
+        b != Real.0
+        basel_circle(x)
+        a + b = Real.1
+        basel_recip_add(a, b)
+        Real.1 / a + Real.1 / b = Real.1 / (a * b)
+        sin_pi_over_two_sub(x)
+        (pi_over_two - x).sin = x.cos
+        basel_csc(pi_over_two - x) = Real.1 / b
+        basel_csc(x) + basel_csc(pi_over_two - x) = Real.1 / (a * b)
+        mul_not_zero[Real](a, b)
+        a * b != Real.0
+        two_nonzero
+        mul_not_zero[Real](two, two)
+        two * two != Real.0
+        basel_scale_recip(two * two, a * b)
+        (two * two) * (Real.1 / ((two * two) * (a * b))) = Real.1 / (a * b)
+        basel_double_sine(x)
+        (x + x).sin * (x + x).sin = (two * two) * (a * b)
+        basel_csc(x + x) = Real.1 / ((two * two) * (a * b))
+        (two * two) * basel_csc(x + x) = Real.1 / (a * b)
+        basel_csc(x) + basel_csc(pi_over_two - x) = (two * two) * basel_csc(x + x)
+    }
+}

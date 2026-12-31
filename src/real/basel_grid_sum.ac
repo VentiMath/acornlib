@@ -1,0 +1,89 @@
+from nat import Nat, alt_induction, add_suc_left, add_suc_right
+from list import partial
+from algebra.add_group import left_cancel
+from real.real_base import Real, add_zero_left, add_zero_right, add_comm, add_assoc
+from real.real_ring import mul_distrib_right, mul_zero_right
+from real.real_series import partial_suc, partial_zero
+
+lemma slide_pair(a: Real, b: Real, d: Real, c: Real, g: Real, u: Real, v: Real, w: Real) {
+    a + b = d + v + c * g and u + v = c * w implies
+        a + u + b = d + c * (g + w)
+} by {
+    if a + b = d + v + c * g and u + v = c * w {
+        a + u + b = a + (u + b)
+        u + b = b + u
+        a + u + b = a + b + u
+        d + v + c * g = d + (v + c * g)
+        v + c * g = c * g + v
+        a + b = d + c * g + v
+        a + u + b = d + c * g + (v + u)
+        v + u = c * w
+        a + u + b = d + (c * g + c * w)
+        mul_distrib_right(c, g, w)
+        a + u + b = d + c * (g + w)
+    }
+}
+
+/// Pair terms from the two ends of an odd-length sum, leaving the middle term alone.
+theorem basel_sum_fold(f: Nat -> Real, g: Nat -> Real, c: Real, m: Nat) {
+    (forall(i: Nat, j: Nat) {
+        i.suc + j.suc = m.suc + m.suc implies f(i) + f(j) = c * g(i)
+    }) implies
+        partial(f, m.suc + m.suc) = f(m) + c * partial(g, m) + f(m + m.suc)
+} by {
+    if forall(i: Nat, j: Nat) {
+        i.suc + j.suc = m.suc + m.suc implies f(i) + f(j) = c * g(i)
+    } {
+        let t = m + m.suc
+        t.suc = m.suc + m.suc
+        define p(i: Nat) -> Bool {
+            forall(j: Nat) {
+                i + j = t implies
+                    partial(f, i) + partial(f, t) = partial(f, j) + c * partial(g, i)
+            }
+        }
+        partial_zero(f)
+        partial_zero(g)
+        mul_zero_right(c)
+        forall(j: Nat) {
+            if Nat.0 + j = t {
+                j = t
+                partial(f, Nat.0) + partial(f, t) = partial(f, j) + c * partial(g, Nat.0)
+            }
+        }
+        p(Nat.0)
+        forall(i: Nat) {
+            if p(i) {
+                forall(j: Nat) {
+                    if i.suc + j = t {
+                        i + j.suc = t
+                        i.suc + j.suc = m.suc + m.suc
+                        f(i) + f(j) = c * g(i)
+                        partial(f, i) + partial(f, t) = partial(f, j.suc) + c * partial(g, i)
+                        partial_suc(f, j)
+                        partial_suc(f, i)
+                        partial_suc(g, i)
+                        partial(f, i) + partial(f, t) = partial(f, j) + f(j) + c * partial(g, i)
+                        slide_pair(partial(f, i), partial(f, t), partial(f, j), c, partial(g, i), f(i), f(j), g(i))
+                        partial(f, i) + f(i) + partial(f, t) = partial(f, j) + c * (partial(g, i) + g(i))
+                        partial(f, i.suc) + partial(f, t) = partial(f, j) + c * partial(g, i.suc)
+                    }
+                }
+                p(i.suc)
+            }
+        }
+        forall(i: Nat) { p(i) implies p(i.suc) }
+        p(Nat.0) and forall(i: Nat) { p(i) implies p(i.suc) }
+        alt_induction(p)
+        forall(i: Nat) { p(i) }
+        p(m)
+        partial(f, m) + partial(f, t) = partial(f, m.suc) + c * partial(g, m)
+        partial_suc(f, m)
+        add_assoc(partial(f, m), f(m), c * partial(g, m))
+        partial(f, m) + partial(f, t) = partial(f, m) + (f(m) + c * partial(g, m))
+        left_cancel[Real](partial(f, m), partial(f, t), f(m) + c * partial(g, m))
+        partial(f, t) = f(m) + c * partial(g, m)
+        partial_suc(f, t)
+        partial(f, m.suc + m.suc) = f(m) + c * partial(g, m) + f(m + m.suc)
+    }
+}

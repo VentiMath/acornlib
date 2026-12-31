@@ -1,0 +1,39 @@
+{"goal":"b * (c * d) = c * (b * d)","p":[{"c":"function(x0: Real, x1: Real) { x0 * x1 = x1 * x0 }(c, b)"}]}
+{"goal":"a * b * (c * d) = a * c * (b * d)","p":[]}
+{"goal":"basel_swap","p":[]}
+{"goal":"basel_square","p":[]}
+{"goal":"two = Real.1 + Real.1","p":[]}
+{"goal":"Real.1 * x = x","p":[{"c":"function(x0: Real) { Real.1 * x0 = x0 }(x)"}]}
+{"goal":"two * x = x + x","p":[]}
+{"goal":"basel_double","p":[]}
+{"goal":"a.is_positive","p":[{"c":"not a > Real.0 or a.is_positive"},{"c":"not a > Real.0"},{"c":"Real.0 < a and Real.0 < b"},{"r":"br","c":"Real.0 < a","f":[2],"k":"pos_and_left","i":0},{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 > x1 = x1 < x0 }[Real](a, Real.0)"}]}
+{"goal":"b.is_positive","p":[{"c":"not b > Real.0 or b.is_positive"},{"c":"not b > Real.0"},{"c":"Real.0 < a and Real.0 < b"},{"r":"br","c":"Real.0 < b","f":[2],"k":"pos_and_right","i":0},{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 > x1 = x1 < x0 }[Real](b, Real.0)"}]}
+{"goal":"(a * b).is_positive","p":[]}
+{"goal":"Real.0 < a * b","p":[{"c":"not (a * b).is_positive or a * b > Real.0"},{"c":"a * b > Real.0"},{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 > x1 = x1 < x0 }[Real](a * b, Real.0)"}]}
+{"goal":"basel_product_pos","p":[]}
+{"goal":"c * a / c = a","p":[{"c":"Real.0 != c and c * a = c * b"},{"r":"br","c":"Real.0 != c","f":[0],"k":"pos_and_left","i":0}]}
+{"goal":"c * a / c = b","p":[{"c":"Real.0 != c and c * a = c * b"},{"r":"br","c":"c * b = c * a","f":[0],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[0]}]}
+{"goal":"a = b","p":[]}
+{"goal":"basel_cancel","p":[]}
+{"goal":"b * (Real.1 / b) = Real.1","p":[]}
+{"goal":"a * b * (Real.1 / b) = a * Real.1","p":[]}
+{"goal":"a * Real.1 = a","p":[{"c":"function(x0: Real) { x0 * Real.1 = x0 }(a)"}]}
+{"goal":"a * b * (Real.1 / b) = a","p":[]}
+{"goal":"basel_cancel_one","p":[]}
+{"goal":"a != Real.0","p":[{"c":"Real.0 = a"},{"c":"Real.0 != a and Real.0 != b and a + b = Real.1"},{"r":"br","c":"Real.0 != a and Real.0 != b","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 != a","f":[2],"k":"pos_and_left","i":0}]}
+{"goal":"b != Real.0","p":[{"c":"Real.0 = b"},{"c":"Real.0 != a and Real.0 != b and a + b = Real.1"},{"r":"br","c":"Real.0 != a and Real.0 != b","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 != b","f":[2],"k":"pos_and_right","i":0}]}
+{"goal":"a * b != Real.0","p":[]}
+{"goal":"a * b * (Real.1 / b) = a","p":[]}
+{"goal":"a * b * (Real.1 / a) = b","p":[{"c":"Real.0 != a and Real.0 != b and a + b = Real.1"},{"r":"br","c":"Real.0 != a and Real.0 != b","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"Real.0 != a","f":[1],"k":"pos_and_left","i":0},{"c":"b * a * (Real.1 / a) = b or Real.0 = a"},{"c":"b * a * (Real.1 / a) = b"},{"c":"function(x0: Real, x1: Real) { x0 * x1 = x1 * x0 }(b, a)"}]}
+{"goal":"a * b * (Real.1 / a + Real.1 / b) = b + a","p":[]}
+{"goal":"a * b * (Real.1 / a + Real.1 / b) = Real.1","p":[{"c":"Real.0 != a and Real.0 != b and a + b = Real.1"},{"r":"br","c":"a + b = Real.1","f":[0],"k":"pos_and_right","i":0},{"c":"function(x0: Real, x1: Real) { x0 + x1 = x1 + x0 }(b, a)"}]}
+{"goal":"Real.1 / a + Real.1 / b = Real.1 / (a * b)","p":[]}
+{"goal":"basel_recip_add","p":[]}
+{"goal":"a != Real.0","p":[{"c":"Real.0 = a"},{"c":"Real.0 != a and Real.0 != b"},{"r":"br","c":"Real.0 != a","f":[1],"k":"pos_and_left","i":0}]}
+{"goal":"b != Real.0","p":[{"c":"Real.0 = b"},{"c":"Real.0 != a and Real.0 != b"},{"r":"br","c":"Real.0 != b","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"a * b != Real.0","p":[]}
+{"goal":"a * b * (Real.1 / (a * b)) = Real.1","p":[]}
+{"goal":"b * a = a * b","p":[{"c":"function(x0: Real, x1: Real) { x0 * x1 = x1 * x0 }(b, a)"}]}
+{"goal":"b * (a * (Real.1 / (a * b))) = Real.1","p":[]}
+{"goal":"a * (Real.1 / (a * b)) = Real.1 / b","p":[]}
+{"goal":"basel_scale_recip","p":[]}

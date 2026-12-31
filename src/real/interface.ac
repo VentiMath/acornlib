@@ -2988,3 +2988,10 @@ let lhopital_tail(f: Real -> Real, a: Real, left: Real, right: Real, l: Real, q:
     (forall(i: Nat) { q(i) != a }) and converges_to(q, a) and eps.is_positive implies
     tail_bound(compose(f, q), l, n, eps)
 }
+
+/// A tail index for the reciprocal-square series at any positive tolerance.
+let basel_cutoff(eps: Real) -> n: Nat satisfy {
+    eps.is_positive implies tail_bound(partial(function(k: Nat) {
+        Real.1 / (from_nat[Real](k.suc) * from_nat[Real](k.suc))
+    }), pi * pi / from_nat[Real](Nat.6), n, eps)
+}

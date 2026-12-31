@@ -34,8 +34,8 @@ numerals Real
 // `partial(..., k)`, and the classical statement is
 //     converges_to(partial sums of 1/(n+1)^2, pi^2/6).
 //
-// The exact value `pi^2 / 6` is not yet in the library, but the
-// convergence itself is proved below as
+// Theorem `top100_014_basel` gives the exact value pi^2 / 6. The
+// elementary convergence argument below proves
 // `theorems1000_basel_converges`: the partial sums form an increasing
 // sequence bounded above by two.  The bound is the classical telescoping
 // comparison `1 / (k + 1)^2 <= 2 (1 / (k + 1) - 1 / (k + 2))`: the
@@ -475,8 +475,7 @@ theorem partial_nonneg_increasing(f: Nat -> Real) {
 /// The Basel series converges: the partial sums of the squared reciprocals
 /// form a bounded increasing sequence.
 ///
-/// This is the convergence half of the Basel problem; the value of the
-/// limit (`pi^2 / 6`) is not yet in the library.
+/// For the value of the limit see `top100_014_basel`.
 theorem theorems1000_basel_converges {
     converges(partial(basel_term))
 } by {

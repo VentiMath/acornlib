@@ -1,0 +1,98 @@
+from nat import Nat, from_nat, from_nat_add, from_nat_one, from_nat_zero, alt_induction, add_one_right, lt_suc
+from order import lt_of_lt_of_lte, lt_imp_lte, lte_refl
+from list import partial
+from real.real_base import Real, add_assoc, add_comm, add_lte_add, add_zero_right
+from real.real_ring import mul_distrib_left, mul_distrib_right, mul_zero_left, mul_zero_right, mul_one_left
+from real.real_series import partial_suc, partial_zero
+
+lemma basel_error_add(a: Real, b: Real, x: Real, y: Real) {
+    a + x + (b + y) = a + b + (x + y)
+} by {
+    a + x + (b + y) = a + x + b + y
+    a + x + b = a + (x + b)
+    x + b = b + x
+    a + x + b = a + b + x
+    a + x + (b + y) = a + b + x + y
+    add_assoc(a + b, x, y)
+}
+
+lemma basel_error_suc(k: Nat, d: Real) {
+    from_nat[Real](k.suc) * d = from_nat[Real](k) * d + d
+} by {
+    add_one_right(k)
+    from_nat_add[Real](k, Nat.1)
+    from_nat_one[Real]
+    from_nat[Real](k.suc) = from_nat[Real](k) + Real.1
+    mul_distrib_left(from_nat[Real](k), Real.1, d)
+    mul_one_left(d)
+}
+
+/// An error of at most d per term contributes at most n d to the partial sum.
+theorem basel_sum(a: Nat -> Real, g: Nat -> Real, d: Real, n: Nat) {
+    (forall(k: Nat) {
+        k < n implies a(k) <= d * g(k) and d * g(k) <= a(k) + d
+    }) implies
+        partial(a, n) <= d * partial(g, n) and
+        d * partial(g, n) <= partial(a, n) + from_nat[Real](n) * d
+} by {
+    define p(k: Nat) -> Bool {
+        k <= n implies
+            partial(a, k) <= d * partial(g, k) and
+            d * partial(g, k) <= partial(a, k) + from_nat[Real](k) * d
+    }
+    partial_zero(a)
+    partial_zero(g)
+    from_nat_zero[Real]
+    mul_zero_left(d)
+    mul_zero_right(d)
+    add_zero_right(Real.0)
+    lte_refl[Real](Real.0)
+    partial(a, Nat.0) = Real.0
+    d * partial(g, Nat.0) = Real.0
+    partial(a, Nat.0) + from_nat[Real](Nat.0) * d = Real.0
+    partial(a, Nat.0) <= d * partial(g, Nat.0)
+    d * partial(g, Nat.0) <= partial(a, Nat.0) + from_nat[Real](Nat.0) * d
+    p(Nat.0)
+    forall(k: Nat) {
+        if p(k) {
+            if k.suc <= n {
+                lt_suc(k)
+                lt_of_lt_of_lte[Nat](k, k.suc, n)
+                k < n
+                lt_imp_lte[Nat](k, n)
+                k <= n
+                partial(a, k) <= d * partial(g, k)
+                d * partial(g, k) <= partial(a, k) + from_nat[Real](k) * d
+                a(k) <= d * g(k)
+                d * g(k) <= a(k) + d
+                partial_suc(a, k)
+                partial_suc(g, k)
+                mul_distrib_right(d, partial(g, k), g(k))
+                d * partial(g, k.suc) = d * partial(g, k) + d * g(k)
+                add_lte_add(partial(a, k), d * partial(g, k), a(k), d * g(k))
+                partial(a, k.suc) <= d * partial(g, k.suc)
+                let e = from_nat[Real](k) * d
+                d * partial(g, k) <= partial(a, k) + e
+                d * partial(g, k) <= partial(a, k) + e and d * g(k) <= a(k) + d
+                add_lte_add(d * partial(g, k), partial(a, k) + e, d * g(k), a(k) + d)
+                d * partial(g, k) + d * g(k) <= partial(a, k) + e + (a(k) + d)
+                d * partial(g, k.suc) <= partial(a, k) + e + (a(k) + d)
+                basel_error_add(partial(a, k), a(k), e, d)
+                basel_error_suc(k, d)
+                partial(a, k) + e + (a(k) + d) = partial(a, k.suc) + from_nat[Real](k.suc) * d
+                d * partial(g, k.suc) <= partial(a, k.suc) + from_nat[Real](k.suc) * d
+                partial(a, k.suc) <= d * partial(g, k.suc) and
+                    d * partial(g, k.suc) <= partial(a, k.suc) + from_nat[Real](k.suc) * d
+            }
+            p(k.suc)
+        }
+    }
+    forall(k: Nat) { p(k) implies p(k.suc) }
+    p(Nat.0) and forall(k: Nat) { p(k) implies p(k.suc) }
+    alt_induction(p)
+    forall(k: Nat) { p(k) }
+    p(n)
+    lte_refl[Nat](n)
+    partial(a, n) <= d * partial(g, n)
+    d * partial(g, n) <= partial(a, n) + from_nat[Real](n) * d
+}

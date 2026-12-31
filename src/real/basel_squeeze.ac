@@ -1,0 +1,79 @@
+from order import lt_imp_lte
+from real.real_base import Real, add_comm, lte_add_right
+from real.real_ring import real_mul_comm, mul_one_left, mul_one_right, mul_distrib_right
+from real.harmonic import real_recip_antitone_pos
+from real.pi import pi_over_two, cos_nonneg_on_zero_to_pi_over_two
+from real.basel_algebra import basel_cancel_one, basel_square, basel_product_pos
+from real.basel_pair import basel_csc, basel_circle
+from real.basel_trig import basel_trig_closed
+from real.basel_bounds import basel_cancel_inequality
+from real.distribution_common import mul_nonneg_lte, mul_le_mul_nonneg_lte
+
+lemma basel_inverse_bound(a: Real, b: Real) {
+    Real.0 < a and Real.0 < b and a <= b + a * b implies
+        Real.1 / b <= Real.1 / a + Real.1
+} by {
+    a != Real.0
+    b != Real.0
+    basel_cancel_one(a, b)
+    basel_cancel_one(b, a)
+    (a * b) * (Real.1 / b) = a
+    (a * b) * (Real.1 / a) = b
+    mul_distrib_right(a * b, Real.1 / a, Real.1)
+    (a * b) * (Real.1 / a + Real.1) = b + a * b
+    (a * b) * (Real.1 / b) <= (a * b) * (Real.1 / a + Real.1)
+    basel_product_pos(a, b)
+    Real.0 < a * b
+    basel_cancel_inequality(a * b, Real.1 / b, Real.1 / a + Real.1)
+    Real.1 / b <= Real.1 / a + Real.1
+}
+
+/// Squaring x cos x <= sin x and adding x^2 sin^2 x bounds the error by one.
+theorem basel_squeeze(x: Real) {
+    Real.0 < x and x <= pi_over_two implies
+        Real.1 / (x * x) <= basel_csc(x) and
+        basel_csc(x) <= Real.1 / (x * x) + Real.1
+} by {
+    Real.0 < x
+    x <= pi_over_two
+    Real.0 < x and x <= pi_over_two
+    basel_trig_closed(x)
+    Real.0 < x.sin
+    x.sin <= x
+    x * x.cos <= x.sin
+    lt_imp_lte(Real.0, x.sin)
+    lt_imp_lte(Real.0, x)
+    Real.0 <= x.sin
+    Real.0 <= x
+    let a = x * x
+    let b = x.sin * x.sin
+    basel_product_pos(x, x)
+    basel_product_pos(x.sin, x.sin)
+    Real.0 < a
+    Real.0 < b
+    mul_le_mul_nonneg_lte(x.sin, x.sin, x, x)
+    b <= a
+    real_recip_antitone_pos(b, a)
+    Real.1 / a <= Real.1 / b
+
+    cos_nonneg_on_zero_to_pi_over_two(x)
+    Real.0 <= x.cos
+    mul_nonneg_lte(x, x.cos)
+    Real.0 <= x * x.cos
+    mul_le_mul_nonneg_lte(x * x.cos, x * x.cos, x.sin, x.sin)
+    (x * x.cos) * (x * x.cos) <= b
+    basel_square(x, x.cos)
+    a * (x.cos * x.cos) <= b
+    lte_add_right(a * (x.cos * x.cos), b, a * b)
+    a * (x.cos * x.cos) + a * b <= b + a * b
+    basel_circle(x)
+    x.cos * x.cos + b = Real.1
+    mul_distrib_right(a, x.cos * x.cos, b)
+    a * (x.cos * x.cos) + a * b = a
+    a <= b + a * b
+    basel_inverse_bound(a, b)
+    Real.1 / b <= Real.1 / a + Real.1
+    basel_csc(x) = Real.1 / b
+    Real.1 / (x * x) <= basel_csc(x)
+    basel_csc(x) <= Real.1 / (x * x) + Real.1
+}

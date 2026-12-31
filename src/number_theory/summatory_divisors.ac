@@ -761,10 +761,9 @@ theorem tau_divisor_sum_cofactor(n: Nat) {
 //
 //     Phi(n) = sum_{k=1}^{n} phi(k) ~ 3 n^2 / pi^2    as n -> infinity
 //
-// is the summatory form of Euler's totient.  A proof needs real analysis with
-// the constant pi (the limit of the Dirichlet series of zeta(2) = pi^2 / 6 is
-// not formalised in the library), so the asymptotic is recorded here as a
-// comment and only the definition and the first values are formalised.
+// is the summatory form of Euler's totient. Theorem top100_014_basel
+// supplies the value zeta(2) = pi^2 / 6. The remaining asymptotic
+// argument is outlined below after the definition and first values.
 // ---------------------------------------------------------------------------
 
 /// The summatory totient: `Phi(n) = sum_{k=1}^{n} phi(k)`.
@@ -815,5 +814,4 @@ theorem summatory_totient_one_value {
 // Phi(n) = sum_{d <= n} mu(d) * T(floor(n / d)) with the triangular numbers
 // T(m) = m(m+1)/2, then evaluates the leading term; the constant 3 / pi^2
 // comes from zeta(2) = pi^2 / 6 via sum mu(d) / d^2 = 1 / zeta(2).  A
-// formalisation needs real analysis with the constant pi and the convergence
-// theory of the Möbius series, which the library does not provide yet.
+// proof still needs the convergence and evaluation of the Möbius series.

@@ -1,0 +1,119 @@
+// Error bounds for the scaled sum on a uniform grid.
+
+from nat import Nat, from_nat, from_nat_one, lt_imp_lte_suc
+from order import lt_imp_lte
+from real.real_base import Real, lte_trans, lt_lte_trans, lte_add_left, gt_zero_imp_pos, lt_add_pos
+from real.real_ring import real_mul_comm, mul_distrib_right, mul_assoc, mul_one_left
+from real.real_field import div_le_of_mul_le, div_mul_cancel_left, mul_le_mul_pos_right
+from real.integral_exp import from_nat_lte_mono
+from real.basel_algebra import basel_product_pos, basel_square
+
+numerals Real
+numerals Nat
+
+theorem basel_cancel_inequality(t: Real, a: Real, b: Real) {
+    Real.0 < t and t * a <= t * b implies a <= b
+} by {
+    t > Real.0
+    t != Real.0
+    real_mul_comm(t, a)
+    a * t <= t * b
+    div_le_of_mul_le(a, t, t * b)
+    a <= (t * b) / t
+    div_mul_cancel_left(t, b)
+    (t * b) / t = b
+}
+
+lemma basel_scale_error(t: Real, d: Real) {
+    Real.1 <= t and Real.0 < d implies d <= t * d
+} by {
+    d > Real.0
+    mul_le_mul_pos_right(Real.1, t, d)
+    Real.1 * d <= t * d
+    mul_one_left(d)
+}
+
+/// If the scaled grid identity has a positive remainder d and scale t at
+/// least one, the unscaled remainder is at most d.
+theorem basel_grid_bounds(t: Real, w: Real, l: Real, d: Real) {
+    Real.1 <= t and Real.0 < d and t * w = t * l + d implies
+        l <= w and w <= l + d
+} by {
+    Real.0 < Real.1
+    lt_lte_trans(Real.0, Real.1, t)
+    Real.0 < t
+    d > Real.0
+    gt_zero_imp_pos(d)
+    lt_add_pos(t * l, d)
+    t * l < t * w
+    lt_imp_lte(t * l, t * w)
+    t * l <= t * w
+    basel_cancel_inequality(t, l, w)
+    l <= w
+    basel_scale_error(t, d)
+    d <= t * d
+    lte_add_left(d, t * d, t * l)
+    t * w <= t * l + t * d
+    mul_distrib_right(t, l, d)
+    t * w <= t * (l + d)
+    basel_cancel_inequality(t, w, l + d)
+    w <= l + d
+}
+
+/// On a grid ending at p = n h, n errors of size h² total p²/n.
+lemma basel_grid_error(n: Real, h: Real, p: Real) {
+    Real.1 <= n and Real.0 < h and n * h = p implies
+        h * h <= n * (h * h) and n * (h * h) = (p * p) / n
+} by {
+    basel_product_pos(h, h)
+    Real.0 < h * h
+    basel_scale_error(n, h * h)
+    h * h <= n * (h * h)
+    Real.0 < Real.1
+    lt_lte_trans(Real.0, Real.1, n)
+    Real.0 < n
+    n != Real.0
+    basel_square(n, h)
+    p * p = (n * n) * (h * h)
+    mul_assoc(n, n, h * h)
+    p * p = n * (n * (h * h))
+    div_mul_cancel_left(n, n * (h * h))
+    (p * p) / n = n * (h * h)
+}
+
+/// The partial sum s and the target l both lie within p²/k below the same
+/// scaled grid sum w. Their difference is therefore bounded by p²/k.
+theorem basel_bounds(k: Nat, h: Real, p: Real, s: Real, w: Real, l: Real) {
+    Nat.0 < k and Real.0 < h and from_nat[Real](k) * h = p
+    and s <= w and w <= s + from_nat[Real](k) * (h * h)
+    and l <= w and w <= l + h * h implies
+        s <= l + (p * p) / from_nat[Real](k)
+        and l <= s + (p * p) / from_nat[Real](k)
+} by {
+    let n = from_nat[Real](k)
+    lt_imp_lte_suc(Nat.0, k)
+    Nat.1 <= k
+    from_nat_lte_mono(Nat.1, k)
+    from_nat_one[Real]
+    Real.1 <= n
+    Real.0 < h
+    n * h = p
+    Real.1 <= n and Real.0 < h and n * h = p
+    basel_grid_error(n, h, p)
+    h * h <= n * (h * h)
+    n * (h * h) = (p * p) / n
+    lte_add_left(h * h, n * (h * h), l)
+    l + h * h <= l + n * (h * h)
+    lte_trans(s, w, l + h * h)
+    s <= l + h * h
+    lte_trans(s, l + h * h, l + n * (h * h))
+    s <= l + n * (h * h)
+    s <= l + (p * p) / n
+    lte_trans(l, w, s + n * (h * h))
+    l <= s + n * (h * h)
+    l <= s + (p * p) / n
+    n = from_nat[Real](k)
+    s <= l + (p * p) / from_nat[Real](k)
+    l <= s + (p * p) / from_nat[Real](k)
+    s <= l + (p * p) / from_nat[Real](k) and l <= s + (p * p) / from_nat[Real](k)
+}

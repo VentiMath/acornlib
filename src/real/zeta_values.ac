@@ -5,9 +5,9 @@
 // classical statement).  This file proves the crude bound on the partial
 // sums (they are at most two, via comparison with the telescoping series
 // sum 2 / ((n + 1)(n + 2)) = 2) and the convergence of the series, and it
-// records the alternating (Mercator) series for ln 2 together with the
-// classical values zeta(2) = pi^2 / 6 and zeta(4) = pi^4 / 90, which the
-// library does not yet prove.
+// records the alternating (Mercator) series for ln 2. The exact value
+// zeta(2) = pi^2 / 6 follows in real/basel.ac. The value of zeta(4)
+// is recorded below for reference.
 
 from nat import Nat, from_nat, from_nat_add, from_nat_mul, from_nat_one, add_suc_right, add_one_right
 from list import partial, partial_pointwise_eq
@@ -327,34 +327,9 @@ theorem zeta2_converges_to_limit {
 }
 
 // ---------------------------------------------------------------------------
-// The value of zeta(2): the Basel problem.
-//
-// The classical statement is
-//
-//     converges_to(partial(function(n: Nat) {
-//         Real.1 / ((from_nat[Real](n) + Real.1) * (from_nat[Real](n) + Real.1))
-//     }, k), pi * pi / from_nat[Real](Nat.6))
-//
-// i.e. sum_{n=1}^{infinity} 1 / n^2 = pi^2 / 6.  It is recorded (as a
-// comment, unproved) in src/theorems1000/theorem_basel.ac.  A proof needs the
-// Weierstrass sine product or the Fourier series of x^2 on [-pi, pi]; the
-// library's Wallis product (src/real/wallis_product.ac) develops a similar
-// infinite product but the main limit is not yet closed, so the value is
-// stated here for reference and left commented out.
-//
-// theorem basel_zeta_two {
-//     converges_to(
-//         function(k: Nat) {
-//             partial(function(n: Nat) {
-//                 Real.1 / ((from_nat[Real](n) + Real.1) * (from_nat[Real](n) + Real.1))
-//             }, k)
-//         },
-//         pi * pi / from_nat[Real](Nat.6))
-// }
-//
-// What this file does prove is the convergence machinery for the same series:
-// the partial sums above are exactly the Basel partial sums (the term
-// functions agree pointwise), and they are bounded by two and converge.
+// The exact value follows from zeta2_converges_to_limit and the dyadic
+// estimates in real/basel.ac. The next identity relates the two common
+// indexing conventions for the reciprocal squares.
 
 /// The Basel partial sums sum_{n=0}^{k-1} 1 / (n + 1)^2 equal the zeta(2)
 /// partial sums.

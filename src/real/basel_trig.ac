@@ -1,0 +1,120 @@
+from order import lt_imp_lte, lt_imp_ne_symm, lte_trans
+from real.real_field import Real, mul_le_mul_pos_left
+from real.real_base import add_comm, add_zero_left, neg_zero, lte_add_right
+from real.real_ring import real_mul_comm
+from real.trig import sin_zero
+from real.pi import pi_over_two, pi_over_two_pos, sin_continuous
+from real.trig_period import sin_pi_over_two_sub
+from real.integral_trig import sin_le_x_nonneg
+from real.inverse_trig import sin_pos_on_pos_le_pi_over_two, sin_nondecreasing
+from real.derivative_trig import sin_is_derivative_fn
+from real.derivative_basic import has_derivative_at, has_derivative_at_unique
+from real.derivative_continuity import div_mul_cancel_denominator
+from real.calculus_api import is_derivative_fn, is_derivative_fn_at
+from real.mean_value import mean_value_theorem, secant_slope, lte_imp_zero_le_sub, lte_imp_neg_lte_neg
+from real.continuity_base import continuous
+
+/// Cosine is nonincreasing on the first quadrant by reflection of sine.
+theorem cos_nonincreasing_first_quadrant(c: Real, x: Real) {
+    Real.0 <= c and c <= x and x <= pi_over_two implies x.cos <= c.cos
+} by {
+    if Real.0 <= c and c <= x and x <= pi_over_two {
+        pi_over_two_pos
+        lt_imp_lte(Real.0, pi_over_two)
+        lte_imp_neg_lte_neg(Real.0, pi_over_two)
+        neg_zero
+        -pi_over_two <= Real.0
+        lte_imp_zero_le_sub(x, pi_over_two)
+        Real.0 <= pi_over_two - x
+        lte_trans(-pi_over_two, Real.0, pi_over_two - x)
+        -pi_over_two <= pi_over_two - x
+
+        lte_imp_neg_lte_neg(c, x)
+        -x <= -c
+        lte_add_right(-x, -c, pi_over_two)
+        -x + pi_over_two <= -c + pi_over_two
+        add_comm(-x, pi_over_two)
+        add_comm(-c, pi_over_two)
+        -x + pi_over_two = pi_over_two - x
+        -c + pi_over_two = pi_over_two - c
+        pi_over_two - x <= pi_over_two - c
+
+        lte_imp_neg_lte_neg(Real.0, c)
+        -c <= Real.0
+        lte_add_right(-c, Real.0, pi_over_two)
+        add_zero_left(pi_over_two)
+        pi_over_two - c <= pi_over_two
+        sin_nondecreasing(pi_over_two - x, pi_over_two - c)
+        (pi_over_two - x).sin <= (pi_over_two - c).sin
+        sin_pi_over_two_sub(x)
+        sin_pi_over_two_sub(c)
+        x.cos <= c.cos
+    }
+}
+
+/// The slope from the origin to (x, sin x) is the cosine of an intermediate angle.
+theorem sin_mean_value_from_zero(x: Real) {
+    Real.0 < x implies exists(c: Real) {
+        Real.0 < c and c < x and x * c.cos = x.sin
+    }
+} by {
+    if Real.0 < x {
+        sin_continuous
+        sin_is_derivative_fn
+        mean_value_theorem(Real.sin, Real.cos, Real.0, x)
+        let c: Real satisfy {
+            Real.0 < c and c < x and has_derivative_at(Real.sin, c, secant_slope(Real.sin, Real.0, x))
+        }
+        is_derivative_fn_at(Real.sin, Real.cos, c)
+        has_derivative_at(Real.sin, c, c.cos)
+        has_derivative_at_unique(Real.sin, c, c.cos, secant_slope(Real.sin, Real.0, x))
+        c.cos = secant_slope(Real.sin, Real.0, x)
+        secant_slope(Real.sin, Real.0, x) = (x.sin - (Real.0).sin) / (x - Real.0)
+        sin_zero
+        x.sin - (Real.0).sin = x.sin
+        x - Real.0 = x
+        c.cos = x.sin / x
+        lt_imp_ne_symm(Real.0, x)
+        x != Real.0
+        div_mul_cancel_denominator(x.sin, x)
+        (x.sin / x) * x = x.sin
+        c.cos * x = x.sin
+        real_mul_comm(x, c.cos)
+        x * c.cos = c.cos * x
+        x * c.cos = x.sin
+        Real.0 < c and c < x and x * c.cos = x.sin
+        exists(y: Real) { Real.0 < y and y < x and x * y.cos = x.sin }
+    }
+}
+
+/// The first-quadrant bounds for sine used to squeeze the Basel sums.
+theorem basel_trig_closed(x: Real) {
+    Real.0 < x and x <= pi_over_two implies Real.0 < x.sin and x.sin <= x and x * x.cos <= x.sin
+} by {
+    Real.0 < x
+    x <= pi_over_two
+    sin_pos_on_pos_le_pi_over_two(x)
+    Real.0 < x.sin
+    lt_imp_lte(Real.0, x)
+    x >= Real.0
+    sin_le_x_nonneg(x)
+    x.sin <= x
+    sin_mean_value_from_zero(x)
+    let c: Real satisfy {
+        Real.0 < c and c < x and x * c.cos = x.sin
+    }
+    Real.0 < c
+    c < x
+    x * c.cos = x.sin
+    lt_imp_lte(Real.0, c)
+    Real.0 <= c
+    lt_imp_lte(c, x)
+    c <= x
+    Real.0 <= c and c <= x and x <= pi_over_two
+    cos_nonincreasing_first_quadrant(c, x)
+    x.cos <= c.cos
+    mul_le_mul_pos_left(x.cos, c.cos, x)
+    x * x.cos <= x * c.cos
+    x * x.cos <= x.sin
+    Real.0 < x.sin and x.sin <= x and x * x.cos <= x.sin
+}
