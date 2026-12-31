@@ -7,7 +7,7 @@ from data.finite.finite_set_card import fs_card
 from data.finite.finite_family import fs_indexed_union
 from data.finite.inclusion_exclusion import nonempty_subsets, union_intersection_term
 from data.basic.functions import is_bijection_fn, is_injective_fn, is_surjective_fn
-from geometry import Point2, heron_linear_product
+from geometry import Point2, heron_linear_product, concyclic4, point2_distance
 from int import Int
 from data.int.int_digits import int_digit_sum, int_read_digits_acc
 from list import List, map, partial, sum
@@ -563,6 +563,24 @@ theorem top100_091_triangle_inequality_r2(
 ) {
     point2_real_norm(a, an) and point2_real_norm(b, bn) and point2_real_norm(a.add(b), abn)
         implies abn <= an + bn
+}
+
+/// Freek Top 100 #95. In a cyclic quadrilateral, the product of the diagonals
+/// is the sum of the products of opposite sides. The point `e` on both
+/// closed diagonals specifies the cyclic order, including endpoint cases.
+/// See also Lean's `EuclideanGeometry.mul_dist_add_mul_dist_eq_mul_dist_of_cospherical`.
+theorem top100_095_ptolemy(
+    a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real], e: Point2[Real]
+) {
+    concyclic4(a, b, c, d) and a.between(e, c) and b.between(e, d) implies
+    point2_distance(a, c) * point2_distance(b, d) =
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+}
+
+/// Ptolemy's inequality for any four points in the real plane.
+theorem top100_095_ptolemy_inequality(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) {
+    point2_distance(a, c) * point2_distance(b, d) <=
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
 }
 
 /// Freek Top 100 #96: inclusion-exclusion for two finite sets.

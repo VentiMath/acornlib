@@ -1,0 +1,103 @@
+from comm_ring import CommRing
+from ordered_field import OrderedField, squares_are_nonnegative
+from order import lte_antisymm
+from algebra.field.field import field_mul_eq_zero
+from algebra.ring.ring import mul_sub_left
+from geometry.point2 import Point2, point2_zero, point2_zero_x, point2_zero_y, point2_ext
+from geometry.point2_algebra import point2_norm_sq_sub_expansion,
+    point2_norm_sq_smul, point2_dot_smul_left, point2_dot_smul_right
+from geometry.point2_angle import point2_add_nonneg_right, point2_sub_eq_zero_imp_eq
+from geometry.point2_triangle_inequality import point2_length_product_sq
+
+/// A vanishing squared distance identifies the endpoints over any ordered field.
+theorem point2_dist_sq_zero_imp_eq[T: OrderedField](a: Point2[T], b: Point2[T]) {
+    a.dist_sq(b) = T.0 implies a = b
+} by {
+    let u = a.sub(b)
+    u.norm_sq = T.0
+    u.x * u.x + u.y * u.y = T.0
+    squares_are_nonnegative(u.x)
+    squares_are_nonnegative(u.y)
+    point2_add_nonneg_right(u.x * u.x, u.y * u.y)
+    u.x * u.x <= T.0
+    lte_antisymm(u.x * u.x, T.0)
+    u.x * u.x = T.0
+    u.y * u.y = T.0
+    field_mul_eq_zero(u.x, u.x)
+    field_mul_eq_zero(u.y, u.y)
+    u.x = T.0
+    u.y = T.0
+    point2_zero_x[T]
+    point2_zero_y[T]
+    point2_ext(u, point2_zero[T])
+    u = point2_zero[T]
+    point2_sub_eq_zero_imp_eq(a, b)
+}
+
+/// Squared distance under inversion in the unit circle, with denominators cleared.
+/// Both images are scaled by the same factor t |u|² |v|². The resulting
+/// polynomial identity holds even if either point is the origin.
+theorem point2_scaled_inversion_dist_sq[T: CommRing](u: Point2[T], v: Point2[T], t: T) {
+    u.smul(t * v.norm_sq).dist_sq(v.smul(t * u.norm_sq)) =
+        (t * t) * (u.norm_sq * v.norm_sq) * u.dist_sq(v)
+} by {
+    let a = u.norm_sq
+    let b = v.norm_sq
+    let c = u.dot(v)
+    let k = (t * t) * (a * b)
+    let p = u.smul(t * b)
+    let q = v.smul(t * a)
+    (t * b) * a = t * (b * a)
+    (t * b) * a = (t * a) * b
+    (t * b) * (t * a) = t * ((t * b) * a)
+    t * (t * (a * b)) = k
+    (t * b) * (t * a) = k
+    point2_norm_sq_smul(t * b, u)
+    (t * b) * (t * b) * a = (t * b) * (t * a) * b
+    p.norm_sq = k * b
+    point2_norm_sq_smul(t * a, v)
+    (t * a) * (t * a) * b = (t * a) * (t * b) * a
+    q.norm_sq = k * a
+    point2_dot_smul_left(t * b, u, q)
+    point2_dot_smul_right(t * a, u, v)
+    p.dot(q) = (t * b) * ((t * a) * c)
+    p.dot(q) = k * c
+    point2_norm_sq_sub_expansion(p, q)
+    p.dist_sq(q) = k * b + k * a - k * c - k * c
+    k * b + k * a = k * (a + b)
+    mul_sub_left(k, a + b, c)
+    mul_sub_left(k, a + b - c, c)
+    p.dist_sq(q) = k * (a + b - c - c)
+    point2_norm_sq_sub_expansion(u, v)
+    u.dist_sq(v) = a + b - c - c
+}
+
+/// Invert three vectors with a common scale |u|² |v|² |w|².
+/// The squared distance between the first two images is ((xyz)(l z))².
+theorem point2_inversion_side[T: OrderedField](
+    u: Point2[T], v: Point2[T], w: Point2[T], x: T, y: T, z: T, l: T
+) {
+    x * x = u.norm_sq and y * y = v.norm_sq and z * z = w.norm_sq and l * l = u.dist_sq(v)
+    implies u.smul(v.norm_sq * w.norm_sq).dist_sq(v.smul(u.norm_sq * w.norm_sq)) =
+        (x * y * z * (l * z)) * (x * y * z * (l * z))
+} by {
+    let t = w.norm_sq
+    let m = x * y
+    let n = m * z
+    point2_length_product_sq(x, y)
+    m * m = u.norm_sq * v.norm_sq
+    point2_length_product_sq(m, z)
+    n * n = m * m * t
+    point2_length_product_sq(l, z)
+    (l * z) * (l * z) = l * l * t
+    point2_length_product_sq(n, l * z)
+    let k = n * (l * z)
+    k * k = (m * m * t) * (l * l * t)
+    (m * m * t) * (l * l * t) = (m * m * t) * t * (l * l)
+    (m * m * t) * t = (t * t) * (m * m)
+    k * k = (t * t) * (u.norm_sq * v.norm_sq) * u.dist_sq(v)
+    point2_scaled_inversion_dist_sq(u, v, t)
+    t * v.norm_sq = v.norm_sq * t
+    t * u.norm_sq = u.norm_sq * t
+    u.smul(t * v.norm_sq).dist_sq(v.smul(t * u.norm_sq)) = k * k
+}

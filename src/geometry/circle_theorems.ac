@@ -520,8 +520,7 @@ theorem point2_tangent_secant_power[T: OrderedField](
 //             c.sub(a).dot(c.sub(b)) * d.sub(a).cross(d.sub(b))
 //     }
 //
-// With the constancy in hand, Ptolemy's theorem (`ptolemy_cyclic_quadrilateral`
-// in `ptolemy.ac`) follows by the classical similar-triangle argument: the
-// intersection `e` of the diagonals, the two pairs of similar triangles
-// `abe ~ dce` and `bce ~ ade`, and the witness identity
-// `p * q = w * y + x * z` after multiplying the two side ratios.
+// Ptolemy's theorem has an independent proof by inversion in
+// `geometry/ptolemy.ac`. See `ptolemy_cyclic_real` for the equality when
+// the diagonals intersect and `ptolemy_inequality_real` for the bound
+// on the diagonal product for any four points.

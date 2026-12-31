@@ -1,5 +1,5 @@
 {
-  "interface": "337711a4c08ab178dbdec31bd92bf60b3f6c7cbf362d5cc802cd60831959eb22",
+  "interface": "799699f28278c2ced1fe27e61dbef7c777bc68ca8062eb9bc4abc8323ecdb013",
   "implementation": {
     "theorem_001_sqrt2_irrational.ac": "054ce7cd6a2d9fa3826381746ca453e52832fd9a4f7a61b14f94033ca55622a3",
     "theorem_002_fundamental_theorem_of_algebra.ac": "1adaec2f7c399dba3d2ef5a6c9a913e873fab0c6ac24be5ee9dcfbd9c5ff8eed",
@@ -36,6 +36,7 @@
     "theorem_089_factor_and_remainder.ac": "4cf44fa92ca04fd00b5abf5da8b35e8e887671fd5eaaaeb5139f552b1d3f616f",
     "theorem_091_triangle_inequality.ac": "c2b57c887ac9974a825e15ee223c4bfa567a9c44de0912c7abbd6c8645b24ed9",
     "theorem_094_law_of_cosines.ac": "38df90a45f61f9ebeedc06568b055f8a2c48ba42f213239ead0fb0dc844224c4",
+    "theorem_095_ptolemy.ac": "a134c704259cfda8683e81e7307f87dd930a369897a72194328d191854063efa",
     "theorem_096_inclusion_exclusion.ac": "04a9972ffad8ebe09c9b8792b4cd8eeffaf83e849cb18b71fc588a10bf678d98"
   },
   "dependencies": {
@@ -115,7 +116,7 @@
     "data.list.list_unique_cons": "dd68f591a9958b783e632d49075ab3d81ef070fd8e5e0cc464474ad81a29a46a",
     "finite_group": "6f68b6846bac16827a101ba7508de121a9e3693a73c0ec4f7c90d0bc09fa426e",
     "finite_set": "b6979734b07c0c56981aeae955467c95d07dfd5d827e69d74712bddb543445c1",
-    "geometry": "ca9191a8b6689efc4c4a72fe188aedb2a6812ac59d998362d033ff9c82d467f1",
+    "geometry": "6cfdfd48e8682669633b3a0161963525307ed1c6de82cae304680deb4c13d4e7",
     "int": "d6df34ba7d21b6770afea0d40681e9a8b4fb7a6a3d45c3bf5d66d18873a8dbe0",
     "lattice": "b5e5c81de8d85625015efb139acd5182a9f0ff7fe4bcad81b5c8c17dd70f4ba5",
     "list": "d57afa7cf95680e26cee2a39fc183d9f26a43d006aa0a4c7166e160358be4001",

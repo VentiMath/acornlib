@@ -1,7 +1,7 @@
 from algebra.add_comm_group import AddCommGroup, sub_eq_zero_imp_eq, sub_add_cancel
 from algebra.add_group import right_cancel, inverse_left
-from algebra.add_ordered_group import negative_of_nonnegative, add_lt_add_right, lt_trans
-from algebra.field.field import field_mul_eq_zero
+from algebra.add_ordered_group import negative_of_nonnegative, add_lt_add_right, lt_trans, add_inequality
+from algebra.field.field import field_mul_eq_zero, mul_not_zero
 from comm_ring import CommRing
 from order import lte_antisymm
 from ordered_field import OrderedField, zero_is_smaller_than_one
@@ -11,11 +11,21 @@ from geometry.point2_algebra import point2_sub_add_sub, point2_sub_eq_add_neg,
     point2_dot_neg_right, point2_pythagoras_points_from_ab,
     point2_norm_sq_neg, point2_sub_reverse_neg, point2_dist_sq_comm,
     point2_norm_sq_sub_expansion, point2_norm_sq_add_expansion,
-    point2_norm_sq_smul, point2_dist_sq_eq_norm_sq_sub, point2_sub_zero_right
+    point2_norm_sq_smul, point2_dist_sq_eq_norm_sq_sub, point2_sub_zero_right,
+    point2_norm_sq_nonneg
 from geometry.point2_affine import point2_add_sub_left_cancel,
-    point2_sub_translate, point2_translate_translate, point2_smul_one_left
+    point2_sub_translate, point2_translate_translate, point2_smul_one_left,
+    point2_sub_param_line_start
 from geometry.point2_concyclic import concyclic4, concyclic4_of_equal_distances
 from geometry.point2_heron import point2_ring_difference_of_squares
+from real import Real, mul_nonneg
+from geometry.point2_angle import point2_norm, point2_norm_spec
+from geometry.point2_segment import point2_between_iff_on_segment
+from geometry.point2_inversion import point2_dist_sq_zero_imp_eq, point2_inversion_side
+from geometry.point2_inversion_order import point2_inversion_order, point2_positive_weights,
+    point2_cyclic_weights, point2_chord_weights
+from geometry.point2_inverted_triangle import point2_relative_distance, point2_scaled_triangle_le,
+    point2_scaled_triangle_eq, aligned_images
 
 /// Nonnegative elements with equal squares are equal.
 ///
@@ -585,39 +595,380 @@ theorem point2_rectangle_concyclic[T: OrderedField](
     }
 }
 
-// Ptolemy's theorem: for a cyclic quadrilateral `a`, `b`, `c`, `d` (in order),
-// the product of the diagonals equals the sum of the products of the opposite
-// sides: `AC * BD = AB * CD + BC * AD`.
-//
-// The library has no distance function, only squared distances, so the lengths
-// are introduced as nonnegative witnesses, as in Heron's theorem
-// (`point2_heron_triangle_squared`): `w^2 = |b - a|^2`, `x^2 = |c - b|^2`,
-// `y^2 = |d - c|^2`, `z^2 = |a - d|^2` for the sides and `p^2 = |c - a|^2`,
-// `q^2 = |d - b|^2` for the diagonals, with the conclusion `p * q = w * y + x * z`.
-// The cyclicity hypothesis is the library's `concyclic4` predicate: the four
-// points lie on a common circle.  Unlike Heron's product, the identity is not
-// invariant under changing the sign of a single witness, so the witnesses are
-// required to be nonnegative; without that the statement is false.
-//
-// The classical proof splits the diagonal `ac` at the point where the inscribed
-// angles subtending the pieces are equal, producing two pairs of similar
-// triangles (`abe ~ dce` and `bce ~ ade`) whose side ratios multiply to the
-// identity.  This needs the equality of inscribed angles subtending a chord,
-// which the library does not yet have, so the proof is left for future angle
-// machinery; see also `theorems1000.theorem_ptolemy` for the same statement in
-// the r2 (Pair[Real, Real]) form.  The rectangle special case above is proved:
-// in a rectangle the identity reduces to the Pythagorean theorem, and
-// `ptolemy_rectangle` derives the full witness form `p * q = w * y + x * z`
-// from the rectangle hypotheses alone.
-//
-// theorem ptolemy_cyclic_quadrilateral[T: OrderedField](
-//     a: Point2[T], b: Point2[T], c: Point2[T], d: Point2[T],
-//     w: T, x: T, y: T, z: T, p: T, q: T
-// ) {
-//     concyclic4(a, b, c, d) and
-//     w * w = a.dist_sq(b) and x * x = b.dist_sq(c) and
-//     y * y = c.dist_sq(d) and z * z = d.dist_sq(a) and
-//     p * p = a.dist_sq(c) and q * q = b.dist_sq(d) and
-//     w >= T.0 and x >= T.0 and y >= T.0 and z >= T.0 and p >= T.0 and q >= T.0
-//     implies p * q = w * y + x * z
-// }
+/// When B and D differ from A, a chord BD of the circle cannot contain A.
+theorem ptolemy_diagonal_nonzero[T: OrderedField](
+    a: Point2[T], b: Point2[T], c: Point2[T], d: Point2[T], e: Point2[T]
+) {
+    concyclic4(a, b, c, d) and a.between(e, c) and b.between(e, d) and
+    b.sub(a).norm_sq != T.0 and d.sub(a).norm_sq != T.0 implies c.sub(a).norm_sq != T.0
+} by {
+    concyclic4(a, b, c, d)
+    point2_between_iff_on_segment(a, e, c)
+    point2_between_iff_on_segment(b, e, d)
+    a.on_segment(c, e)
+    b.on_segment(d, e)
+    let t: T satisfy { T.0 <= t and t <= T.1 and e = a.param_line(c, t) }
+    let k: T satisfy { T.0 <= k and k <= T.1 and e = b.param_line(d, k) }
+    let j = T.1 - k
+    point2_chord_weights(a, b, d, k)
+    point2_sub_param_line_start(a, c, t)
+    b.sub(a).smul(j).add(d.sub(a).smul(k)) = e.sub(a)
+    e.sub(a) = c.sub(a).smul(t)
+    b.sub(a).smul(j).add(d.sub(a).smul(k)) = c.sub(a).smul(t)
+    point2_cyclic_weights(a, b, c, d, j, k, t)
+    let x = b.sub(a).norm_sq
+    let y = d.sub(a).norm_sq
+    j * x + k * y = t * c.sub(a).norm_sq
+    point2_norm_sq_nonneg(b.sub(a))
+    point2_norm_sq_nonneg(d.sub(a))
+    x >= T.0
+    y >= T.0
+    x != T.0
+    y != T.0
+    point2_positive_weights(x, y, k)
+    j * x + k * y != T.0
+    t * c.sub(a).norm_sq != T.0
+    if c.sub(a).norm_sq = T.0 {
+        t * c.sub(a).norm_sq = T.0
+        false
+    }
+}
+
+/// Euclidean distance in the real plane.
+define point2_distance(a: Point2[Real], b: Point2[Real]) -> Real {
+    point2_norm(a.sub(b))
+}
+
+/// The distance is a nonnegative length witness for the squared distance.
+theorem point2_distance_spec(a: Point2[Real], b: Point2[Real]) {
+    point2_distance(a, b) >= Real.0 and point2_distance(a, b) * point2_distance(a, b) = a.dist_sq(b)
+} by {
+    point2_norm_spec(a.sub(b))
+}
+
+/// Reversing a segment preserves its nonnegative length.
+theorem point2_distance_comm(a: Point2[Real], b: Point2[Real]) {
+    point2_distance(a, b) = point2_distance(b, a)
+} by {
+    point2_distance_spec(a, b)
+    point2_distance_spec(b, a)
+    point2_dist_sq_comm(a, b)
+    Real.0 <= point2_distance(a, b)
+    Real.0 <= point2_distance(b, a)
+    point2_distance(a, b) * point2_distance(a, b) = a.dist_sq(b)
+    point2_distance(b, a) * point2_distance(b, a) = b.dist_sq(a)
+    ptolemy_nonneg_sq_eq(point2_distance(a, b), point2_distance(b, a))
+}
+
+/// A side of zero length identifies its endpoints.
+theorem point2_distance_zero(a: Point2[Real], b: Point2[Real]) {
+    point2_distance(a, b) = Real.0 implies a = b
+} by {
+    point2_distance_spec(a, b)
+    point2_distance(a, b) * point2_distance(a, b) = a.dist_sq(b)
+    Real.0 * Real.0 = Real.0
+    a.dist_sq(b) = Real.0
+    point2_dist_sq_zero_imp_eq(a, b)
+}
+
+/// Express a length based at A in coordinates centered at A.
+theorem point2_radius_sq(a: Point2[Real], b: Point2[Real]) {
+    point2_distance(a, b) * point2_distance(a, b) = b.sub(a).norm_sq
+} by {
+    point2_dist_sq_comm(a, b)
+    point2_distance_spec(a, b)
+}
+
+/// The image of B under inversion at A, rescaled by AB² AC² AD².
+/// This polynomial formula also makes sense at coincidences.
+define point2_image(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) -> Point2[Real] {
+    b.sub(a).smul(c.sub(a).norm_sq * d.sub(a).norm_sq)
+}
+
+/// Exchanging the two auxiliary points does not change the common scale.
+theorem point2_image_swap(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) {
+    point2_image(a, b, c, d) = point2_image(a, b, d, c)
+} by {
+    c.sub(a).norm_sq * d.sub(a).norm_sq = d.sub(a).norm_sq * c.sub(a).norm_sq
+}
+
+/// The side B′C′ has length (AB · AC · AD)(BC · AD).
+theorem point2_image_side(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) {
+    point2_image(a, b, c, d).dist_sq(point2_image(a, c, b, d)) =
+        (point2_distance(a, b) * point2_distance(a, c) * point2_distance(a, d) *
+            (point2_distance(b, c) * point2_distance(a, d))) *
+        (point2_distance(a, b) * point2_distance(a, c) * point2_distance(a, d) *
+            (point2_distance(b, c) * point2_distance(a, d)))
+} by {
+    point2_radius_sq(a, b)
+    point2_radius_sq(a, c)
+    point2_radius_sq(a, d)
+    point2_distance_spec(b, c)
+    point2_relative_distance(a, b, c)
+    point2_distance(b, c) * point2_distance(b, c) = b.sub(a).dist_sq(c.sub(a))
+    let u = b.sub(a)
+    let v = c.sub(a)
+    let h = d.sub(a)
+    let k = point2_distance(a, b) * point2_distance(a, c) * point2_distance(a, d)
+    let x = point2_distance(b, c) * point2_distance(a, d)
+    point2_image(a, b, c, d) = u.smul(v.norm_sq * h.norm_sq)
+    point2_image(a, c, b, d) = v.smul(u.norm_sq * h.norm_sq)
+    let w = point2_distance(a, b)
+    let p = point2_distance(a, c)
+    let z = point2_distance(a, d)
+    let l = point2_distance(b, c)
+    w * w = u.norm_sq
+    p * p = v.norm_sq
+    z * z = h.norm_sq
+    l * l = u.dist_sq(v)
+    point2_inversion_side(u, v, h, w, p, z, l)
+    u.smul(v.norm_sq * h.norm_sq).dist_sq(v.smul(u.norm_sq * h.norm_sq)) =
+        (w * p * z * (l * z)) * (w * p * z * (l * z))
+    u.smul(v.norm_sq * h.norm_sq).dist_sq(v.smul(u.norm_sq * h.norm_sq)) = k * x * (k * x)
+    point2_image(a, b, c, d).dist_sq(point2_image(a, c, b, d)) = k * x * (k * x)
+}
+
+/// Invert at A. Each side of B′C′D′ is a product of opposite lengths
+/// of ABCD, multiplied by the same positive factor k = AB · AC · AD.
+theorem ptolemy_by_inversion(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) {
+    point2_distance(a, b) != Real.0 and point2_distance(a, c) != Real.0 and
+    point2_distance(a, d) != Real.0 implies
+    point2_distance(a, c) * point2_distance(b, d) <=
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a) and
+    (aligned_images(point2_image(a, b, c, d), point2_image(a, c, b, d), point2_image(a, d, b, c))
+        implies point2_distance(a, c) * point2_distance(b, d) =
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a))
+} by {
+    let w = point2_distance(a, b)
+    let x = point2_distance(b, c)
+    let y = point2_distance(c, d)
+    let z = point2_distance(a, d)
+    let p = point2_distance(a, c)
+    let q = point2_distance(b, d)
+    let k = w * p * z
+    let f = point2_image(a, b, c, d)
+    let g = point2_image(a, c, b, d)
+    let h = point2_image(a, d, b, c)
+    point2_image_side(a, b, c, d)
+    f.dist_sq(g) = (k * (x * z)) * (k * (x * z))
+    point2_image_side(a, c, d, b)
+    point2_image_swap(a, c, d, b)
+    point2_image_swap(a, d, c, b)
+    p * z * w = p * (z * w)
+    p * (w * z) = p * w * z
+    p * z * w = k
+    y * w = w * y
+    g.dist_sq(h) = (k * (w * y)) * (k * (w * y))
+    point2_image_side(a, b, d, c)
+    point2_image_swap(a, b, d, c)
+    w * z * p = w * (z * p)
+    w * z * p = k
+    q * p = p * q
+    f.dist_sq(h) = (k * (p * q)) * (k * (p * q))
+    point2_distance_spec(a, b)
+    point2_distance_spec(b, c)
+    point2_distance_spec(c, d)
+    point2_distance_spec(a, d)
+    point2_distance_spec(a, c)
+    point2_distance_spec(b, d)
+    w >= Real.0
+    x >= Real.0
+    y >= Real.0
+    z >= Real.0
+    p >= Real.0
+    q >= Real.0
+    mul_nonneg(w, p)
+    w * p >= Real.0
+    mul_nonneg(w * p, z)
+    k >= Real.0
+    mul_nonneg(w, y)
+    mul_nonneg(x, z)
+    mul_nonneg(p, q)
+    w * y >= Real.0
+    x * z >= Real.0
+    p * q >= Real.0
+    w != Real.0
+    p != Real.0
+    z != Real.0
+    mul_not_zero(w, p)
+    w * p != Real.0
+    mul_not_zero(w * p, z)
+    k != Real.0
+    point2_scaled_triangle_le(f, g, h, x * z, w * y, p * q, k)
+    p * q <= w * y + x * z
+    point2_distance_comm(a, d)
+    z = point2_distance(d, a)
+    if aligned_images(f, g, h) {
+        point2_scaled_triangle_eq(f, g, h, x * z, w * y, p * q, k)
+        p * q = w * y + x * z
+    }
+    aligned_images(f, g, h) implies p * q = w * y + x * z
+    p * q <= w * y + x * z and (aligned_images(f, g, h) implies p * q = w * y + x * z)
+}
+
+/// When the middle image lies on the segment between the other two,
+/// the triangle equality gives the product identity.
+theorem ptolemy_images_eq(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) {
+    point2_distance(a, b) != Real.0 and point2_distance(a, c) != Real.0 and
+    point2_distance(a, d) != Real.0 and
+    aligned_images(point2_image(a, b, c, d), point2_image(a, c, b, d), point2_image(a, d, b, c)) implies
+    point2_distance(a, c) * point2_distance(b, d) =
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+} by {
+    point2_distance(a, b) != Real.0
+    point2_distance(a, c) != Real.0
+    point2_distance(a, d) != Real.0
+    aligned_images(point2_image(a, b, c, d), point2_image(a, c, b, d), point2_image(a, d, b, c))
+    ptolemy_by_inversion(a, b, c, d)
+}
+
+/// Equality is immediate if either adjacent vertex coincides with A.
+theorem ptolemy_endpoint(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) {
+    (point2_distance(a, b) = Real.0 or point2_distance(a, d) = Real.0) implies
+    point2_distance(a, c) * point2_distance(b, d) =
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+} by {
+    let w = point2_distance(a, b)
+    let x = point2_distance(b, c)
+    let y = point2_distance(c, d)
+    let z = point2_distance(d, a)
+    let p = point2_distance(a, c)
+    let q = point2_distance(b, d)
+    point2_distance_comm(a, d)
+    if w = Real.0 {
+        point2_distance_zero(a, b)
+        a = b
+        p = x
+        q = z
+        w * y = Real.0
+        p * q = w * y + x * z
+    } else {
+        point2_distance(a, d) = Real.0
+        z = Real.0
+        point2_distance_zero(a, d)
+        a = d
+        point2_distance_comm(a, b)
+        point2_distance_comm(a, c)
+        p = y
+        q = w
+        p * q = w * y
+        x * z = Real.0
+        p * q = w * y + x * z
+    }
+}
+
+/// Ptolemy's inequality holds for any four points, including repetitions.
+theorem ptolemy_inequality_real(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) {
+    point2_distance(a, c) * point2_distance(b, d) <=
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+} by {
+    let w = point2_distance(a, b)
+    let x = point2_distance(b, c)
+    let y = point2_distance(c, d)
+    let z = point2_distance(d, a)
+    let p = point2_distance(a, c)
+    let q = point2_distance(b, d)
+    if point2_distance(a, b) = Real.0 or point2_distance(a, d) = Real.0 {
+        ptolemy_endpoint(a, b, c, d)
+        point2_distance(a, c) * point2_distance(b, d) =
+            point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+        p * q = w * y + x * z
+        p * q <= w * y + x * z
+    } else {
+        point2_distance(a, b) != Real.0
+        point2_distance(a, d) != Real.0
+        if p = Real.0 {
+            p * q = Real.0
+            point2_distance_spec(a, b)
+            point2_distance_spec(b, c)
+            point2_distance_spec(c, d)
+            point2_distance_spec(d, a)
+            w >= Real.0
+            x >= Real.0
+            y >= Real.0
+            z >= Real.0
+            mul_nonneg(w, y)
+            mul_nonneg(x, z)
+            w * y >= Real.0
+            x * z >= Real.0
+            Real.0 <= w * y
+            Real.0 <= x * z
+            add_inequality(Real.0, w * y, Real.0, x * z)
+            Real.0 <= w * y + x * z
+            p * q <= w * y + x * z
+        } else {
+            point2_distance(a, c) != Real.0
+            ptolemy_by_inversion(a, b, c, d)
+            p * q <= w * y + x * z
+        }
+    }
+}
+
+/// Ptolemy's equality holds on a circle when AC and BD meet as closed segments.
+/// The common point E specifies which product is the sum of the other two.
+theorem ptolemy_cyclic_real(
+    a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real], e: Point2[Real]
+) {
+    concyclic4(a, b, c, d) and a.between(e, c) and b.between(e, d) implies
+    point2_distance(a, c) * point2_distance(b, d) =
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+} by {
+    let w = point2_distance(a, b)
+    let x = point2_distance(b, c)
+    let y = point2_distance(c, d)
+    let z = point2_distance(d, a)
+    let p = point2_distance(a, c)
+    let q = point2_distance(b, d)
+    if point2_distance(a, b) = Real.0 or point2_distance(a, d) = Real.0 {
+        ptolemy_endpoint(a, b, c, d)
+        point2_distance(a, c) * point2_distance(b, d) =
+            point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+        p * q = w * y + x * z
+    } else {
+        let u = b.sub(a)
+        let v = c.sub(a)
+        let h = d.sub(a)
+        let f = point2_image(a, b, c, d)
+        let g = point2_image(a, c, b, d)
+        let i = point2_image(a, d, b, c)
+        point2_distance(a, b) != Real.0
+        point2_distance(a, d) != Real.0
+        point2_distance_comm(a, d)
+        w != Real.0
+        z != Real.0
+        mul_not_zero(w, w)
+        mul_not_zero(z, z)
+        point2_radius_sq(a, b)
+        point2_radius_sq(a, d)
+        w * w = u.norm_sq
+        z * z = h.norm_sq
+        u.norm_sq != Real.0
+        h.norm_sq != Real.0
+        concyclic4(a, b, c, d)
+        a.between(e, c)
+        b.between(e, d)
+        b.sub(a).norm_sq != Real.0
+        d.sub(a).norm_sq != Real.0
+        ptolemy_diagonal_nonzero(a, b, c, d, e)
+        c.sub(a).norm_sq != Real.0
+        v.norm_sq != Real.0
+        point2_radius_sq(a, c)
+        p * p = v.norm_sq
+        if p = Real.0 {
+            p * p = Real.0
+            false
+        }
+        point2_distance(a, c) != Real.0
+        f = u.smul(v.norm_sq * h.norm_sq)
+        g = v.smul(u.norm_sq * h.norm_sq)
+        i = h.smul(u.norm_sq * v.norm_sq)
+        point2_inversion_order(a, b, c, d, e, u, v, h, f, g, i)
+        exists(r: Real, s: Real) {
+            r >= Real.0 and s >= Real.0 and r + s != Real.0 and g.sub(f).smul(r) = i.sub(g).smul(s)
+        }
+        aligned_images(f, g, i)
+        aligned_images(point2_image(a, b, c, d), point2_image(a, c, b, d), point2_image(a, d, b, c))
+        ptolemy_images_eq(a, b, c, d)
+        p * q = w * y + x * z
+    }
+}

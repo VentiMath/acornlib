@@ -86,9 +86,38 @@ attributes Point2[T: OrderedField] {
         p.dist_sq(self) = radius_sq
     }
 
+    /// True when `p` lies on the closed segment from `self` to `b`.
+    define on_segment(self, b: Point2[T], p: Point2[T]) -> Bool {
+        exists(t: T) {
+            T.0 <= t and t <= T.1 and p = self.param_line(b, t)
+        }
+    }
+
+    /// True when `p` lies between `self` and `b`, inclusive.
+    define between(self, p: Point2[T], b: Point2[T]) -> Bool {
+        self.on_segment(b, p)
+    }
+
     /// The signed doubled area of an oriented triangle.
     define triangle_area2(self, b: Point2[T], c: Point2[T]) -> T {
         self.orientation(b, c)
+    }
+}
+
+/// The four points lie on the circle with the given center and squared radius.
+define four_on_circle[T: OrderedField](
+    center: Point2[T], radius_sq: T, a: Point2[T], b: Point2[T], c: Point2[T], d: Point2[T]
+) -> Bool {
+    center.on_circle(radius_sq, a) and center.on_circle(radius_sq, b)
+        and center.on_circle(radius_sq, c) and center.on_circle(radius_sq, d)
+}
+
+/// Four points lie on a common circle, possibly of radius zero.
+define concyclic4[T: OrderedField](
+    a: Point2[T], b: Point2[T], c: Point2[T], d: Point2[T]
+) -> Bool {
+    exists(center: Point2[T], radius_sq: T) {
+        four_on_circle(center, radius_sq, a, b, c, d)
     }
 }
 
@@ -280,4 +309,29 @@ theorem point2_law_of_sines(a: Point2[Real], b: Point2[Real], c: Point2[Real]) {
     b != a and c != a and c != b and b.sub(a).cross(c.sub(a)) != Real.0 implies
     point2_norm(c.sub(b)) / sin_angle(b.sub(a), c.sub(a)) =
     point2_norm(c.sub(a)) / sin_angle(a.sub(b), c.sub(b))
+}
+
+/// Euclidean distance in the real plane.
+define point2_distance(a: Point2[Real], b: Point2[Real]) -> Real {
+    point2_norm(a.sub(b))
+}
+
+/// The distance is a nonnegative length witness for the squared distance.
+theorem point2_distance_spec(a: Point2[Real], b: Point2[Real]) {
+    point2_distance(a, b) >= Real.0 and point2_distance(a, b) * point2_distance(a, b) = a.dist_sq(b)
+}
+
+/// Ptolemy's inequality holds for any four points, including repetitions.
+theorem ptolemy_inequality_real(a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real]) {
+    point2_distance(a, c) * point2_distance(b, d) <=
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
+}
+
+/// Ptolemy's equality holds on a circle when AC and BD meet as closed segments.
+theorem ptolemy_cyclic_real(
+    a: Point2[Real], b: Point2[Real], c: Point2[Real], d: Point2[Real], e: Point2[Real]
+) {
+    concyclic4(a, b, c, d) and a.between(e, c) and b.between(e, d) implies
+    point2_distance(a, c) * point2_distance(b, d) =
+        point2_distance(a, b) * point2_distance(c, d) + point2_distance(b, c) * point2_distance(d, a)
 }

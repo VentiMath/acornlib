@@ -1,0 +1,99 @@
+from ordered_field import OrderedField, inverse_of_nonnegative_is_nonnegative,
+    mul_left_scalar_map, mul_left_scalar_map_reflects_le_of_positive
+from order import lt_of_le_of_ne_symm
+from algebra.field.field_deep import field_mul_cancel_left
+from geometry.point2 import Point2
+from geometry.point2_algebra import point2_dist_sq_comm, point2_sub_through
+from geometry.point2_heron import point2_sub_same_base
+from geometry.point2_triangle_inequality import point2_triangle_le, point2_triangle_eq
+
+/// The second image lies between the other two, including coincident endpoints.
+define aligned_images[T: OrderedField](b: Point2[T], c: Point2[T], d: Point2[T]) -> Bool {
+    exists(r: T, s: T) {
+        r >= T.0 and s >= T.0 and r + s != T.0 and c.sub(b).smul(r) = d.sub(c).smul(s)
+    }
+}
+
+/// The three sides after inversion have a common positive scale.
+/// Cancel it in the triangle inequality.
+theorem point2_scaled_triangle_le[T: OrderedField](
+    b: Point2[T], c: Point2[T], d: Point2[T], x: T, y: T, z: T, k: T
+) {
+    x >= T.0 and y >= T.0 and z >= T.0 and k >= T.0 and k != T.0 and
+    b.dist_sq(c) = (k * x) * (k * x) and
+    c.dist_sq(d) = (k * y) * (k * y) and
+    b.dist_sq(d) = (k * z) * (k * z) implies
+    z <= y + x
+} by {
+    let u = c.sub(b)
+    let v = d.sub(c)
+    point2_sub_through(b, c, d)
+    point2_dist_sq_comm(b, c)
+    point2_dist_sq_comm(c, d)
+    point2_dist_sq_comm(b, d)
+    (k * x) * (k * x) = u.norm_sq
+    (k * y) * (k * y) = v.norm_sq
+    (k * z) * (k * z) = u.add(v).norm_sq
+    T.0 <= k
+    T.0 <= x
+    T.0 <= y
+    T.0 <= z
+    k * x >= T.0
+    k * y >= T.0
+    k * z >= T.0
+    point2_triangle_le(u, v, k * x, k * y, k * z)
+    k * z <= k * x + k * y
+    k * (y + x) = k * x + k * y
+    k * z <= k * (y + x)
+    lt_of_le_of_ne_symm(T.0, k)
+    T.0 < k
+    inverse_of_nonnegative_is_nonnegative(k)
+    T.0 <= k.inverse
+    mul_left_scalar_map(k, z) <= mul_left_scalar_map(k, y + x)
+    mul_left_scalar_map_reflects_le_of_positive(k, z, y + x)
+    z <= y + x
+}
+
+/// A nonzero scale cancels in the equality case as well.
+theorem point2_scaled_triangle_eq[T: OrderedField](
+    b: Point2[T], c: Point2[T], d: Point2[T], x: T, y: T, z: T, k: T
+) {
+    x >= T.0 and y >= T.0 and z >= T.0 and k >= T.0 and k != T.0 and
+    b.dist_sq(c) = (k * x) * (k * x) and
+    c.dist_sq(d) = (k * y) * (k * y) and
+    b.dist_sq(d) = (k * z) * (k * z) and
+    aligned_images(b, c, d) implies z = y + x
+} by {
+    let u = c.sub(b)
+    let v = d.sub(c)
+    point2_sub_through(b, c, d)
+    point2_dist_sq_comm(b, c)
+    point2_dist_sq_comm(c, d)
+    point2_dist_sq_comm(b, d)
+    (k * x) * (k * x) = u.norm_sq
+    (k * y) * (k * y) = v.norm_sq
+    (k * z) * (k * z) = u.add(v).norm_sq
+    T.0 <= k
+    T.0 <= x
+    T.0 <= y
+    T.0 <= z
+    k * x >= T.0
+    k * y >= T.0
+    k * z >= T.0
+    k * (y + x) = k * x + k * y
+    let (r: T, s: T) satisfy {
+        r >= T.0 and s >= T.0 and r + s != T.0 and c.sub(b).smul(r) = d.sub(c).smul(s)
+    }
+    point2_triangle_eq(u, v, k * x, k * y, k * z, r, s)
+    k * z = k * x + k * y
+    k * z = k * (y + x)
+    field_mul_cancel_left(k, z, y + x)
+    z = y + x
+}
+
+/// Translation to the inversion center preserves all pairwise squared distances.
+theorem point2_relative_distance[T: OrderedField](a: Point2[T], b: Point2[T], c: Point2[T]) {
+    b.sub(a).dist_sq(c.sub(a)) = b.dist_sq(c)
+} by {
+    point2_sub_same_base(a, c, b)
+}
