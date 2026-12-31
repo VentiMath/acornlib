@@ -1,0 +1,190 @@
+/// Bernoulli numbers and sums of powers.
+from nat import Nat
+from rat import Rat
+from list import List, partial
+from combinatorics import binom
+from algebra.ring.ring import alternating_sign
+from data.nat.nat_range_sum import range_sum, shift_fn
+
+numerals Nat
+numerals Rat
+
+// bernoulli.ac
+
+/// The k-th summand in the recurrence for the Bernoulli number B_{m+1},
+/// computed from the option holding the k-th previously computed value.
+/// A missing entry contributes zero.
+define bernoulli_summand_of_option(m: Nat, k: Nat, entry: Option[Rat]) -> Rat {
+    match entry {
+        Option.none {
+            Rat.0
+        }
+        Option.some(b) {
+            Rat.from_nat(m.suc.suc.binom(k)) * b
+        }
+    }
+}
+
+/// The k-th summand in the recurrence for the Bernoulli number B_{m+1}:
+/// binom(m+2, k) times the k-th previously computed Bernoulli number.
+/// The previously computed values are read from a list, and any index outside
+/// the list contributes zero.
+define bernoulli_summand(m: Nat, prev: List[Rat], k: Nat) -> Rat {
+    bernoulli_summand_of_option(m, k, prev.get_idx(k))
+}
+
+/// The Bernoulli number B_{m+1} computed from the list [B_0, ..., B_m] of
+/// previously computed values, using the recurrence
+/// B_{m+1} = -1/(m+2) * sum_{k=0}^{m} binom(m+2, k) B_k.
+define bernoulli_next(m: Nat, prev: List[Rat]) -> Rat {
+    -Rat.1 / Rat.from_nat(m.suc.suc) * partial(bernoulli_summand(m, prev), m.suc)
+}
+
+/// The list [B_0, ..., B_n] of the first n + 1 Bernoulli numbers.
+define bernoulli_values(n: Nat) -> List[Rat] {
+    match n {
+        Nat.zero {
+            List.singleton(Rat.1)
+        }
+        Nat.suc(m) {
+            let prev = bernoulli_values(m)
+            prev + List.singleton(bernoulli_next(m, prev))
+        }
+    }
+}
+
+/// The n-th Bernoulli number, defined by B_0 = 1 and the recurrence
+/// sum_{k=0}^{n} binom(n+1, k) B_k = 0 for n >= 1.
+define bernoulli(n: Nat) -> Rat {
+    match n {
+        Nat.zero {
+            Rat.1
+        }
+        Nat.suc(m) {
+            bernoulli_next(m, bernoulli_values(m))
+        }
+    }
+}
+
+/// The k-th term in the Bernoulli recurrence at index n:
+/// binom(n+1, k) * B_k.
+define bernoulli_recurrence_term(n: Nat, k: Nat) -> Rat {
+    Rat.from_nat(n.suc.binom(k)) * bernoulli(k)
+}
+
+/// The zeroth Bernoulli number is one.
+theorem bernoulli_zero {
+    bernoulli(Nat.0) = Rat.1
+}
+
+/// The first Bernoulli number is minus one half.
+theorem bernoulli_one {
+    bernoulli(Nat.1) = -Rat.1 / Rat.2
+}
+
+/// The defining recurrence for the Bernoulli numbers: for n >= 1,
+/// sum_{k=0}^{n} binom(n+1, k) B_k = 0.
+theorem bernoulli_recurrence(m: Nat) {
+    partial(bernoulli_recurrence_term(m.suc), m.suc.suc) = Rat.0
+}
+
+// sum_of_powers.ac
+
+/// The p-th power of k embedded into the rationals: the k-th summand of the
+/// sum of the first n p-th powers.
+define power_summand(p: Nat, k: Nat) -> Rat {
+    Rat.from_nat(k.pow(p))
+}
+
+/// The sum of the p-th powers from 0 through n. The initial term
+/// vanishes for p >= 1, while at p = 0 the total is n + 1.
+define power_sum(p: Nat, n: Nat) -> Rat {
+    range_sum(power_summand(p), n.suc)
+}
+
+/// The closed form n(n+1)/2 of the sum of the first powers.
+define closed_first(n: Nat) -> Rat {
+    Rat.from_nat(n) * (Rat.from_nat(n) + Rat.1) / Rat.2
+}
+
+/// The closed form n(n+1)(2n+1)/6 of the sum of the squares.
+define closed_squares(n: Nat) -> Rat {
+    Rat.from_nat(n) * (Rat.from_nat(n) + Rat.1) *
+        (Rat.from_nat(Nat.2 * n) + Rat.1) / Rat.6
+}
+
+/// The closed form (n(n+1)/2)^2 of the sum of the cubes.
+define closed_cubes(n: Nat) -> Rat {
+    (Rat.from_nat(n) * (Rat.from_nat(n) + Rat.1) / Rat.2).pow(Nat.2)
+}
+
+/// The sum of the first n positive integers is n(n+1)/2:
+/// sum_{k=1}^{n} k = n(n+1)/2.
+theorem sum_of_first(n: Nat) {
+    power_sum(Nat.1, n) = closed_first(n)
+}
+
+/// The sum of the first n squares is n(n+1)(2n+1)/6:
+/// sum_{k=1}^{n} k^2 = n(n+1)(2n+1)/6.
+theorem sum_of_squares(n: Nat) {
+    power_sum(Nat.2, n) = closed_squares(n)
+}
+
+/// The sum of the first n cubes is (n(n+1)/2)^2:
+/// sum_{k=1}^{n} k^3 = (n(n+1)/2)^2.
+theorem sum_of_cubes(n: Nat) {
+    power_sum(Nat.3, n) = closed_cubes(n)
+}
+
+/// The sum of the first n cubes is the square of the sum of the first n
+/// naturals: sum_{k=1}^{n} k^3 = (sum_{k=1}^{n} k)^2.
+theorem sum_of_cubes_square(n: Nat) {
+    power_sum(Nat.3, n) = power_sum(Nat.1, n).pow(Nat.2)
+}
+
+/// The j-th term of the Faulhaber formula for the sum of the p-th powers:
+/// (-1)^j * binom(p+1, j) * B_j * n^{p+1-j}.
+define faulhaber_term(p: Nat, n: Nat, j: Nat) -> Rat {
+    alternating_sign[Rat](j) * Rat.from_nat(p.suc.binom(j)) * bernoulli(j) *
+        Rat.from_nat(n).pow(p.suc - j)
+}
+
+/// The right-hand side of the Faulhaber formula for the sum of the p-th
+/// powers: 1/(p+1) * sum_{j=0}^{p} (-1)^j binom(p+1, j) B_j n^{p+1-j}.
+define faulhaber_form(p: Nat, n: Nat) -> Rat {
+    Rat.from_nat(p.suc).inverse * range_sum(faulhaber_term(p, n), p.suc)
+}
+
+// faulhaber.ac
+
+/// The sum of the p-th powers of 1 through n, including p = 0.
+define positive_power_sum(p: Nat, n: Nat) -> Rat {
+    range_sum(shift_fn(power_summand(p), Nat.1), n)
+}
+
+/// Adding the next positive integer to the range adds its p-th power.
+theorem positive_power_sum_step(p: Nat, n: Nat) {
+    positive_power_sum(p, n.suc) = positive_power_sum(p, n) + Rat.from_nat(n.suc.pow(p))
+}
+
+/// There is no constant term, even for the zeroth power.
+theorem faulhaber_zero(p: Nat) {
+    faulhaber_form(p, Nat.0) = Rat.0
+}
+
+/// Dividing the finite difference by p+1 leaves the next p-th power.
+theorem faulhaber_step(p: Nat, n: Nat) {
+    faulhaber_form(p, n.suc) = faulhaber_form(p, n) + Rat.from_nat(n.suc.pow(p))
+}
+
+/// Faulhaber's formula for the first n positive integers and every natural exponent.
+/// Both sides start at zero and each step adds exactly the same power.
+theorem faulhaber_all(p: Nat, n: Nat) {
+    positive_power_sum(p, n) = faulhaber_form(p, n)
+}
+
+/// The original power_sum includes the index 0. Its extra term is zero
+/// for positive exponents, so the same formula applies.
+theorem faulhaber_formula(p: Nat, n: Nat) {
+    p >= Nat.1 implies power_sum(p, n) = faulhaber_form(p, n)
+}

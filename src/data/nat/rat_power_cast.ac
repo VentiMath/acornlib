@@ -1,0 +1,63 @@
+from nat import Nat, from_nat, from_nat_zero, add_one_right, pow_zero
+from rat import Rat, from_nat_add, from_nat_mul
+
+/// The canonical semiring embedding of the naturals into the rationals
+/// agrees with the embedding through the integers.
+theorem rat_nat_cast(n: Nat) {
+    from_nat[Rat](n) = Rat.from_nat(n)
+} by {
+    define p(k: Nat) -> Bool {
+        from_nat[Rat](k) = Rat.from_nat(k)
+    }
+    from_nat_zero[Rat]
+    Rat.from_nat(Nat.0) = Rat.0
+    p(Nat.0)
+    forall(k: Nat) {
+        if p(k) {
+            from_nat[Rat](k) = Rat.from_nat(k)
+            from_nat[Rat](k.suc) = from_nat[Rat](k) + Rat.1
+            add_one_right(k)
+            from_nat_add(k, Nat.1)
+            Rat.from_nat(Nat.1) = Rat.1
+            Rat.from_nat(k.suc) = Rat.from_nat(k) + Rat.1
+            from_nat[Rat](k.suc) = Rat.from_nat(k.suc)
+            p(k.suc)
+        }
+        (p(k) implies p(k.suc))
+    }
+    p(Nat.0) and forall(k: Nat) {
+        p(k) implies p(k.suc)
+    }
+    Nat.induction(p)
+    p(n)
+}
+
+/// Natural powers are preserved by the rational embedding, including
+/// exponent zero.
+theorem rat_nat_power(n: Nat, p: Nat) {
+    Rat.from_nat(n.pow(p)) = Rat.from_nat(n).pow(p)
+} by {
+    define q(k: Nat) -> Bool {
+        Rat.from_nat(n.pow(k)) = Rat.from_nat(n).pow(k)
+    }
+    pow_zero(n)
+    pow_zero(Rat.from_nat(n))
+    Rat.from_nat(Nat.1) = Rat.1
+    q(Nat.0)
+    forall(k: Nat) {
+        if q(k) {
+            Rat.from_nat(n.pow(k)) = Rat.from_nat(n).pow(k)
+            n.pow(k.suc) = n * n.pow(k)
+            Rat.from_nat(n).pow(k.suc) = Rat.from_nat(n) * Rat.from_nat(n).pow(k)
+            from_nat_mul(n, n.pow(k))
+            Rat.from_nat(n.pow(k.suc)) = Rat.from_nat(n).pow(k.suc)
+            q(k.suc)
+        }
+        (q(k) implies q(k.suc))
+    }
+    q(Nat.0) and forall(k: Nat) {
+        q(k) implies q(k.suc)
+    }
+    Nat.induction(q)
+    q(p)
+}

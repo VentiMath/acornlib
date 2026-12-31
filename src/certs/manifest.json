@@ -368,6 +368,7 @@
     "data/nat/nat_squarefree.ac": "47a17bc53c2c6fee854df13f6dea6562a9abb4ec6329e0a15a91f62a6cba78c9",
     "data/nat/nat_squarefree_prime.ac": "302890506c18400c23eb67d81efaa595b27fbda0dedb32c4d7128861f832272c",
     "data/nat/nat_triangular_sum.ac": "867c2d77fa02457f43cda2f1b0403598faa86474a9a2a152bb3f1c78edfaa72f",
+    "data/nat/rat_power_cast.ac": "a7d9af2a9d1264b0b97389f49e2ba75e5f283612e7c431a02d09fa823d4e0e4f",
     "data/rat/rat_int_hom.ac": "55c01c47bf67e2354d6efedfcda4a40dc3d2ee3aeff0b463056dbbae87aeae4d",
     "falling_product_prime_factors.ac": "38f1c9d2cda4e83cad350a446bba90db14edceb69976eeb9e471355932db7c52",
     "internal/util.ac": "f18fc3beda9f71281a6a5ccc655afc2b251eb81b2c26311b6b7b0ded084ac0de",
@@ -545,11 +546,12 @@
     "order_set": "3c45d6518993a53df78f5f3d32c3902ac96955d56d790a8ca48261090545d3f8",
     "pair": "5d8a56bcae3be03ea05b4f18948179473d00bbafb9f60cef824ff8d67c54d796",
     "polynomial": "4414a6320030cc5afc7bb92bb0deab5c8d42167e2a477251d566cef7c3d93dd1",
+    "power_sums": "3c30750574e2c2ee5fddfd5911d1b68cac4064af71980892097afef418702741",
     "rat": "b8f3edaad1bcb45fb42104c5ac468c20f0d0c62893507a32fa0faa8c7d824d05",
     "real": "cb35ddb616b3a622a7f6e338ce7ba7b797c5d94074c3cd2be58d8c4cb752742c",
     "semiring": "dc54b951669d380b048f3908d8c7e82fd16ed8cfa9534441827786ae764746e6",
     "sum_type": "76c7060f010e1a0fc1896c1407a92be3a6d37df28bbcfebc10f8a42062d84a6d",
-    "top100": "799699f28278c2ced1fe27e61dbef7c777bc68ca8062eb9bc4abc8323ecdb013",
+    "top100": "ccfc565be1187a6ffe98bbd6a6608fffb8b100287e7610d56917a5bdcec6b5d2",
     "zmod": "0e437179af3023e23884a2a73601f440ee6827036dcd2f4022bc95f564b92918"
   }
 }

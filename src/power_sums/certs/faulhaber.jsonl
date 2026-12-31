@@ -1,0 +1,169 @@
+{"goal":"p - j + j = p","p":[]}
+{"goal":"(p - j).suc + j = p.suc","p":[]}
+{"goal":"faulhaber_degree","p":[]}
+{"goal":"(-Rat.1 + x).pow(m) = partial[Rat](f, m.suc)","p":[]}
+{"goal":"binom(m)(Nat.0) = Nat.1","p":[]}
+{"goal":"from_nat[Rat](Nat.1) = Rat.1","p":[]}
+{"goal":"(-Rat.1).pow(Nat.0) = Rat.1","p":[]}
+{"goal":"m - Nat.0 = m","p":[]}
+{"goal":"binomial_term(-Rat.1, x, m, Nat.0) = from_nat[Rat](binom(m)(Nat.0)) * (-Rat.1).pow(Nat.0) * x.pow(m - Nat.0)","p":[{"c":"function[T0: lib(comm_ring).CommRing](x0: Nat, x1: Nat, x2: T0, x3: T0) { from_nat[T0](binom(x0, x1)) * x2.pow(x1) * x3.pow(x0 - x1) = binomial_term[T0](x2, x3, x0, x1) }[Rat](m, Nat.0, -Rat.1, x)"}]}
+{"goal":"f(Nat.0) = x.pow(m)","p":[{"c":"function(x0: Nat) { binomial_term(-Rat.1, x, m, x0) = f(x0) }(Nat.0)"},{"c":"function[T0: lib(algebra.monoid.monoid).Monoid](x0: T0) { x0.pow(Nat.0) = T0.1 }[Rat](-Rat.1)"},{"c":"function[T0: lib(comm_ring).CommRing](x0: Nat, x1: Nat, x2: T0, x3: T0) { from_nat[T0](binom(x0, x1)) * x2.pow(x1) * x3.pow(x0 - x1) = binomial_term[T0](x2, x3, x0, x1) }[Rat](m, Nat.0, -Rat.1, x)"},{"c":"function[T0: lib(algebra.monoid.monoid).Monoid](x0: T0) { T0.1 * x0 = x0 }[Rat]((-Rat.1).pow(Nat.0))"},{"r":"inst","c":"function[T0: lib(algebra.monoid.monoid).Monoid](x0: T0) { T0.1 * x0 = x0 }[Rat](x.pow(m - Nat.0))","f":[3]}]}
+{"goal":"faulhaber_binomial","p":[]}
+{"goal":"j <= p","p":[{"c":"function(x0: Nat, x1: Nat) { not x0 < x1 or x0.suc <= x1 }(j, p.suc)"},{"c":"j.suc <= p.suc"},{"c":"function(x0: Nat, x1: Nat) { not x0.suc <= x1.suc or x0 <= x1 }(j, p)"}]}
+{"goal":"m = (p - j).suc","p":[]}
+{"goal":"f(d) = binomial_term(-Rat.1, x, m, d.suc)","p":[{"c":"function(x0: Nat) { compose[Nat, Nat, Rat](binomial_term(-Rat.1, x, m), Nat.suc, x0) = f(x0) }(d)"},{"c":"function[T0, T1, T2](x0: T1 -> T2, x1: T0 -> T1, x2: T0) { compose[T0, T1, T2](x0, x1, x2) = x0(x1(x2)) }[Nat, Nat, Rat](binomial_term(-Rat.1, x, m), Nat.suc, d)"}]}
+{"goal":"h(j)(d) = a * f(d)","p":[{"c":"function(x0: Nat, x1: Nat) { faulhaber_triangle(p, x, x0, x1) = h(x0, x1) }(j, d)"},{"c":"function(x0: Nat, x1: Nat, x2: Rat, x3: Nat) { faulhaber_coeff(x0, x1) * binomial_term(-Rat.1, x2, x0.suc - x1, x3.suc) = faulhaber_triangle(x0, x2, x1, x3) }(p, j, x, d)"}]}
+{"goal":"mul_fn(a, f, d) = a * f(d)","p":[{"c":"function[T0, T1: lib(algebra.semigroup).Semigroup](x0: T1, x1: T0 -> T1, x2: T0) { mul_fn[T0, T1](x0, x1, x2) = x0 * x1(x2) }[Nat, Rat](a, f, d)"}]}
+{"goal":"d < m implies h(j)(d) = mul_fn[Nat, Rat](a, f)(d)","p":[]}
+{"goal":"range_sum[Rat](h(j), m) = range_sum[Rat](mul_fn[Nat, Rat](a, f), m)","p":[{"c":"not forall(x0: Nat) { not x0 < m or h(j, x0) = mul_fn(a, f, x0) } or range_sum[Rat](mul_fn[Nat, Rat](a, f), m) = range_sum[Rat](h(j), m)"},{"c":"not forall(x1: Nat) { not x1 < m or h(j, x1) = mul_fn(a, f, x1) }"},{"r":"br","c":"exists(k0: Nat) { k0 < m and h(j, k0) != mul_fn(a, f, k0) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"br","c":"exists(k0: Nat) { k0 < m and h(j, k0) != mul_fn(a, f, k0) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"wit","c":"let w0: Nat satisfy { w0 < m and h(j, w0) != mul_fn(a, f, w0) }"},{"r":"br","c":"w0 < m","f":[4],"k":"pos_and_left","i":0},{"r":"br","c":"mul_fn(a, f, w0) != h(j, w0)","f":[4],"k":"pos_and_right","i":0},{"r":"br","c":"w0 < m","f":[4],"k":"pos_and_left","i":0},{"c":"function(x0: Nat) { not x0 < m or mul_fn(a, f, x0) = h(j, x0) }(w0)"}]}
+{"goal":"row_upto_sum[Rat](h, p, j) = range_sum[Rat](h(j), (p - j).suc)","p":[{"c":"function[T0: lib(algebra.add_comm_monoid).AddCommMonoid](x0: (Nat, Nat) -> T0, x1: Nat, x2: Nat) { range_sum[T0](x0(x1), (x2 - x1).suc) = row_upto_sum[T0](x0, x2, x1) }[Rat](h, j, p)"}]}
+{"goal":"row_upto_sum[Rat](h, p, j) = a * range_sum[Rat](f, m)","p":[]}
+{"goal":"x = Rat.from_nat(n) + Rat.1","p":[]}
+{"goal":"x = Rat.1 + Rat.from_nat(n)","p":[{"c":"function(x0: Rat, x1: Rat) { x0 + x1 = x1 + x0 }(Rat.from_nat(n), Rat.1)"}]}
+{"goal":"-Rat.1 + x = -Rat.1 + Rat.1 + Rat.from_nat(n)","p":[{"c":"function(x0: Rat, x1: Rat, x2: Rat) { x0 + x1 + x2 = x0 + (x1 + x2) }(-Rat.1, Rat.1, Rat.from_nat(n))"}]}
+{"goal":"-Rat.1 + Rat.1 = Rat.0","p":[{"c":"function(x0: Rat) { -x0 + x0 = Rat.0 }(Rat.1)"}]}
+{"goal":"-Rat.1 + x = Rat.from_nat(n)","p":[{"c":"function(x0: Rat) { Rat.0 + x0 = x0 }(Rat.from_nat(n))"}]}
+{"goal":"Rat.from_nat(n).pow(m) = x.pow(m) + range_sum[Rat](f, m)","p":[]}
+{"goal":"faulhaber_term(p, n, j) = a * Rat.from_nat(n).pow(m)","p":[{"c":"function(x0: Nat, x1: Nat, x2: Nat) { alternating_sign[Rat](x0) * Rat.from_nat(binom(x1.suc, x0)) * bernoulli(x0) * Rat.from_nat(x2).pow(x1.suc - x0) = faulhaber_term(x1, x2, x0) }(j, p, n)"},{"c":"function(x0: Nat, x1: Nat) { alternating_sign[Rat](x0) * Rat.from_nat(binom(x1.suc, x0)) * bernoulli(x0) = faulhaber_coeff(x1, x0) }(j, p)"}]}
+{"goal":"faulhaber_term(p, n.suc, j) = a * x.pow(m)","p":[{"c":"function(x0: Nat, x1: Nat, x2: Nat) { alternating_sign[Rat](x0) * Rat.from_nat(binom(x1.suc, x0)) * bernoulli(x0) * Rat.from_nat(x2).pow(x1.suc - x0) = faulhaber_term(x1, x2, x0) }(j, p, n.suc)"},{"c":"function(x0: Nat, x1: Nat) { alternating_sign[Rat](x0) * Rat.from_nat(binom(x1.suc, x0)) * bernoulli(x0) = faulhaber_coeff(x1, x0) }(j, p)"}]}
+{"goal":"a * (x.pow(m) + range_sum[Rat](f, m)) = a * x.pow(m) + a * range_sum[Rat](f, m)","p":[{"c":"function(x0: Rat, x1: Rat, x2: Rat) { x0 * x1 + x0 * x2 = x0 * (x1 + x2) }(a, x.pow(m), range_sum[Rat](f, m))"}]}
+{"goal":"faulhaber_row","p":[]}
+{"goal":"a * b * c * (d * e * f) = a * b * (d * e) * (c * f)","p":[]}
+{"goal":"a * b * (d * e) = a * e * (b * d)","p":[{"c":"function(x0: Rat, x1: Rat) { x0 * x1 = x1 * x0 }(e, d)"}]}
+{"goal":"c * f = f * c","p":[{"c":"function(x0: Rat, x1: Rat) { x0 * x1 = x1 * x0 }(f, c)"}]}
+{"goal":"faulhaber_collect","p":[]}
+{"goal":"binom(n)(k) * binom(k)(j) = binom(n)(j) * binom(n - j)(k - j)","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"j <= k and k <= n"},{"r":"br","c":"k <= n","f":[1],"k":"pos_and_right","i":0},{"r":"contra","c":"false","f":[1]}]}
+{"goal":"faulhaber_choose","p":[]}
+{"goal":"k - j + j = k","p":[]}
+{"goal":"j + (k - j) = k","p":[{"c":"function(x0: Nat, x1: Nat) { x0 + x1 = x1 + x0 }(j, k - j)"}]}
+{"goal":"faulhaber_sign","p":[]}
+{"goal":"s * (b * d) = s * b * d","p":[{"c":"function(x0: Rat, x1: Rat, x2: Rat) { x0 * x1 * x2 = x0 * (x1 * x2) }(s, b, d)"}]}
+{"goal":"faulhaber_factor_pair","p":[]}
+{"goal":"j <= t","p":[{"c":"not j <= t"},{"c":"j <= t and t <= p"},{"r":"br","c":"j <= t","f":[1],"k":"pos_and_left","i":0}]}
+{"goal":"t <= p","p":[{"c":"not t <= p"},{"c":"j <= t and t <= p"},{"r":"br","c":"t <= p","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"j < t.suc","p":[]}
+{"goal":"j <= t.suc","p":[{"c":"function(x0: Nat, x1: Nat) { x0 < x1 or x1 <= x0 }(t.suc, j)"},{"c":"t.suc < j"},{"c":"function(x0: Nat, x1: Nat) { not x0 < x1 or not x1 < x0 }(t.suc, j)"}]}
+{"goal":"j <= k","p":[]}
+{"goal":"k <= n","p":[]}
+{"goal":"k - j = (t - j).suc","p":[]}
+{"goal":"n - j - (k - j) = n - k","p":[]}
+{"goal":"binomial_term(-Rat.1, x, n - j, k - j) = d * e * f","p":[{"c":"function[T0: lib(comm_ring).CommRing](x0: Nat, x1: Nat, x2: T0, x3: T0) { from_nat[T0](binom(x0, x1)) * x2.pow(x1) * x3.pow(x0 - x1) = binomial_term[T0](x2, x3, x0, x1) }[Rat](n - j, k - j, -Rat.1, x)"}]}
+{"goal":"faulhaber_coeff(p, j) = a * b * c","p":[{"c":"function(x0: Nat, x1: Nat) { alternating_sign[Rat](x0) * Rat.from_nat(binom(x1.suc, x0)) * bernoulli(x0) = faulhaber_coeff(x1, x0) }(j, p)"}]}
+{"goal":"diag_fn[Rat](faulhaber_triangle(p, x), t, j) = faulhaber_triangle(p, x, j, t - j)","p":[{"c":"function[T0: lib(algebra.add_comm_monoid).AddCommMonoid](x0: (Nat, Nat) -> T0, x1: Nat, x2: Nat) { x0(x1, x2 - x1) = diag_fn[T0](x0, x2, x1) }[Rat](faulhaber_triangle(p, x), j, t)"}]}
+{"goal":"faulhaber_triangle(p, x, j, t - j) = faulhaber_coeff(p, j) * binomial_term(-Rat.1, x, n - j, (t - j).suc)","p":[{"c":"function(x0: Nat, x1: Nat, x2: Rat, x3: Nat) { faulhaber_coeff(x0, x1) * binomial_term(-Rat.1, x2, x0.suc - x1, x3.suc) = faulhaber_triangle(x0, x2, x1, x3) }(p, j, x, t - j)"}]}
+{"goal":"faulhaber_triangle(p, x, j, t - j) = a * b * c * (d * e * f)","p":[]}
+{"goal":"alternating_sign[Rat](j) * (-Rat.1).pow(k - j) = alternating_sign[Rat](k)","p":[]}
+{"goal":"a * e = s","p":[]}
+{"goal":"b * d = u * v","p":[]}
+{"goal":"a * b * c * (d * e * f) = s * (u * v) * (f * c)","p":[]}
+{"goal":"faulhaber_factor(p, x, t) = s * u * f","p":[{"c":"function(x0: Nat, x1: Nat, x2: Rat) { alternating_sign[Rat](x0.suc) * Rat.from_nat(binom(x1.suc, x0.suc)) * x2.pow(x1.suc - x0.suc) = faulhaber_factor(x1, x2, x0) }(t, p, x)"}]}
+{"goal":"bernoulli_recurrence_term(t, j) = v * c","p":[{"c":"function(x0: Nat, x1: Nat) { Rat.from_nat(binom(x0.suc, x1)) * bernoulli(x1) = bernoulli_recurrence_term(x0, x1) }(t, j)"}]}
+{"goal":"faulhaber_triangle(p, x, j, t - j) = s * u * f * (v * c)","p":[]}
+{"goal":"faulhaber_entry","p":[]}
+{"goal":"j <= t","p":[{"c":"function(x0: Nat, x1: Nat) { not x0 < x1 or x0.suc <= x1 }(j, t.suc)"},{"c":"j.suc <= t.suc"},{"c":"function(x0: Nat, x1: Nat) { not x0.suc <= x1.suc or x0 <= x1 }(j, t)"}]}
+{"goal":"diag_fn[Rat](h, t, j) = a * f(j)","p":[]}
+{"goal":"mul_fn(a, f, j) = a * f(j)","p":[{"c":"function[T0, T1: lib(algebra.semigroup).Semigroup](x0: T1, x1: T0 -> T1, x2: T0) { mul_fn[T0, T1](x0, x1, x2) = x0 * x1(x2) }[Nat, Rat](a, f, j)"}]}
+{"goal":"diag_fn[Rat](h, t)(j) = mul_fn[Nat, Rat](a, f)(j)","p":[]}
+{"goal":"j < t.suc implies diag_fn[Rat](h, t)(j) = mul_fn[Nat, Rat](a, f)(j)","p":[]}
+{"goal":"range_sum[Rat](diag_fn[Rat](h, t), t.suc) = range_sum[Rat](mul_fn[Nat, Rat](a, f), t.suc)","p":[{"c":"not forall(x0: Nat) { not x0 < t.suc or diag_fn[Rat](h, t, x0) = mul_fn(a, f, x0) } or range_sum[Rat](mul_fn[Nat, Rat](a, f), t.suc) = range_sum[Rat](diag_fn[Rat](h, t), t.suc)"},{"c":"not forall(x1: Nat) { not x1 < t.suc or diag_fn[Rat](h, t, x1) = mul_fn(a, f, x1) }"},{"r":"br","c":"exists(k0: Nat) { k0 < t.suc and diag_fn[Rat](h, t, k0) != mul_fn(a, f, k0) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"br","c":"exists(k0: Nat) { k0 < t.suc and diag_fn[Rat](h, t, k0) != mul_fn(a, f, k0) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"wit","c":"let w0: Nat satisfy { w0 < t.suc and diag_fn[Rat](h, t, w0) != mul_fn(a, f, w0) }"},{"r":"br","c":"w0 < t.suc","f":[4],"k":"pos_and_left","i":0},{"r":"br","c":"mul_fn(a, f, w0) != diag_fn[Rat](h, t, w0)","f":[4],"k":"pos_and_right","i":0},{"r":"br","c":"w0 < t.suc","f":[4],"k":"pos_and_left","i":0},{"c":"function(x0: Nat) { not x0 < t.suc or mul_fn(a, f, x0) = diag_fn[Rat](h, t, x0) }(w0)"}]}
+{"goal":"diag_sum[Rat](h, t) = a * range_sum[Rat](f, t.suc)","p":[{"c":"function[T0: lib(algebra.add_comm_monoid).AddCommMonoid](x0: (Nat, Nat) -> T0, x1: Nat) { range_sum[T0](diag_fn[T0](x0, x1), x1.suc) = diag_sum[T0](x0, x1) }[Rat](h, t)"}]}
+{"goal":"faulhaber_diagonal","p":[]}
+{"goal":"Nat.0 <= p","p":[{"c":"function(x0: Nat, x1: Nat) { exists(k0: Nat) { x0 + k0 = x1 } = x0 <= x1 }(Nat.0, p)"},{"c":"not Nat.0 <= p or exists(k0: Nat) { Nat.0 + k0 = p }"},{"c":"not exists(k0: Nat) { Nat.0 + k0 = p } or Nat.0 <= p"},{"r":"br","c":"(forall(x0: Nat) { Nat.0 + x0 != p or Nat.0 <= p })","f":[2],"k":"neg_exists","i":0},{"r":"fact","c":"not Nat.0 <= p"},{"r":"eq","c":"(forall(x0: Nat) { Nat.0 + x0 != p })","f":[4,3]},{"c":"not exists(k0: Nat) { Nat.0 + k0 = p }"},{"r":"inst","c":"function(x0: Nat) { Nat.0 + x0 != p }(p)","f":[5]},{"c":"function(x0: Nat) { Nat.0 + x0 = x0 }(p)"}]}
+{"goal":"Nat.0.suc = Nat.1","p":[]}
+{"goal":"diag_sum[Rat](h, Nat.0) = faulhaber_factor(p, x, Nat.0) * partial[Rat](f, Nat.1)","p":[]}
+{"goal":"Rat.from_nat(Nat.1) = Rat.1","p":[{"c":"function(x0: Nat) { lib(rat).rat_from_int(lib(int).Int.from_nat(x0)) = Rat.from_nat(x0) }(Nat.1)"}]}
+{"goal":"f(Nat.0) = Rat.from_nat(binom(Nat.1)(Nat.0)) * bernoulli(Nat.0)","p":[{"c":"function(x0: Nat, x1: Nat) { Rat.from_nat(binom(x0.suc, x1)) * bernoulli(x1) = bernoulli_recurrence_term(x0, x1) }(Nat.0, Nat.0)"}]}
+{"goal":"f(Nat.0) = Rat.1","p":[{"c":"function[T0](x0: T0) { lib(data.basic.functions).identity_fn[T0](x0) = x0 }[Rat](bernoulli(Nat.0))"},{"c":"function(x0: Rat) { Rat.1 * x0 = x0 }(lib(data.basic.functions).identity_fn(Rat.1))"}]}
+{"goal":"partial[Rat](f, Nat.1) = Rat.1","p":[]}
+{"goal":"diag_sum[Rat](h, Nat.0) = faulhaber_factor(p, x, Nat.0)","p":[{"c":"function[T0: lib(algebra.monoid.monoid).Monoid](x0: T0) { x0 * T0.1 = x0 }[Rat](faulhaber_factor(p, x, Nat.0))"}]}
+{"goal":"alternating_sign[Rat](Nat.1) = -Rat.1","p":[]}
+{"goal":"faulhaber_factor(p, x, Nat.0) = -Rat.1 * a * x.pow(p)","p":[{"c":"function(x0: Nat, x1: Nat, x2: Rat) { alternating_sign[Rat](x0.suc) * Rat.from_nat(binom(x1.suc, x0.suc)) * x2.pow(x1.suc - x0.suc) = faulhaber_factor(x1, x2, x0) }(Nat.0, p, x)"}]}
+{"goal":"-Rat.1 * a * x.pow(p) = -(a * x.pow(p))","p":[]}
+{"goal":"faulhaber_first","p":[]}
+{"goal":"exists(k0: Nat) { t = k0.suc }","p":[{"c":"t <= p and Nat.0 != t"},{"r":"br","c":"Nat.0 != t","f":[0],"k":"pos_and_right","i":0}]}
+{"goal":"partial[Rat](bernoulli_recurrence_term(t), t.suc) = Rat.0","p":[]}
+{"goal":"faulhaber_factor(p, x, t) * Rat.0 = Rat.0","p":[{"c":"function(x0: Rat) { x0 * Rat.0 = Rat.0 }(faulhaber_factor(p, x, t))"}]}
+{"goal":"faulhaber_vanish","p":[{"c":"lib(order).is_order_embedding[Nat, Nat](Nat.suc)"},{"c":"t <= p and Nat.0 != t"},{"r":"br","c":"t <= p","f":[1],"k":"pos_and_left","i":0}]}
+{"goal":"diag_sum[Rat](h, Nat.0) = a","p":[]}
+{"goal":"f(Nat.0) = a","p":[]}
+{"goal":"diag_sum[Rat](h, t) = f(t)","p":[]}
+{"goal":"t <= p","p":[{"c":"function(x0: Nat, x1: Nat) { not x0 < x1 or x0.suc <= x1 }(t, p.suc)"},{"c":"t.suc <= p.suc"},{"c":"function(x0: Nat, x1: Nat) { not x0.suc <= x1.suc or x0 <= x1 }(t, p)"}]}
+{"goal":"diag_sum[Rat](h, t) = Rat.0","p":[]}
+{"goal":"f(t) = Rat.0","p":[]}
+{"goal":"diag_sum[Rat](h, t) = f(t)","p":[]}
+{"goal":"t < p.suc implies diag_sum[Rat](h)(t) = f(t)","p":[]}
+{"goal":"range_sum[Rat](diag_sum[Rat](h), p.suc) = range_sum[Rat](f, p.suc)","p":[{"c":"not forall(x0: Nat) { not x0 < p.suc or f(x0) = diag_sum[Rat](h, x0) } or range_sum[Rat](diag_sum[Rat](h), p.suc) = range_sum[Rat](f, p.suc)"},{"c":"not forall(x1: Nat) { not x1 < p.suc or f(x1) = diag_sum[Rat](h, x1) }"},{"r":"br","c":"exists(k0: Nat) { k0 < p.suc and f(k0) != diag_sum[Rat](h, k0) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"br","c":"exists(k0: Nat) { k0 < p.suc and f(k0) != diag_sum[Rat](h, k0) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"wit","c":"let w0: Nat satisfy { w0 < p.suc and f(w0) != diag_sum[Rat](h, w0) }"},{"r":"br","c":"w0 < p.suc","f":[4],"k":"pos_and_left","i":0},{"r":"br","c":"diag_sum[Rat](h, w0) != f(w0)","f":[4],"k":"pos_and_right","i":0},{"r":"br","c":"w0 < p.suc","f":[4],"k":"pos_and_left","i":0},{"c":"function(x0: Nat) { not x0 < p.suc or diag_sum[Rat](h, x0) = f(x0) }(w0)"}]}
+{"goal":"Nat.0 < p.suc","p":[]}
+{"goal":"range_sum[Rat](f, p.suc) = a","p":[]}
+{"goal":"tri_diag_sum[Rat](h, p) = a","p":[{"c":"function[T0: lib(algebra.add_comm_monoid).AddCommMonoid](x0: (Nat, Nat) -> T0, x1: Nat) { range_sum[T0](diag_sum[T0](x0), x1.suc) = tri_diag_sum[T0](x0, x1) }[Rat](h, p)"}]}
+{"goal":"faulhaber_cancellation","p":[]}
+{"goal":"f(j) = g(j) + r(j)","p":[]}
+{"goal":"add_fn[Nat, Rat](g, r, j) = g(j) + r(j)","p":[{"c":"function[T0, T1: lib(algebra.add_semigroup).AddSemigroup](x0: T0 -> T1, x1: T0 -> T1, x2: T0) { add_fn[T0, T1](x0, x1, x2) = x0(x2) + x1(x2) }[Nat, Rat](g, r, j)"}]}
+{"goal":"f(j) = add_fn[Nat, Rat](g, r)(j)","p":[]}
+{"goal":"j < p.suc implies f(j) = add_fn[Nat, Rat](g, r)(j)","p":[]}
+{"goal":"range_sum[Rat](f, p.suc) = range_sum[Rat](add_fn[Nat, Rat](g, r), p.suc)","p":[{"c":"not forall(x0: Nat) { not x0 < p.suc or f(x0) = add_fn[Nat, Rat](g, r, x0) } or range_sum[Rat](add_fn[Nat, Rat](g, r), p.suc) = range_sum[Rat](f, p.suc)"},{"c":"not forall(x1: Nat) { not x1 < p.suc or f(x1) = add_fn[Nat, Rat](g, r, x1) }"},{"r":"br","c":"exists(k0: Nat) { k0 < p.suc and f(k0) != add_fn[Nat, Rat](g, r, k0) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"br","c":"exists(k0: Nat) { k0 < p.suc and f(k0) != add_fn[Nat, Rat](g, r, k0) }","f":[1],"k":"neg_forall_exists","i":0},{"r":"wit","c":"let w0: Nat satisfy { w0 < p.suc and f(w0) != add_fn[Nat, Rat](g, r, w0) }"},{"r":"br","c":"w0 < p.suc","f":[4],"k":"pos_and_left","i":0},{"r":"br","c":"add_fn[Nat, Rat](g, r, w0) != f(w0)","f":[4],"k":"pos_and_right","i":0},{"r":"br","c":"w0 < p.suc","f":[4],"k":"pos_and_left","i":0},{"c":"function(x0: Nat) { not x0 < p.suc or add_fn[Nat, Rat](g, r, x0) = f(x0) }(w0)"}]}
+{"goal":"range_sum[Rat](f, p.suc) = range_sum[Rat](g, p.suc) + range_sum[Rat](r, p.suc)","p":[]}
+{"goal":"tri_row_sum[Rat](h, p) = -a","p":[]}
+{"goal":"range_sum[Rat](r, p.suc) = -a","p":[{"c":"row_upto_sum[Rat](h, p) = r"},{"c":"function[T0: lib(algebra.add_comm_monoid).AddCommMonoid](x0: (Nat, Nat) -> T0, x1: Nat) { range_sum[T0](row_upto_sum[T0](x0, x1), x1.suc) = tri_row_sum[T0](x0, x1) }[Rat](h, p)"}]}
+{"goal":"faulhaber_numerator(p, n) = faulhaber_numerator(p, n.suc) + -a","p":[{"c":"faulhaber_term(p, n) = f"},{"c":"faulhaber_term(p, n.suc) = g"},{"c":"function(x0: Nat, x1: Nat) { range_sum[Rat](faulhaber_term(x0, x1), x0.suc) = faulhaber_numerator(x0, x1) }(p, n)"},{"r":"inst","c":"function(x0: Nat, x1: Nat) { range_sum[Rat](faulhaber_term(x0, x1), x0.suc) = faulhaber_numerator(x0, x1) }(p, n.suc)","f":[2]}]}
+{"goal":"faulhaber_numerator(p, n.suc) + -a + a = faulhaber_numerator(p, n.suc) + (-a + a)","p":[{"c":"function(x0: Rat, x1: Rat, x2: Rat) { x0 + x1 + x2 = x0 + (x1 + x2) }(faulhaber_numerator(p, n.suc), -a, a)"}]}
+{"goal":"-a + a = Rat.0","p":[{"c":"function(x0: Rat) { -x0 + x0 = Rat.0 }(a)"}]}
+{"goal":"faulhaber_numerator(p, n) + a = faulhaber_numerator(p, n.suc)","p":[{"c":"faulhaber_term(p, n.suc) = g"},{"c":"function(x0: Nat, x1: Nat) { range_sum[Rat](faulhaber_term(x0, x1), x0.suc) = faulhaber_numerator(x0, x1) }(p, n.suc)"},{"c":"function(x0: Rat, x1: Rat) { x0 + x1 = x1 + x0 }(faulhaber_numerator(p, n.suc), -a + a)"},{"c":"function(x0: Rat) { Rat.0 + x0 = x0 }(range_sum[Rat](g, p.suc))"}]}
+{"goal":"faulhaber_difference","p":[]}
+{"goal":"Nat.0 < p.suc","p":[]}
+{"goal":"Rat.from_nat(Nat.0) = Rat.0","p":[{"c":"function(x0: Nat) { lib(rat).rat_from_int(lib(int).Int.from_nat(x0)) = Rat.from_nat(x0) }(Nat.0)"}]}
+{"goal":"Rat.0 < a","p":[]}
+{"goal":"a.is_positive","p":[]}
+{"goal":"a != Rat.0","p":[]}
+{"goal":"a.inverse * a = Rat.1","p":[]}
+{"goal":"a.inverse * (a * x) = a.inverse * a * x","p":[{"c":"function(x0: Rat, x1: Rat, x2: Rat) { x0 * x1 * x2 = x0 * (x1 * x2) }(a.inverse, a, x)"}]}
+{"goal":"a.inverse * (a * x) = x","p":[{"c":"function(x0: Rat) { Rat.1 * x0 = x0 }(x)"}]}
+{"goal":"faulhaber_numerator(p, n.suc) = b + a * x","p":[]}
+{"goal":"faulhaber_form(p, n.suc) = a.inverse * faulhaber_numerator(p, n.suc)","p":[{"c":"function(x0: Nat, x1: Nat) { Rat.from_nat(x0.suc).inverse * range_sum[Rat](faulhaber_term(x0, x1), x0.suc) = faulhaber_form(x0, x1) }(p, n.suc)"},{"c":"function(x0: Nat, x1: Nat) { range_sum[Rat](faulhaber_term(x0, x1), x0.suc) = faulhaber_numerator(x0, x1) }(p, n.suc)"}]}
+{"goal":"a.inverse * (b + a * x) = a.inverse * b + a.inverse * (a * x)","p":[{"c":"function(x0: Rat, x1: Rat, x2: Rat) { x0 * x1 + x0 * x2 = x0 * (x1 + x2) }(a.inverse, b, a * x)"}]}
+{"goal":"b = range_sum[Rat](faulhaber_term(p, n), p.suc)","p":[{"c":"function(x0: Nat, x1: Nat) { range_sum[Rat](faulhaber_term(x0, x1), x0.suc) = faulhaber_numerator(x0, x1) }(p, n)"}]}
+{"goal":"faulhaber_form(p, n) = Rat.from_nat(p.suc).inverse * range_sum[Rat](faulhaber_term(p, n), p.suc)","p":[{"c":"function(x0: Nat, x1: Nat) { Rat.from_nat(x0.suc).inverse * range_sum[Rat](faulhaber_term(x0, x1), x0.suc) = faulhaber_form(x0, x1) }(p, n)"}]}
+{"goal":"faulhaber_form(p, n) = a.inverse * b","p":[]}
+{"goal":"Rat.from_nat(n.suc.pow(p)) = x","p":[]}
+{"goal":"faulhaber_form(p, n.suc) = faulhaber_form(p, n) + x","p":[]}
+{"goal":"faulhaber_step","p":[]}
+{"goal":"Rat.from_nat(Nat.0) = Rat.0","p":[{"c":"function(x0: Nat) { lib(rat).rat_from_int(lib(int).Int.from_nat(x0)) = Rat.from_nat(x0) }(Nat.0)"}]}
+{"goal":"j <= p","p":[{"c":"function(x0: Nat, x1: Nat) { not x0 < x1 or x0.suc <= x1 }(j, p.suc)"},{"c":"j.suc <= p.suc"},{"c":"function(x0: Nat, x1: Nat) { not x0.suc <= x1.suc or x0 <= x1 }(j, p)"}]}
+{"goal":"p.suc - j = (p - j).suc","p":[]}
+{"goal":"p.suc - j != Nat.0","p":[]}
+{"goal":"Rat.0.pow(p.suc - j) = Rat.0","p":[]}
+{"goal":"f(j) = faulhaber_coeff(p, j) * Rat.from_nat(Nat.0).pow(p.suc - j)","p":[{"c":"function(x0: Nat) { faulhaber_term(p, Nat.0, x0) = f(x0) }(j)"},{"c":"function(x0: Nat, x1: Nat) { alternating_sign[Rat](x0) * Rat.from_nat(binom(x1.suc, x0)) * bernoulli(x0) = faulhaber_coeff(x1, x0) }(j, p)"},{"c":"function(x0: Nat, x1: Nat, x2: Nat) { alternating_sign[Rat](x0) * Rat.from_nat(binom(x1.suc, x0)) * bernoulli(x0) * Rat.from_nat(x2).pow(x1.suc - x0) = faulhaber_term(x1, x2, x0) }(j, p, Nat.0)"}]}
+{"goal":"Rat.from_nat(Nat.0).pow(p.suc - j) = Rat.0","p":[]}
+{"goal":"faulhaber_coeff(p, j) * Rat.0 = Rat.0","p":[{"c":"function(x0: Rat) { x0 * Rat.0 = Rat.0 }(faulhaber_coeff(p, j))"}]}
+{"goal":"f(j) = Rat.0","p":[]}
+{"goal":"j < p.suc implies f(j) = Rat.0","p":[]}
+{"goal":"range_sum[Rat](f, p.suc) = Rat.0","p":[{"c":"not forall(x0: Nat) { not x0 < p.suc or f(x0) = Rat.0 } or range_sum[Rat](f, p.suc) = Rat.0"},{"c":"not forall(x1: Nat) { not x1 < p.suc or f(x1) = Rat.0 }"},{"r":"br","c":"exists(k0: Nat) { k0 < p.suc and f(k0) != Rat.0 }","f":[1],"k":"neg_forall_exists","i":0},{"r":"br","c":"exists(k0: Nat) { k0 < p.suc and f(k0) != Rat.0 }","f":[1],"k":"neg_forall_exists","i":0},{"r":"wit","c":"let w0: Nat satisfy { w0 < p.suc and f(w0) != Rat.0 }"},{"r":"br","c":"w0 < p.suc","f":[4],"k":"pos_and_left","i":0},{"r":"br","c":"f(w0) != Rat.0","f":[4],"k":"pos_and_right","i":0},{"r":"br","c":"w0 < p.suc","f":[4],"k":"pos_and_left","i":0},{"c":"function(x0: Nat) { not x0 < p.suc or Rat.0 = f(x0) }(w0)"}]}
+{"goal":"Rat.from_nat(p.suc).inverse * Rat.0 = Rat.0","p":[{"c":"function(x0: Rat) { x0 * Rat.0 = Rat.0 }(Rat.from_nat(p.suc).inverse)"}]}
+{"goal":"faulhaber_zero","p":[{"c":"faulhaber_term(p, Nat.0) = f"},{"c":"function[T0](x0: T0) { lib(data.basic.functions).identity_fn[T0](x0) = x0 }[Nat](Nat.zero)"},{"c":"function(x0: Nat, x1: Nat) { Rat.from_nat(x0.suc).inverse * range_sum[Rat](faulhaber_term(x0, x1), x0.suc) = faulhaber_form(x0, x1) }(p, lib(data.basic.functions).identity_fn(Nat.0))"}]}
+{"goal":"range_sum[Rat](f, n.suc) = range_sum[Rat](f, n) + f(n)","p":[]}
+{"goal":"Nat.1 + n = n.suc","p":[]}
+{"goal":"f(n) = power_summand(p, Nat.1 + n)","p":[{"c":"function(x0: Nat) { shift_fn[Rat](power_summand(p), Nat.1, x0) = f(x0) }(n)"},{"c":"function[T0: lib(algebra.add_comm_monoid).AddCommMonoid](x0: Nat -> T0, x1: Nat, x2: Nat) { x0(x1 + x2) = shift_fn[T0](x0, x1, x2) }[Rat](power_summand(p), Nat.1, n)"}]}
+{"goal":"f(n) = Rat.from_nat(n.suc.pow(p))","p":[{"c":"function(x0: Nat, x1: Nat) { Rat.from_nat(x0.pow(x1)) = power_summand(x1, x0) }(Nat.1 + n, p)"}]}
+{"goal":"positive_power_sum_step","p":[{"c":"shift_fn[Rat](power_summand(p), Nat.1) = f"},{"c":"function(x0: Rat, x1: Rat) { x0 + x1 = x1 + x0 }(range_sum[Rat](f, n), f(n))"},{"r":"inst","c":"function(x0: Rat, x1: Rat) { x0 + x1 = x1 + x0 }(positive_power_sum(p, n), Rat.from_nat(n.suc.pow(p)))","f":[1]},{"c":"function(x0: Nat, x1: Nat) { range_sum[Rat](shift_fn[Rat](power_summand(x0), Nat.1), x1) = positive_power_sum(x0, x1) }(p, n.suc)"},{"c":"(forall(x0: Nat) { range_sum[Rat](shift_fn[Rat](power_summand(x0), Nat.1)) = positive_power_sum(x0) })"},{"r":"inst","c":"function(x0: Nat, x1: Nat) { range_sum[Rat](shift_fn[Rat](power_summand(x0), Nat.1), x1) = positive_power_sum(x0, x1) }(p, n)","f":[3]}]}
+{"goal":"positive_power_sum(p, Nat.0) = Rat.0","p":[{"c":"function(x0: Nat, x1: Nat) { range_sum[Rat](shift_fn[Rat](power_summand(x0), Nat.1), x1) = positive_power_sum(x0, x1) }(p, Nat.0)"}]}
+{"goal":"q(Nat.0)","p":[{"c":"function(x0: Nat) { positive_power_sum(p, x0) = faulhaber_form(p, x0) = q(x0) }(Nat.0)"},{"c":"not q(Nat.0) or faulhaber_form(p, Nat.0) = positive_power_sum(p, Nat.0)"},{"r":"br","c":"faulhaber_form(p, Nat.0) != positive_power_sum(p, Nat.0) or q(Nat.0)","f":[0],"k":"bool_eq_not_l_or_r","i":0}]}
+{"goal":"positive_power_sum(p, k) = faulhaber_form(p, k)","p":[{"c":"function(x0: Nat) { positive_power_sum(p, x0) = faulhaber_form(p, x0) = q(x0) }(k)"},{"r":"br","c":"not q(k) or faulhaber_form(p, k) = positive_power_sum(p, k)","f":[0],"k":"bool_eq_l_or_not_r","i":0}]}
+{"goal":"positive_power_sum(p, k.suc) = faulhaber_form(p, k.suc)","p":[]}
+{"goal":"q(k.suc)","p":[{"c":"function(x0: Nat) { positive_power_sum(p, x0) = faulhaber_form(p, x0) = q(x0) }(k.suc)"},{"c":"not q(k.suc) or faulhaber_form(p, k.suc) = positive_power_sum(p, k.suc)"},{"r":"br","c":"faulhaber_form(p, k.suc) != positive_power_sum(p, k.suc) or q(k.suc)","f":[0],"k":"bool_eq_not_l_or_r","i":0}]}
+{"goal":"q(k) implies q(k.suc)","p":[]}
+{"goal":"q(Nat.0) and forall(x0: Nat) { q(x0) implies q(x0.suc) }","p":[{"c":"not forall(x0: Nat) { not q(x0) or q(x0.suc) } or not q(Nat.0)"},{"r":"br","c":"not q(Nat.0) or exists(k0: Nat) { q(k0) and not q(k0.suc) }","f":[0],"k":"neg_forall_exists","i":0},{"r":"eq","c":"exists(k0: Nat) { q(k0) and not q(k0.suc) }","f":[1]},{"r":"wit","c":"let w0: Nat satisfy { q(w0) and not q(w0.suc) }"},{"r":"br","c":"q(w0)","f":[3],"k":"pos_and_left","i":0},{"r":"br","c":"not q(w0.suc)","f":[3],"k":"pos_and_right","i":0},{"r":"br","c":"q(w0)","f":[3],"k":"pos_and_left","i":0},{"c":"function(x0: Nat) { not q(x0) or q(x0.suc) }(w0)"}]}
+{"goal":"q(n)","p":[{"c":"q(Nat.0) and forall(x0: Nat) { not q(x0) or q(x0.suc) }"},{"r":"br","c":"(forall(x0: Nat) { not q(x0) or q(x0.suc) } = true)","f":[0],"k":"pos_and_right","i":0},{"c":"function(x0: Nat -> Bool) { not forall(x1: Nat) { not x0(x1) or x0(x1.suc) } or not x0(Nat.0) or forall(x2: Nat) { x0(x2) } = true }(q)"},{"c":"not q(Nat.0) or exists(k0: Nat) { q(k0) and not q(k0.suc) } or forall(x0: Nat) { q(x0) } = true"},{"r":"br","c":"(forall(x0: Nat) { not q(Nat.0) or exists(k0: Nat) { q(k0) and not q(k0.suc) } or q(x0) })","f":[3],"k":"pos_forall","i":2},{"r":"fact","c":"q(Nat.0)"},{"r":"eq","c":"(forall(x0: Nat) { exists(k0: Nat) { q(k0) and not q(k0.suc) } or q(x0) })","f":[5,4]},{"r":"br","c":"(forall(x0: Nat) { not forall(x1: Nat) { not q(x1) or q(x1.suc) } or not q(Nat.0) or q(x0) })","f":[2],"k":"pos_forall","i":2},{"r":"eq","c":"(forall(x0: Nat) { q(x0) })","f":[1,5,7]},{"c":"(forall(x1: Nat) { q(x1) } = true)"},{"c":"function[T0](x0: T0 -> Bool) { not exists(k0: T0) { not x0(k0) } or not forall(x1: T0) { x0(x1) } }[Nat](q)"},{"c":"(forall(x0: Nat) { not forall(x1: Nat) { q(x1) } or q(x0) })"},{"c":"(forall(x0: Nat) { exists(k0: Nat) { not q(k0) } or q(x0) })"},{"c":"not exists(k0: Nat) { not q(k0) } or exists(k1: Nat) { not q(k1) }"},{"r":"br","c":"function[T0](x0: T0 -> Bool, x1: T0) { not forall(x2: T0) { x0(x2) } or x0(x1) }[Nat](q, n)","f":[10],"g":true,"k":"neg_exists","i":0},{"r":"inst","c":"function[T0](x0: T0 -> Bool, x1: T0) { not forall(x2: T0) { x0(x2) } or x0(x1) }[Nat](q, n)","f":[14]}]}
+{"goal":"faulhaber_all","p":[{"c":"function(x0: Nat) { positive_power_sum(p, x0) = faulhaber_form(p, x0) = q(x0) }(n)"},{"r":"br","c":"not q(n) or faulhaber_form(p, n) = positive_power_sum(p, n)","f":[0],"k":"bool_eq_l_or_not_r","i":0}]}
+{"goal":"Nat.1 <= p","p":[{"c":"function[T0: lib(order).PartialOrder](x0: T0, x1: T0) { x0 >= x1 = x1 <= x0 }[Nat](p, Nat.1)"}]}
+{"goal":"Nat.1 <= Nat.0","p":[]}
+{"goal":"Nat.0 < Nat.1","p":[{"c":"function(x0: Nat) { Nat.0 < x0 or Nat.0 = x0 }(Nat.0.suc)"}]}
+{"goal":"false","p":[{"c":"function(x0: Nat, x1: Nat) { not x0 < x1 or not x1 <= x0 }(Nat.0, Nat.1)"}]}
+{"goal":"p != Nat.0","p":[{"c":"false = true"},{"r":"contra","c":"false","f":[0]}]}
+{"goal":"Nat.0.pow(p) = Nat.0","p":[]}
+{"goal":"Rat.from_nat(Nat.0) = Rat.0","p":[{"c":"function(x0: Nat) { lib(rat).rat_from_int(lib(int).Int.from_nat(x0)) = Rat.from_nat(x0) }(Nat.0)"}]}
+{"goal":"f(Nat.0) = Rat.0","p":[{"c":"function(x0: Nat) { power_summand(p, x0) = f(x0) }(Nat.0)"},{"c":"Nat.0.pow(p) = Nat.0 or Nat.0 = p"},{"c":"Nat.0.pow(p) = Nat.0"},{"c":"power_summand(p, Nat.0) != Rat.0"},{"c":"function(x0: Nat, x1: Nat) { Rat.from_nat(x0.pow(x1)) = power_summand(x1, x0) }(Nat.0, p)"}]}
+{"goal":"range_sum[Rat](f, Nat.1) = Rat.0","p":[]}
+{"goal":"Nat.1 + n = n.suc","p":[]}
+{"goal":"range_sum[Rat](f, n.suc) = range_sum[Rat](f, Nat.1) + range_sum[Rat](shift_fn[Rat](f, Nat.1), n)","p":[]}
+{"goal":"power_sum(p, n) = positive_power_sum(p, n)","p":[{"c":"power_summand(p) = f"},{"c":"function(x0: Nat, x1: Nat) { range_sum[Rat](power_summand(x0), x1.suc) = power_sum(x0, x1) }(p, n)"},{"c":"function(x0: Nat, x1: Nat) { range_sum[Rat](shift_fn[Rat](power_summand(x0), Nat.1), x1) = positive_power_sum(x0, x1) }(p, n)"},{"c":"(forall(x0: Nat) { range_sum[Rat](shift_fn[Rat](power_summand(x0), Nat.1)) = positive_power_sum(x0) })"},{"c":"function[T0: lib(algebra.add_monoid).AddMonoid](x0: T0) { T0.0 + x0 = x0 }[Rat](positive_power_sum(p, n))"}]}
+{"goal":"faulhaber_formula","p":[]}

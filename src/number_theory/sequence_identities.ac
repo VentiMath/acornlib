@@ -11,7 +11,7 @@
 //   (e) the geometric series of two:       sum_{k=0}^{n} 2^k   = 2^{n+1} - 1
 //
 // The power-sum closed forms (a)-(c) are proved in
-// `src/number_theory/sum_of_powers.ac` (via Faulhaber-style recurrences) and
+// `src/power_sums/sum_of_powers.ac` (via Faulhaber-style recurrences) and
 // are restated here with their sources cited.  The Fibonacci identities (d)
 // and the geometric-series identity (e) are proved here; the geometric series
 // is the p = 2 case of the finite geometric series in
@@ -23,7 +23,7 @@ from pair import Pair
 from list import partial
 from data.nat.nat_range_sum import range_sum, range_sum_suc, range_sum_one
 from data.nat.nat_range_sum_bridge import range_sum_eq_partial
-from number_theory.sum_of_powers import power_sum, closed_first, closed_squares,
+from power_sums import power_sum, closed_first, closed_squares,
     closed_cubes, sum_of_first, sum_of_squares, sum_of_cubes, sum_of_cubes_square
 from number_theory.mersenne_perfect import pow_sub_one_factor
 
@@ -37,7 +37,7 @@ numerals Rat
 /// The sum of the first n positive integers is n(n+1)/2:
 /// `sum_{k=1}^{n} k = n(n+1)/2`.
 ///
-/// Restates `sum_of_first` from `number_theory/sum_of_powers.ac`, where the
+/// Restates `sum_of_first` from `power_sums/sum_of_powers.ac`, where the
 /// sum is `power_sum(Nat.1, n) = 0^1 + 1^1 + ... + n^1` (the k = 0 term is
 /// zero) and the closed form is `closed_first(n) = n(n+1)/2` in the rationals.
 theorem seq_triangular_sum(n: Nat) {
@@ -54,7 +54,7 @@ theorem seq_triangular_sum(n: Nat) {
 /// The sum of the first n squares is n(n+1)(2n+1)/6:
 /// `sum_{k=1}^{n} k^2 = n(n+1)(2n+1)/6`.
 ///
-/// Restates `sum_of_squares` from `number_theory/sum_of_powers.ac`, with the
+/// Restates `sum_of_squares` from `power_sums/sum_of_powers.ac`, with the
 /// closed form `closed_squares(n) = n(n+1)(2n+1)/6`.
 theorem seq_sum_of_squares(n: Nat) {
     power_sum(Nat.2, n) = closed_squares(n)
@@ -70,7 +70,7 @@ theorem seq_sum_of_squares(n: Nat) {
 /// The sum of the first n cubes is (n(n+1)/2)^2:
 /// `sum_{k=1}^{n} k^3 = (n(n+1)/2)^2`.
 ///
-/// Restates `sum_of_cubes` from `number_theory/sum_of_powers.ac`, with the
+/// Restates `sum_of_cubes` from `power_sums/sum_of_powers.ac`, with the
 /// closed form `closed_cubes(n) = (n(n+1)/2)^2`.
 theorem seq_sum_of_cubes(n: Nat) {
     power_sum(Nat.3, n) = closed_cubes(n)
@@ -83,7 +83,7 @@ theorem seq_sum_of_cubes(n: Nat) {
 /// naturals: `sum_{k=1}^{n} k^3 = (sum_{k=1}^{n} k)^2` — the classical
 /// "beautiful identity".
 ///
-/// Restates `sum_of_cubes_square` from `number_theory/sum_of_powers.ac`.
+/// Restates `sum_of_cubes_square` from `power_sums/sum_of_powers.ac`.
 theorem seq_sum_of_cubes_square(n: Nat) {
     power_sum(Nat.3, n) = power_sum(Nat.1, n).pow(Nat.2)
 } by {
