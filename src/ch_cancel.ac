@@ -1,0 +1,94 @@
+from nat import Nat, add_zero_right, add_suc_left, add_suc_right
+from comm_ring import CommRing
+from algebra.algebraic_geometry import PolyC
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix
+from data.fin.fin_matrix_eigen import matrix_apply, matrix_apply_pointwise_eq
+from ch_coeff import ch_coeff
+from ch_horner import ch_horner, ch_horner_zero, ch_horner_suc
+from ch_row import ch_previous
+
+/// Coefficient recurrence for (XI − A)q(X) = p(X)v, with q_{−1} = 0.
+define ch_recurrence[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    q: Fin[n] -> PolyC[R]) -> Bool {
+    forall(k: Nat, i: Fin[n]) {
+        ch_coeff[R](p, k) * v(i) + matrix_apply[R](n, a, ch_previous[R](n, q, k.suc), i) =
+            ch_previous[R](n, q, k, i)
+    }
+}
+
+/// The coefficient vector immediately before position k vanishes.
+define ch_boundary[R: CommRing](n: Nat, q: Fin[n] -> PolyC[R], k: Nat) -> Bool {
+    forall(j: Fin[n]) { ch_previous[R](n, q, k, j) = R.0 }
+}
+
+/// Each Horner step recovers the preceding coefficient of q. Beginning with
+/// zero at the top, m steps recover q_{k−1} from the coefficients of p.
+theorem ch_telescope[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    q: Fin[n] -> PolyC[R], k: Nat, m: Nat, i: Fin[n]) {
+    ch_recurrence[R](n, a, p, v, q) and
+        ch_boundary[R](n, q, k + m) implies
+        ch_horner[R](n, a, p, v, k, m, i) = ch_previous[R](n, q, k, i)
+} by {
+    if ch_recurrence[R](n, a, p, v, q) {
+        (forall(s: Nat, r: Fin[n]) {
+            ch_coeff[R](p, s) * v(r) + matrix_apply[R](n, a, ch_previous[R](n, q, s.suc), r) =
+                ch_previous[R](n, q, s, r)
+        })
+        define step(l: Nat) -> Bool {
+            forall(s: Nat, r: Fin[n]) {
+                ch_boundary[R](n, q, s + l) implies
+                    ch_horner[R](n, a, p, v, s, l, r) = ch_previous[R](n, q, s, r)
+            }
+        }
+        forall(s: Nat, r: Fin[n]) {
+            if forall(j: Fin[n]) { ch_previous[R](n, q, s + Nat.0, j) = R.0 } {
+                add_zero_right(s)
+                ch_boundary[R](n, q, s)
+                (forall(j: Fin[n]) { ch_previous[R](n, q, s, j) = R.0 })
+                ch_previous[R](n, q, s, r) = R.0
+                ch_horner_zero[R](n, a, p, v, s, r)
+                ch_horner[R](n, a, p, v, s, Nat.0, r) = ch_previous[R](n, q, s, r)
+            }
+        }
+        step(Nat.0)
+        forall(l: Nat) {
+            if step(l) {
+                (forall(s: Nat, r: Fin[n]) {
+                    ch_boundary[R](n, q, s + l) implies
+                        ch_horner[R](n, a, p, v, s, l, r) = ch_previous[R](n, q, s, r)
+                })
+                forall(s: Nat, r: Fin[n]) {
+                    if ch_boundary[R](n, q, s + l.suc) {
+                        add_suc_left(s, l)
+                        add_suc_right(s, l)
+                        s.suc + l = s + l.suc
+                        ch_boundary[R](n, q, s.suc + l)
+                        let h = ch_horner[R](n, a, p, v, s.suc, l)
+                        let w = ch_previous[R](n, q, s.suc)
+                        forall(j: Fin[n]) {
+                            ch_horner[R](n, a, p, v, s.suc, l, j) = ch_previous[R](n, q, s.suc, j)
+                            h(j) = w(j)
+                        }
+                        matrix_apply_pointwise_eq[R](n, a, h, w, r)
+                        matrix_apply[R](n, a, h, r) = matrix_apply[R](n, a, w, r)
+                        ch_horner_suc[R](n, a, p, v, s, l, r)
+                        ch_horner[R](n, a, p, v, s, l.suc, r) =
+                            ch_coeff[R](p, s) * v(r) + matrix_apply[R](n, a, h, r)
+                        ch_coeff[R](p, s) * v(r) + matrix_apply[R](n, a, w, r) =
+                            ch_previous[R](n, q, s, r)
+                        ch_horner[R](n, a, p, v, s, l.suc, r) = ch_previous[R](n, q, s, r)
+                    }
+                }
+                step(l.suc)
+            }
+        }
+        step(Nat.0) and (forall(l: Nat) { step(l) implies step(l.suc) })
+        Nat.induction(step)
+        (forall(l: Nat) { step(l) })
+        step(m)
+        if ch_boundary[R](n, q, k + m) {
+            ch_horner[R](n, a, p, v, k, m, i) = ch_previous[R](n, q, k, i)
+        }
+    }
+}

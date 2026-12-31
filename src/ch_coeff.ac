@@ -1,0 +1,188 @@
+from nat import Nat, lte_imp_not_lt, sub_zero, suc_sub_one, lt_suc, lt_or_lte, not_lt_zero, lte_and_lt, lte_suc_suc
+from algebra.zero import Zero
+from comm_ring import CommRing
+from algebra.ring.ring import mul_zero_left
+from algebra.algebraic_geometry import PolyC, polyc_add, polyc_neg, polyc_mul, polyc_zero,
+    polyc_constant, polyc_x, polyc_typeclass_add_eq_polyc_add, polyc_typeclass_neg_eq_polyc_neg,
+    polyc_typeclass_mul_eq_polyc_mul, polyc_typeclass_zero_eq_polyc_zero
+from polynomial import Polynomial, polynomial_add, polynomial_mul, polynomial_neg,
+    polynomial_zero, polynomial_constant, polynomial_monomial, polynomial_monomial_coeff_self,
+    polynomial_monomial_coeff_of_ne, polynomial_mul_coeff_apply, polynomial_mul_coeff,
+    polynomial_mul_term_coeff, polynomial_add_coeff, polynomial_neg_coeff, polynomial_zero_coeff,
+    polynomial_support_bound_exists, polynomial_support_bounded_by,
+    polynomial_support_bounded_by_apply
+from list import partial, partial_one
+from data.fin.fin_sum_enum import nat_single_nonzero, partial_nat_single_nonzero_of_lt
+from data.basic.functions import function_extensionality
+
+/// Coefficient of X^k in a polynomial over a commutative ring.
+define ch_coeff[R: CommRing](p: PolyC[R], k: Nat) -> R {
+    p.underlying.coeff(k)
+}
+
+/// The zero polynomial has all its coefficients zero.
+theorem ch_coeff_zero[R: CommRing](k: Nat) {
+    ch_coeff[R](Zero.0[PolyC[R]], k) = R.0
+} by {
+    polyc_typeclass_zero_eq_polyc_zero[R]
+    Zero.0[PolyC[R]] = polyc_zero[R]
+    polyc_zero[R].underlying = polynomial_zero[R]
+    polynomial_zero_coeff[R](k)
+    polynomial_zero[R].coeff(k) = R.0
+}
+
+/// Coefficients commute with addition.
+theorem ch_coeff_add[R: CommRing](p: PolyC[R], q: PolyC[R], k: Nat) {
+    ch_coeff[R](p + q, k) = ch_coeff[R](p, k) + ch_coeff[R](q, k)
+} by {
+    polyc_typeclass_add_eq_polyc_add(p, q)
+    (p + q).underlying = polynomial_add(p.underlying, q.underlying)
+    polynomial_add(p.underlying, q.underlying) = p.underlying + q.underlying
+    polynomial_add_coeff(p.underlying, q.underlying, k)
+    (p + q).underlying.coeff(k) = p.underlying.coeff(k) + q.underlying.coeff(k)
+}
+
+/// Negation changes the sign of each coefficient.
+theorem ch_coeff_neg[R: CommRing](p: PolyC[R], k: Nat) {
+    ch_coeff[R](-p, k) = -ch_coeff[R](p, k)
+} by {
+    polyc_typeclass_neg_eq_polyc_neg(p)
+    (-p).underlying = polynomial_neg(p.underlying)
+    polynomial_neg(p.underlying) = -p.underlying
+    polynomial_neg_coeff(p.underlying, k)
+    (-p).underlying.coeff(k) = -p.underlying.coeff(k)
+}
+
+/// Coefficients commute with subtraction.
+theorem ch_coeff_sub[R: CommRing](p: PolyC[R], q: PolyC[R], k: Nat) {
+    ch_coeff[R](p - q, k) = ch_coeff[R](p, k) - ch_coeff[R](q, k)
+} by {
+    p - q = p + -q
+    ch_coeff_add[R](p, -q, k)
+    ch_coeff_neg[R](q, k)
+    ch_coeff[R](p, k) - ch_coeff[R](q, k) = ch_coeff[R](p, k) + -ch_coeff[R](q, k)
+}
+
+/// Every polynomial has a bound beyond which all coefficients vanish.
+theorem ch_coeff_bounded[R: CommRing](p: PolyC[R]) {
+    exists(m: Nat) { forall(k: Nat) { m <= k implies ch_coeff[R](p, k) = R.0 } }
+} by {
+    polynomial_support_bound_exists(p.underlying)
+    let m: Nat satisfy { polynomial_support_bounded_by(p.underlying, m) }
+    forall(k: Nat) {
+        if m <= k {
+            lte_imp_not_lt(m, k)
+            not k < m
+            polynomial_support_bounded_by_apply(p.underlying, m, k)
+            p.underlying.coeff(k) = R.0
+            ch_coeff[R](p, k) = R.0
+        }
+    }
+    (forall(k: Nat) { m <= k implies ch_coeff[R](p, k) = R.0 })
+}
+
+/// Multiplying by a monomial leaves only one term in the convolution.
+lemma ch_monomial_coeff[R: CommRing](d: Nat, r: R, p: Polynomial[R], k: Nat) {
+    polynomial_mul(polynomial_monomial(d, r), p).coeff(k) =
+        partial[R](nat_single_nonzero[R](r * p.coeff(k - d), d), k.suc)
+} by {
+    let q = polynomial_monomial(d, r)
+    let v = r * p.coeff(k - d)
+    let g = nat_single_nonzero[R](v, d)
+    forall(i: Nat) {
+        polynomial_mul_term_coeff(q, p, k, i) = q.coeff(i) * p.coeff(k - i)
+        if i = d {
+            polynomial_monomial_coeff_self(d, r)
+            q.coeff(d) = r
+            q.coeff(i) * p.coeff(k - i) = v
+            g(i) = v
+            polynomial_mul_term_coeff(q, p, k, i) = g(i)
+        } else {
+            polynomial_monomial_coeff_of_ne(d, r, i)
+            q.coeff(i) = R.0
+            mul_zero_left[R](p.coeff(k - i))
+            q.coeff(i) * p.coeff(k - i) = R.0
+            g(i) = R.0
+            polynomial_mul_term_coeff(q, p, k, i) = g(i)
+        }
+        polynomial_mul_term_coeff(q, p, k, i) = g(i)
+    }
+    function_extensionality(function(i: Nat) { polynomial_mul_term_coeff(q, p, k, i) }, g)
+    function(i: Nat) { polynomial_mul_term_coeff(q, p, k, i) } = g
+    polynomial_mul_coeff(q, p, k) =
+        partial[R](function(i: Nat) { polynomial_mul_term_coeff(q, p, k, i) }, k.suc)
+    polynomial_mul_coeff(q, p, k) = partial[R](g, k.suc)
+    polynomial_mul_coeff_apply(q, p, k)
+    polynomial_mul(q, p).coeff(k) = partial[R](g, k.suc)
+}
+
+/// Multiplication by a constant scales every coefficient.
+theorem ch_coeff_scale[R: CommRing](r: R, p: PolyC[R], k: Nat) {
+    ch_coeff[R](polyc_constant[R](r) * p, k) = r * ch_coeff[R](p, k)
+} by {
+    let q = polyc_constant[R](r)
+    polyc_typeclass_mul_eq_polyc_mul(q, p)
+    (q * p).underlying = polynomial_mul(q.underlying, p.underlying)
+    q.underlying = polynomial_constant(r)
+    polynomial_constant(r) = polynomial_monomial(Nat.0, r)
+    q.underlying = polynomial_monomial(Nat.0, r)
+    sub_zero(k)
+    k - Nat.0 = k
+    ch_monomial_coeff[R](Nat.0, r, p.underlying, k)
+    let v = r * p.underlying.coeff(k)
+    (q * p).underlying.coeff(k) = partial[R](nat_single_nonzero[R](v, Nat.0), k.suc)
+    not_lt_zero(k)
+    lt_or_lte(k, Nat.0)
+    Nat.0 <= k
+    lt_suc(k)
+    lte_and_lt(Nat.0, k, k.suc)
+    Nat.0 < k.suc
+    partial_nat_single_nonzero_of_lt[R](v, Nat.0, k.suc)
+    (q * p).underlying.coeff(k) = v
+    ch_coeff[R](q * p, k) = r * ch_coeff[R](p, k)
+}
+
+/// The constant coefficient of X times a polynomial is zero.
+theorem ch_coeff_x_zero[R: CommRing](p: PolyC[R]) {
+    ch_coeff[R](polyc_x[R] * p, Nat.0) = R.0
+} by {
+    let x = polyc_x[R]
+    polyc_typeclass_mul_eq_polyc_mul(x, p)
+    (x * p).underlying = polynomial_mul(x.underlying, p.underlying)
+    x.underlying = polynomial_monomial(Nat.1, R.1)
+    ch_monomial_coeff[R](Nat.1, R.1, p.underlying, Nat.0)
+    let g = nat_single_nonzero[R](R.1 * p.underlying.coeff(Nat.0 - Nat.1), Nat.1)
+    (x * p).underlying.coeff(Nat.0) = partial[R](g, Nat.0.suc)
+    partial_one[R](g)
+    partial[R](g, Nat.0.suc) = g(Nat.0)
+    Nat.0 != Nat.1
+    g(Nat.0) = R.0
+    ch_coeff[R](x * p, Nat.0) = R.0
+}
+
+/// Multiplication by X raises each exponent by one.
+theorem ch_coeff_x_suc[R: CommRing](p: PolyC[R], k: Nat) {
+    ch_coeff[R](polyc_x[R] * p, k.suc) = ch_coeff[R](p, k)
+} by {
+    let x = polyc_x[R]
+    polyc_typeclass_mul_eq_polyc_mul(x, p)
+    (x * p).underlying = polynomial_mul(x.underlying, p.underlying)
+    x.underlying = polynomial_monomial(Nat.1, R.1)
+    suc_sub_one(k)
+    k.suc - Nat.1 = k
+    ch_monomial_coeff[R](Nat.1, R.1, p.underlying, k.suc)
+    let v = p.underlying.coeff(k)
+    R.1 * v = v
+    (x * p).underlying.coeff(k.suc) = partial[R](nat_single_nonzero[R](v, Nat.1), k.suc.suc)
+    not_lt_zero(k)
+    lt_or_lte(k, Nat.0)
+    Nat.0 <= k
+    lte_suc_suc(Nat.0, k)
+    Nat.1 <= k.suc
+    lt_suc(k.suc)
+    lte_and_lt(Nat.1, k.suc, k.suc.suc)
+    Nat.1 < k.suc.suc
+    partial_nat_single_nonzero_of_lt[R](v, Nat.1, k.suc.suc)
+    (x * p).underlying.coeff(k.suc) = v
+    ch_coeff[R](x * p, k.suc) = ch_coeff[R](p, k)
+}

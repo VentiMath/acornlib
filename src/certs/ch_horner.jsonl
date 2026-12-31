@@ -1,0 +1,4 @@
+{"goal":"ch_horner[R](n, a, p, v, k, Nat.0, i) = R.0","p":[{"c":"function[T0: CommRing](x0: Nat, x1: Nat, x2: lib(data.fin.fin_matrix).Matrix[T0, x1, x1], x3: PolyC[T0], x4: lib(data.fin.fin).Fin[x1] -> T0, x5: Nat, x6: lib(data.fin.fin).Fin[x1]) { Nat.zero != x0 or ch_horner[T0](x1, x2, x3, x4, x5, x0, x6) = T0.0 }[R](Nat.0, n, a, p, v, k, i)"}]}
+{"goal":"ch_horner_zero","p":[]}
+{"goal":"ch_horner[R](n, a, p, v, k, m.suc, i) = ch_coeff[R](p, k) * v(i) + matrix_apply[R](n, a, ch_horner[R](n, a, p, v, k.suc, m), i)","p":[{"c":"function[T0: CommRing](x0: Nat, x1: Nat, x2: PolyC[T0], x3: Nat, x4: Nat, x5: lib(data.fin.fin).Fin[x4] -> T0, x6: lib(data.fin.fin).Fin[x4], x7: lib(data.fin.fin_matrix).Matrix[T0, x4, x4]) { x0.suc != x1 or ch_coeff[T0](x2, x3) * x5(x6) + matrix_apply[T0](x4, x7, ch_horner[T0](x4, x7, x2, x5, x3.suc, x0), x6) = ch_horner[T0](x4, x7, x2, x5, x3, x1, x6) }[R](m, m.suc, p, k, n, v, i, a)"}]}
+{"goal":"ch_horner_suc","p":[]}

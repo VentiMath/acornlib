@@ -1,0 +1,37 @@
+from nat import Nat
+from comm_ring import CommRing
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix
+from data.fin.fin_matrix_eigen import matrix_apply
+from algebra.algebraic_geometry import PolyC
+from ch_coeff import ch_coeff
+
+/// Horner evaluation at the matrix a, applied to v. The m coefficients starting
+/// at k contribute c_k v + c_{k+1} A v + ... + c_{k+m-1} A^{m-1} v.
+define ch_horner[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    k: Nat, m: Nat, i: Fin[n]) -> R {
+    match m {
+        Nat.zero { R.0 }
+        Nat.suc(l) {
+            ch_coeff[R](p, k) * v(i) + matrix_apply[R](n, a, ch_horner[R](n, a, p, v, k.suc, l), i)
+        }
+    }
+}
+
+/// The empty sum of powers acts by zero.
+theorem ch_horner_zero[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    k: Nat, i: Fin[n]) {
+    ch_horner[R](n, a, p, v, k, Nat.0, i) = R.0
+} by {
+    ch_horner[R](n, a, p, v, k, Nat.0, i) = R.0
+}
+
+/// The next coefficient contributes a multiple of v before the higher powers.
+theorem ch_horner_suc[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    k: Nat, m: Nat, i: Fin[n]) {
+    ch_horner[R](n, a, p, v, k, m.suc, i) =
+        ch_coeff[R](p, k) * v(i) + matrix_apply[R](n, a, ch_horner[R](n, a, p, v, k.suc, m), i)
+} by {
+    ch_horner[R](n, a, p, v, k, m.suc, i) =
+        ch_coeff[R](p, k) * v(i) + matrix_apply[R](n, a, ch_horner[R](n, a, p, v, k.suc, m), i)
+}

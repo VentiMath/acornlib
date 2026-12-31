@@ -1,0 +1,71 @@
+from nat import Nat, lte_trans
+from list import List
+from order import lte_max_left, lte_max_right
+from data.basic.logic import exists_intro
+from data.list.list_cons_membership import nil_not_contains, cons_contains_cases
+
+/// Two natural numbers have a common upper bound.
+theorem ch_common_bound(m: Nat, l: Nat) {
+    exists(t: Nat) { m <= t and l <= t }
+} by {
+    lte_max_left(m, l)
+    lte_max_right(m, l)
+    m <= m.max(l) and l <= m.max(l)
+    exists_intro(function(t: Nat) { m <= t and l <= t }, m.max(l))
+}
+
+/// A property that eventually holds at each index holds uniformly
+/// beyond a single bound on any finite list of indices.
+theorem ch_uniform_bound[I](xs: List[I], p: (I, Nat) -> Bool) {
+    (forall(i: I) { exists(m: Nat) { forall(k: Nat) { m <= k implies p(i, k) } } }) implies
+        exists(m: Nat) { forall(i: I, k: Nat) { xs.contains(i) and m <= k implies p(i, k) } }
+} by {
+    if forall(i: I) { exists(m: Nat) { forall(k: Nat) { m <= k implies p(i, k) } } } {
+        define bounded(ys: List[I]) -> Bool {
+            exists(m: Nat) { forall(i: I, k: Nat) { ys.contains(i) and m <= k implies p(i, k) } }
+        }
+        forall(i: I) {
+            nil_not_contains[I](i)
+            not List.nil[I].contains(i)
+        }
+        exists_intro(function(m: Nat) {
+            forall(i: I, k: Nat) { List.nil[I].contains(i) and m <= k implies p(i, k) }
+        }, Nat.0)
+        bounded(List.nil[I])
+        forall(h: I, t: List[I]) {
+            if bounded(t) {
+                let (m: Nat) satisfy { forall(k: Nat) { m <= k implies p(h, k) } }
+                let (l: Nat) satisfy {
+                    forall(i: I, k: Nat) { t.contains(i) and l <= k implies p(i, k) }
+                }
+                ch_common_bound(m, l)
+                let (u: Nat) satisfy { m <= u and l <= u }
+                forall(i: I, k: Nat) {
+                    if List.cons(h, t).contains(i) and u <= k {
+                        if h = i {
+                            lte_trans(m, u, k)
+                            m <= k
+                            p(h, k)
+                            p(i, k)
+                        } else {
+                            cons_contains_cases(h, t, i)
+                            t.contains(i)
+                            lte_trans(l, u, k)
+                            l <= k
+                            p(i, k)
+                        }
+                        p(i, k)
+                    }
+                }
+                exists_intro(function(b: Nat) {
+                    forall(i: I, k: Nat) { List.cons(h, t).contains(i) and b <= k implies p(i, k) }
+                }, u)
+                bounded(List.cons(h, t))
+            }
+        }
+        List.induction(bounded)
+        (forall(ys: List[I]) { bounded(ys) })
+        bounded(xs)
+        exists(m: Nat) { forall(i: I, k: Nat) { xs.contains(i) and m <= k implies p(i, k) } }
+    }
+}

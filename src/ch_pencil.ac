@@ -1,0 +1,115 @@
+from nat import Nat
+from comm_ring import CommRing
+from algebra.zero import Zero
+from algebra.algebraic_geometry import PolyC, polyc_x, polyc_constant
+from algebra.ring.ring import mul_sub_right, mul_zero_left
+from algebra.add_comm_group import sub_add_cancel
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix, matrix_entry, matrix_entry_self
+from data.fin.fin_matrix_eigen import matrix_apply_term
+from ch_coeff import ch_coeff, ch_coeff_scale, ch_coeff_sub, ch_coeff_zero,
+    ch_coeff_x_zero, ch_coeff_x_suc
+
+/// The polynomial entry of XI − A in row i and column j.
+define ch_pencil_entry[R: CommRing](n: Nat, a: Matrix[R, n, n], i: Fin[n], j: Fin[n]) -> PolyC[R] {
+    (if i = j { polyc_x[R] } else { Zero.0[PolyC[R]] }) - polyc_constant[R](a.entry(i, j))
+}
+
+/// The characteristic matrix XI − A over the polynomial ring.
+define ch_pencil[R: CommRing](n: Nat, a: Matrix[R, n, n]) -> Matrix[PolyC[R], n, n] {
+    Matrix[PolyC[R], n, n].new(ch_pencil_entry[R](n, a))
+}
+
+/// Coefficients shifted up one degree, with zero in the constant position.
+define ch_shift[R: CommRing](p: PolyC[R], k: Nat) -> R {
+    match k {
+        Nat.zero { R.0 }
+        Nat.suc(l) { ch_coeff[R](p, l) }
+    }
+}
+
+/// A shifted coefficient sequence starts at zero.
+theorem ch_shift_zero[R: CommRing](p: PolyC[R]) {
+    ch_shift[R](p, Nat.0) = R.0
+}
+
+/// Each coefficient occurs one place later after shifting.
+theorem ch_shift_suc[R: CommRing](p: PolyC[R], k: Nat) {
+    ch_shift[R](p, k.suc) = ch_coeff[R](p, k)
+}
+
+/// Multiplication by X shifts all the coefficients.
+theorem ch_coeff_x[R: CommRing](p: PolyC[R], k: Nat) {
+    ch_coeff[R](polyc_x[R] * p, k) = ch_shift[R](p, k)
+} by {
+    match k {
+        Nat.zero {
+            ch_coeff_x_zero[R](p)
+            k = Nat.0
+            ch_shift_zero[R](p)
+            ch_shift[R](p, k) = R.0
+            ch_coeff[R](polyc_x[R] * p, Nat.0) = R.0
+            ch_coeff[R](polyc_x[R] * p, k) = ch_shift[R](p, k)
+        }
+        Nat.suc(l) {
+            ch_coeff_x_suc[R](p, l)
+            k = l.suc
+            ch_shift_suc[R](p, l)
+            ch_shift[R](p, k) = ch_coeff[R](p, l)
+            ch_coeff[R](polyc_x[R] * p, k) = ch_shift[R](p, k)
+        }
+    }
+}
+
+/// Adding back the contribution of the constant term leaves the product qp.
+lemma ch_coeff_restore[R: CommRing](q: PolyC[R], p: PolyC[R], r: R, k: Nat) {
+    ch_coeff[R]((q - polyc_constant[R](r)) * p, k) + r * ch_coeff[R](p, k) =
+        ch_coeff[R](q * p, k)
+} by {
+    let c = polyc_constant[R](r)
+    mul_sub_right[PolyC[R]](q, c, p)
+    (q - c) * p = q * p - c * p
+    ch_coeff_sub[R](q * p, c * p, k)
+    ch_coeff[R]((q - c) * p, k) = ch_coeff[R](q * p, k) - ch_coeff[R](c * p, k)
+    ch_coeff_scale[R](r, p, k)
+    ch_coeff[R](c * p, k) = r * ch_coeff[R](p, k)
+    sub_add_cancel[R](ch_coeff[R](q * p, k), ch_coeff[R](c * p, k))
+}
+
+/// Adding back the contribution from A leaves a shifted coefficient on the diagonal.
+theorem ch_pencil_term[R: CommRing](n: Nat, a: Matrix[R, n, n], v: Fin[n] -> PolyC[R],
+    i: Fin[n], j: Fin[n], k: Nat) {
+    ch_coeff[R](matrix_apply_term[PolyC[R]](n, ch_pencil[R](n, a), v, i, j), k) +
+        a.entry(i, j) * ch_coeff[R](v(j), k) = if i = j { ch_shift[R](v(i), k) } else { R.0 }
+} by {
+    let b = ch_pencil[R](n, a)
+    let t = matrix_apply_term[PolyC[R]](n, b, v, i, j)
+    let r = a.entry(i, j)
+    let q = if i = j { polyc_x[R] } else { Zero.0[PolyC[R]] }
+    matrix_entry_self[PolyC[R]](n, n, b, i, j)
+    b.entry = ch_pencil_entry[R](n, a)
+    b.entry(i, j) = ch_pencil_entry[R](n, a, i, j)
+    ch_pencil_entry[R](n, a, i, j) =
+        (if i = j { polyc_x[R] } else { Zero.0[PolyC[R]] }) - polyc_constant[R](a.entry(i, j))
+    ch_pencil_entry[R](n, a, i, j) = q - polyc_constant[R](r)
+    b.entry(i, j) = q - polyc_constant[R](r)
+    t = matrix_entry[PolyC[R]](n, n, b, i, j) * v(j)
+    t = (q - polyc_constant[R](r)) * v(j)
+    ch_coeff_restore[R](q, v(j), r, k)
+    ch_coeff[R](t, k) + r * ch_coeff[R](v(j), k) = ch_coeff[R](q * v(j), k)
+    let result = if i = j { ch_shift[R](v(i), k) } else { R.0 }
+    if i = j {
+        q = polyc_x[R]
+        ch_coeff_x[R](v(i), k)
+        result = ch_shift[R](v(i), k)
+        ch_coeff[R](q * v(j), k) = result
+    } else {
+        q = Zero.0[PolyC[R]]
+        mul_zero_left[PolyC[R]](v(j))
+        q * v(j) = Zero.0[PolyC[R]]
+        ch_coeff_zero[R](k)
+        result = R.0
+        ch_coeff[R](q * v(j), k) = result
+    }
+    ch_coeff[R](t, k) + r * ch_coeff[R](v(j), k) = result
+}

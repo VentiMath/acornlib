@@ -204,6 +204,18 @@
     "category/product_category_projection_functors.ac": "f33aa0c11932d1a55999e793e85338dcba579877d3d0c9f15fb5c1d158947a08",
     "category/terminal_category.ac": "17724671979a29ed165ae7a19638439687bd6d77652b2ad2e79e60e42c09ad6e",
     "category/yoneda.ac": "b824f2f3601346719317bc01d25185ad2a3d87029b5e68cff53522fb85db00bf",
+    "cayley_hamilton.ac": "b91847d1ff345d5bafdcb2a8e4d54f8b85f59a06ec4a21c9a46930e37e389102",
+    "ch_bound.ac": "b5ce9f55697fad65837b45e07a4f510fcae51a695b5002cada12f66ff1b04c99",
+    "ch_cancel.ac": "930cb819ecd17f11aedbb2b6178aa2c771160dcb6d4c87198670040afbd621c2",
+    "ch_characteristic.ac": "0c05ed56a0a0227852bf3332addc6bf8e070e6659aa9ffa5f0452a94b82d44a4",
+    "ch_coeff.ac": "af8f7471b3abeb99f98f1c1b7858e3317ed68c6d6cff9b1a5fc97bf10ef96b7f",
+    "ch_evaluation.ac": "c57ac1ff6f1674232610fdcdef96d25fdd3c0ca29381e9311a8babf3dca3d663",
+    "ch_horner.ac": "e26942dd23347006e5e7b2e21caacacc65a203b6fcd46a69722df28ab207e524",
+    "ch_pencil.ac": "04ab534e8c2d5bba997b98e173b8b5fb85663e3b5ffd2ca86c9cda4d0ac38c2d",
+    "ch_row.ac": "92f055b94a06da61065b0ef3021df2200a6f299b76ac46ae65eb8cbc5ea449bb",
+    "ch_stable.ac": "34ffc33586e7e4156c71314d3b20ea8f34615d7f957c3ea09c9921621504cc20",
+    "ch_sum.ac": "194c97c42a7efbfb571be76f8f95fe5b90a9d837c2f2d58f3a3bff29197ba0eb",
+    "ch_tail.ac": "7c25cf933e32dbe94f729376dce4bb93241b8b4fcc129f6c2100691ec472c15c",
     "chart.ac": "b9076fea902ead9d57852344668f042ab9edec0afe1b34dd649e8615f5a1fa18",
     "chart_operations.ac": "1000d33a4a5ebef6c5ef5ea2b20bdaafdff069a34af40a27ef0b6e261a929b3a",
     "charted_space.ac": "0637fdcb97d49c42e25d3bf362e44acdf5180e0bf2c6421eda175cdeebcd93a9",
@@ -580,7 +592,7 @@
     "real": "cb35ddb616b3a622a7f6e338ce7ba7b797c5d94074c3cd2be58d8c4cb752742c",
     "semiring": "dc54b951669d380b048f3908d8c7e82fd16ed8cfa9534441827786ae764746e6",
     "sum_type": "76c7060f010e1a0fc1896c1407a92be3a6d37df28bbcfebc10f8a42062d84a6d",
-    "top100": "a2049e0b02ad850495f76fd05f71ea4b516a02e1aba51bfb9c0eb30699055747",
+    "top100": "2375eeda6aba9ca037391a72fd80e3352a18b523f9320a6d1c8f172c03f397ad",
     "zmod": "0e437179af3023e23884a2a73601f440ee6827036dcd2f4022bc95f564b92918"
   }
 }

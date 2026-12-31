@@ -1,0 +1,84 @@
+from nat import Nat, lt_suc, lte_trans, add_zero_left
+from comm_ring import CommRing
+from algebra.algebraic_geometry import PolyC
+from data.fin.fin import Fin
+from data.fin.fin_matrix import Matrix
+from list import List
+from cramer_enum import cramer_indices, cramer_indices_contains
+from ch_coeff import ch_coeff, ch_coeff_bounded
+from ch_bound import ch_common_bound, ch_uniform_bound
+from ch_pencil import ch_shift, ch_shift_zero, ch_shift_suc
+from ch_row import ch_previous
+from ch_cancel import ch_boundary, ch_recurrence, ch_telescope
+from ch_horner import ch_horner
+from ch_evaluation import ch_length, matrix_polynomial_vector
+from ch_stable import ch_support, ch_stable
+
+/// One cutoff suffices for every coordinate of a polynomial vector.
+theorem ch_previous_bound[R: CommRing](n: Nat, q: Fin[n] -> PolyC[R]) {
+    exists(m: Nat) { forall(k: Nat) { m <= k implies ch_boundary[R](n, q, k.suc) } }
+} by {
+    define vanishes(i: Fin[n], k: Nat) -> Bool { ch_coeff[R](q(i), k) = R.0 }
+    forall(i: Fin[n]) {
+        ch_coeff_bounded[R](q(i))
+        let m: Nat satisfy { forall(k: Nat) { m <= k implies ch_coeff[R](q(i), k) = R.0 } }
+        forall(k: Nat) {
+            if m <= k {
+                ch_coeff[R](q(i), k) = R.0
+                vanishes(i, k)
+            }
+        }
+        exists(l: Nat) { forall(k: Nat) { l <= k implies vanishes(i, k) } }
+    }
+    let xs = cramer_indices(n)
+    ch_uniform_bound[Fin[n]](xs, vanishes)
+    let m: Nat satisfy { forall(i: Fin[n], k: Nat) { xs.contains(i) and m <= k implies vanishes(i, k) } }
+    forall(k: Nat) {
+        if m <= k {
+            forall(i: Fin[n]) {
+                cramer_indices_contains(n, i)
+                xs.contains(i)
+                vanishes(i, k)
+                ch_coeff[R](q(i), k) = R.0
+                ch_shift_suc[R](q(i), k)
+                ch_shift[R](q(i), k.suc) = R.0
+                ch_previous[R](n, q, k.suc, i) = R.0
+            }
+            ch_boundary[R](n, q, k.suc)
+        }
+    }
+    (forall(k: Nat) { m <= k implies ch_boundary[R](n, q, k.suc) })
+    exists(l: Nat) { forall(k: Nat) { l <= k implies ch_boundary[R](n, q, k.suc) } }
+}
+
+/// If (XI − A)q = pv coefficient by coefficient, then p(A)v vanishes.
+/// Start above the supports of both p and q and finish at the zero preceding q₀.
+theorem ch_annihilation[R: CommRing](n: Nat, a: Matrix[R, n, n], p: PolyC[R], v: Fin[n] -> R,
+    q: Fin[n] -> PolyC[R], i: Fin[n]) {
+    ch_recurrence[R](n, a, p, v, q) implies matrix_polynomial_vector[R](n, a, p, v, i) = R.0
+} by {
+    if ch_recurrence[R](n, a, p, v, q) {
+        ch_previous_bound[R](n, q)
+        let m: Nat satisfy { forall(k: Nat) { m <= k implies ch_boundary[R](n, q, k.suc) } }
+        let l = ch_length[R](p)
+        ch_support[R](p, l)
+        ch_common_bound(m, l)
+        let t: Nat satisfy { m <= t and l <= t }
+        ch_boundary[R](n, q, t.suc)
+        add_zero_left(t.suc)
+        ch_boundary[R](n, q, Nat.0 + t.suc)
+        ch_telescope[R](n, a, p, v, q, Nat.0, t.suc, i)
+        ch_horner[R](n, a, p, v, Nat.0, t.suc, i) = ch_previous[R](n, q, Nat.0, i)
+        ch_shift_zero[R](q(i))
+        ch_previous[R](n, q, Nat.0, i) = ch_shift[R](q(i), Nat.0)
+        ch_previous[R](n, q, Nat.0, i) = R.0
+        lt_suc(t)
+        t <= t.suc
+        lte_trans(l, t, t.suc)
+        l <= t.suc
+        ch_stable[R](n, a, p, v, l, t.suc, i)
+        ch_horner[R](n, a, p, v, Nat.0, l, i) = ch_horner[R](n, a, p, v, Nat.0, t.suc, i)
+        matrix_polynomial_vector[R](n, a, p, v, i) = ch_horner[R](n, a, p, v, Nat.0, l, i)
+        matrix_polynomial_vector[R](n, a, p, v, i) = R.0
+    }
+}

@@ -1,0 +1,64 @@
+from nat import Nat
+from algebra.zero import Zero
+from algebra.add_semigroup import add_fn
+from algebra.algebraic_geometry import PolyC
+from comm_ring import CommRing
+from list import List, sum, map, map_sum_add, sum_map_of_pointwise
+from ch_coeff import ch_coeff, ch_coeff_zero, ch_coeff_add
+
+/// The coefficient of a finite sum is the sum of the corresponding coefficients.
+theorem ch_sum_coeff[R: CommRing, I](xs: List[I], f: I -> PolyC[R], k: Nat, g: I -> R) {
+    (forall(i: I) { ch_coeff[R](f(i), k) = g(i) }) implies
+        ch_coeff[R](sum[PolyC[R]](map[I, PolyC[R]](xs, f)), k) = sum[R](map[I, R](xs, g))
+} by {
+    if forall(i: I) { ch_coeff[R](f(i), k) = g(i) } {
+        define p(ys: List[I]) -> Bool {
+            ch_coeff[R](sum[PolyC[R]](map[I, PolyC[R]](ys, f)), k) = sum[R](map[I, R](ys, g))
+        }
+        map[I, PolyC[R]](List.nil[I], f) = List.nil[PolyC[R]]
+        sum[PolyC[R]](List.nil[PolyC[R]]) = Zero.0[PolyC[R]]
+        ch_coeff_zero[R](k)
+        ch_coeff[R](Zero.0[PolyC[R]], k) = R.0
+        map[I, R](List.nil[I], g) = List.nil[R]
+        sum[R](List.nil[R]) = R.0
+        p(List.nil[I])
+        forall(i: I, ys: List[I]) {
+            if p(ys) {
+                let t = sum[PolyC[R]](map[I, PolyC[R]](ys, f))
+                map[I, PolyC[R]](List.cons(i, ys), f) = List.cons(f(i), map[I, PolyC[R]](ys, f))
+                sum[PolyC[R]](map[I, PolyC[R]](List.cons(i, ys), f)) = f(i) + t
+                ch_coeff_add[R](f(i), t, k)
+                ch_coeff[R](f(i) + t, k) = ch_coeff[R](f(i), k) + ch_coeff[R](t, k)
+                ch_coeff[R](f(i), k) = g(i)
+                ch_coeff[R](t, k) = sum[R](map[I, R](ys, g))
+                ch_coeff[R](f(i) + t, k) = g(i) + sum[R](map[I, R](ys, g))
+                map[I, R](List.cons(i, ys), g) = List.cons(g(i), map[I, R](ys, g))
+                sum[R](map[I, R](List.cons(i, ys), g)) = g(i) + sum[R](map[I, R](ys, g))
+                p(List.cons(i, ys))
+            }
+        }
+        List.induction(p)
+        (forall(ys: List[I]) { p(ys) })
+        p(xs)
+        ch_coeff[R](sum[PolyC[R]](map[I, PolyC[R]](xs, f)), k) = sum[R](map[I, R](xs, g))
+    }
+}
+
+/// A pointwise decomposition into two summands also decomposes the total.
+theorem ch_unbalance[R: CommRing, I](xs: List[I], a: I -> R, b: I -> R, c: I -> R) {
+    (forall(j: I) { a(j) = b(j) + c(j) }) implies
+        sum[R](map[I, R](xs, a)) = sum[R](map[I, R](xs, b)) + sum[R](map[I, R](xs, c))
+} by {
+    if forall(j: I) { a(j) = b(j) + c(j) } {
+        forall(j: I) {
+            a(j) = b(j) + c(j)
+            add_fn[I, R](b, c, j) = b(j) + c(j)
+            a(j) = add_fn[I, R](b, c, j)
+        }
+        sum_map_of_pointwise[I, R](xs, a, add_fn[I, R](b, c))
+        sum[R](map[I, R](xs, a)) = sum[R](map[I, R](xs, add_fn[I, R](b, c)))
+        map_sum_add[I, R](xs, b, c)
+        sum[R](map[I, R](xs, b)) + sum[R](map[I, R](xs, c)) = sum[R](map[I, R](xs, add_fn[I, R](b, c)))
+        sum[R](map[I, R](xs, a)) = sum[R](map[I, R](xs, b)) + sum[R](map[I, R](xs, c))
+    }
+}

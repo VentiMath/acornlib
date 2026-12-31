@@ -1,0 +1,12 @@
+{"goal":"w(j) = matrix_cramer[PolyC[R]](n, b, u, j)","p":[{"c":"function(x0: lib(data.fin.fin).Fin[n]) { ch_witness[R](n, a, v, x0) = w(x0) }(j)"},{"c":"ch_constant_vector[R](n, v) = u"},{"c":"function[T0: CommRing](x0: Nat, x1: lib(data.fin.fin_matrix).Matrix[T0, x0, x0], x2: lib(data.fin.fin).Fin[x0] -> T0, x3: lib(data.fin.fin).Fin[x0]) { matrix_cramer[PolyC[T0]](x0, ch_pencil[T0](x0, x1), ch_constant_vector[T0](x0, x2), x3) = ch_witness[T0](x0, x1, x2, x3) }[R](n, a, v, j)"}]}
+{"goal":"w = matrix_cramer[PolyC[R]](n, b, u)","p":[]}
+{"goal":"matrix_apply[PolyC[R]](n, b, w, i) = matrix_det[PolyC[R]](n, b) * u(i)","p":[{"c":"matrix_cramer[PolyC[R]](n, b, u) = w"},{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { lib(algebra.mul).Mul.mul[PolyC[T0]](x0, x1) = x0 * x1 }[R](matrix_det[PolyC[R]](n, b), u(i))"}]}
+{"goal":"u(i) = polyc_constant(v(i))","p":[{"c":"function(x0: lib(data.fin.fin).Fin[n]) { ch_constant_vector[R](n, v, x0) = u(x0) }(i)"},{"c":"function[T0: CommRing](x0: Nat, x1: lib(data.fin.fin).Fin[x0] -> T0, x2: lib(data.fin.fin).Fin[x0]) { ch_constant_vector[T0](x0, x1, x2) = polyc_constant[T0](x1(x2)) }[R](n, v, i)"}]}
+{"goal":"matrix_charpoly[R](n, a) = matrix_det[PolyC[R]](n, b)","p":[{"c":"function[T0: CommRing](x0: Nat, x1: lib(data.fin.fin_matrix).Matrix[T0, x0, x0]) { matrix_det[PolyC[T0]](x0, ch_pencil[T0](x0, x1)) = matrix_charpoly[T0](x0, x1) }[R](n, a)"}]}
+{"goal":"ch_witness_identity","p":[]}
+{"goal":"lhs = p * c","p":[]}
+{"goal":"p * c = c * p","p":[{"c":"function[T0: CommRing](x0: PolyC[T0], x1: PolyC[T0]) { x0 * x1 = x1 * x0 }[R](c, p)"}]}
+{"goal":"ch_coeff[R](c * p, k) = v(i) * ch_coeff[R](p, k)","p":[]}
+{"goal":"v(i) * ch_coeff[R](p, k) = ch_coeff[R](p, k) * v(i)","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[R](v(i), ch_coeff[R](p, k))"}]}
+{"goal":"ch_coeff[R](lhs, k) = ch_coeff[R](p, k) * v(i)","p":[]}
+{"goal":"ch_witness_coeff","p":[]}
