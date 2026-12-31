@@ -1,0 +1,50 @@
+from nat import Nat
+from algebra.ring.ring import mul_zero_left
+from complex import Complex
+from cubic_roots import cubic_sqrt_exists, cubic_cbrt_exists, cubic_unity_exists
+from cubic_pair import cardano_radicals, cubic_radicand_product, cubic_pair_nonzero, cubic_pair_zero
+
+/// For any first cube root, the other can be chosen compatibly.
+/// If the first is zero then p = 0, so no division is necessary.
+theorem cubic_partner(p: Complex, u: Complex, b: Complex) {
+    u.pow(Nat.3) * b = p.pow(Nat.3) implies
+        exists(v: Complex) { u * v = p and v.pow(Nat.3) = b }
+} by {
+    if u = Complex.0 {
+        Complex.0.pow(Nat.3) = Complex.0
+        Complex.0 * b = p.pow(Nat.3)
+        cubic_pair_zero(p, b)
+        p = Complex.0
+        cubic_cbrt_exists(b)
+        let v: Complex satisfy { v.pow(Nat.3) = b }
+        mul_zero_left(v)
+        u * v = p
+        u * v = p and v.pow(Nat.3) = b
+        exists(t: Complex) { u * t = p and t.pow(Nat.3) = b }
+    } else {
+        cubic_pair_nonzero(p, u, b)
+        u * (p * u.inverse) = p
+        (p * u.inverse).pow(Nat.3) = b
+        exists(t: Complex) { u * t = p and t.pow(Nat.3) = b }
+    }
+}
+
+/// Every complex depressed cubic admits a compatible choice of radicals.
+theorem cardano_radicals_exist(p: Complex, q: Complex) {
+    exists(r: Complex, u: Complex, v: Complex, w: Complex) {
+        cardano_radicals(p, q, r, u, v, w)
+    }
+} by {
+    cubic_sqrt_exists(q * q + -p.pow(Nat.3))
+    let r: Complex satisfy { r * r = q * q + -p.pow(Nat.3) }
+    cubic_cbrt_exists(q + r)
+    let u: Complex satisfy { u.pow(Nat.3) = q + r }
+    cubic_radicand_product(p, q, r)
+    (q + r) * (q + -r) = p.pow(Nat.3)
+    u.pow(Nat.3) * (q + -r) = p.pow(Nat.3)
+    cubic_partner(p, u, q + -r)
+    let v: Complex satisfy { u * v = p and v.pow(Nat.3) = q + -r }
+    cubic_unity_exists
+    let w: Complex satisfy { w * w + w + Complex.1 = Complex.0 }
+    cardano_radicals(p, q, r, u, v, w)
+}

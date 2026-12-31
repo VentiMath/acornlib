@@ -1,0 +1,26 @@
+{"goal":"(q + r) * q = q * q + r * q","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x2 * x1 = (x0 + x2) * x1 }[F](q, q, r)"}]}
+{"goal":"(q + r) * -r = -(q * r) + -(r * r)","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x2 * x1 = (x0 + x2) * x1 }[F](q, -r, r)"}]}
+{"goal":"(q + r) * (q + -r) = (q + r) * q + (q + r) * -r","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x0 * x2 = x0 * (x1 + x2) }[F](q + r, q, -r)"}]}
+{"goal":"r * q = q * r","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[F](q, r)"}]}
+{"goal":"q * q + r * q + (-(q * r) + -(r * r)) = q * q + (r * q + -(q * r)) + -(r * r)","p":[{"c":"function[T0: lib(algebra.add_semigroup).AddSemigroup](x0: T0, x1: T0, x2: T0) { x0 + x1 + x2 = x0 + (x1 + x2) }[F](q * q + r * q, -(q * r), -(r * r))"},{"r":"inst","c":"function[T0: lib(algebra.add_semigroup).AddSemigroup](x0: T0, x1: T0, x2: T0) { x0 + x1 + x2 = x0 + (x1 + x2) }[F](q * q, r * q, -(q * r))","f":[0]}]}
+{"goal":"r * q + -(q * r) = F.0","p":[{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0) { x0 + -x0 = T0.0 }[F](r * q)"}]}
+{"goal":"(q + r) * (q + -r) = q * q + -(r * r)","p":[{"c":"function[T0: lib(algebra.add_semigroup).AddSemigroup](x0: T0, x1: T0, x2: T0) { x0 + x1 + x2 = x0 + (x1 + x2) }[F](q * q, r * q + -(q * r), -(r * r))"},{"c":"function[T0: lib(algebra.add_monoid).AddMonoid](x0: T0) { T0.0 + x0 = x0 }[F](r * -r)"}]}
+{"goal":"r * r = q * q + -t","p":[]}
+{"goal":"-(r * r) = t + -(q * q)","p":[]}
+{"goal":"-(r * r) = -(q * q) + t","p":[{"c":"function[T0: lib(algebra.add_comm_semigroup).AddCommSemigroup](x0: T0, x1: T0) { x0 + x1 = x1 + x0 }[F](t, -(q * q))"}]}
+{"goal":"q * q + -(r * r) = q * q + -(q * q) + t","p":[{"c":"function[T0: lib(algebra.add_semigroup).AddSemigroup](x0: T0, x1: T0, x2: T0) { x0 + x1 + x2 = x0 + (x1 + x2) }[F](q * q, -(q * q), t)"}]}
+{"goal":"cubic_radicand_product","p":[{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0) { x0 + -x0 = T0.0 }[F](q * q)"},{"c":"function[T0: lib(algebra.add_monoid).AddMonoid](x0: T0) { T0.0 + x0 = x0 }[F](--t)"}]}
+{"goal":"r + -r = F.0","p":[{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0) { x0 + -x0 = T0.0 }[F](r)"}]}
+{"goal":"cubic_radicand_sum","p":[{"c":"function[T0: lib(algebra.add_comm_semigroup).AddCommSemigroup](x0: T0, x1: T0) { x0 + x1 = x1 + x0 }[F](q + q, r + -r)"},{"c":"function[T0: lib(algebra.add_monoid).AddMonoid](x0: T0) { T0.0 + x0 = x0 }[F](q + q)"}]}
+{"goal":"u * u.inverse = F.1","p":[{"c":"F.0 != u and p.pow(Nat.3) = u.pow(Nat.3) * b"},{"r":"br","c":"F.0 != u","f":[0],"k":"pos_and_left","i":0}]}
+{"goal":"u * (p * u.inverse) = u * u.inverse * p","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[F](p, u.inverse)"},{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[F](u, u.inverse, p)"}]}
+{"goal":"u * (p * u.inverse) = p","p":[{"c":"function[T0: lib(algebra.monoid.monoid).Monoid](x0: T0) { T0.1 * x0 = x0 }[F](p)"}]}
+{"goal":"u.pow(Nat.3) * (p * u.inverse).pow(Nat.3) = p.pow(Nat.3)","p":[]}
+{"goal":"u.pow(Nat.3) != F.0","p":[{"c":"F.0 != u and p.pow(Nat.3) = u.pow(Nat.3) * b"},{"r":"br","c":"F.0 != u","f":[0],"k":"pos_and_left","i":0}]}
+{"goal":"u.pow(Nat.3) * (p * u.inverse).pow(Nat.3) = u.pow(Nat.3) * b","p":[{"c":"u * (p * u.inverse) = p"},{"c":"u.pow(Nat.3) * (p * u.inverse).pow(Nat.3) = (u * (p * u.inverse)).pow(Nat.3)"},{"c":"u.pow(Nat.3) * (p * u.inverse).pow(Nat.3) != u.pow(Nat.3) * b"},{"c":"F.0 != u and p.pow(Nat.3) = u.pow(Nat.3) * b"},{"r":"br","c":"u.pow(Nat.3) * b = p.pow(Nat.3)","f":[3],"k":"pos_and_right","i":0}]}
+{"goal":"(p * u.inverse).pow(Nat.3) = b","p":[]}
+{"goal":"u * (p * u.inverse) = p and (p * u.inverse).pow(Nat.3) = b","p":[]}
+{"goal":"cubic_pair_nonzero","p":[]}
+{"goal":"p.pow(Nat.3) = F.0","p":[]}
+{"goal":"Nat.3 != Nat.0","p":[{"c":"Nat.2.suc = Nat.0"},{"c":"function(x0: Nat) { Nat.0 != x0.suc }(Nat.2)"}]}
+{"goal":"cubic_pair_zero","p":[{"c":"F.0 = p.pow(Nat.3) = (F.0 = p) or Nat.3 = Nat.0"},{"r":"br","c":"p.pow(Nat.3) != F.0 or F.0 = p or Nat.3 = Nat.0","f":[0],"k":"bool_eq_not_l_or_r","i":0}]}

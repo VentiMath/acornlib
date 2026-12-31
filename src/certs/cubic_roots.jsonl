@@ -1,0 +1,46 @@
+{"goal":"Real.0 < Real.1","p":[]}
+{"goal":"Real.0 < Real.1 + Real.1","p":[]}
+{"goal":"Real.0 != Real.1 + Real.1","p":[]}
+{"goal":"(Complex.1 + Complex.1).re = Real.1 + Real.1","p":[]}
+{"goal":"cubic_two_nonzero","p":[]}
+{"goal":"Real.0 < Real.1","p":[]}
+{"goal":"Real.0 < Real.1 + Real.1","p":[]}
+{"goal":"Real.0 < Real.1 + Real.1 + Real.1","p":[]}
+{"goal":"Real.0 != Real.1 + Real.1 + Real.1","p":[]}
+{"goal":"(Complex.1 + Complex.1 + Complex.1).re = Real.1 + Real.1 + Real.1","p":[]}
+{"goal":"cubic_three_nonzero","p":[]}
+{"goal":"polynomial_eval(polynomial_constant(-z), x) = -z","p":[]}
+{"goal":"polynomial_eval(q, x) = polynomial_eval(p, x) + -z","p":[]}
+{"goal":"polynomial_eval(q, Complex.0) != polynomial_eval(q, Complex.1)","p":[{"c":"function(x0: Complex) { polynomial_eval(p, x0) + -z = polynomial_eval(q, x0) }(Complex.0)"},{"r":"inst","c":"function(x0: Complex) { polynomial_eval(p, x0) + -z = polynomial_eval(q, x0) }(Complex.1)","f":[0]}]}
+{"goal":"exists(k0: Complex, k1: Complex) { polynomial_eval(q, k0) != polynomial_eval(q, k1) }","p":[{"c":"not exists(k0: Complex, k1: Complex) { polynomial_eval(q, k1) != polynomial_eval(q, k0) }"},{"r":"br","c":"(forall(x0: Complex) { not exists(k0: Complex) { polynomial_eval(q, x0) != polynomial_eval(q, k0) } })","f":[0],"k":"neg_exists","i":0},{"r":"inst","c":"function(x0: Complex) { not exists(k0: Complex) { polynomial_eval(q, x0) != polynomial_eval(q, k0) } }(Complex.1)","f":[1]},{"r":"br","c":"(forall(x0: Complex) { polynomial_eval(q, Complex.1) = polynomial_eval(q, x0) })","f":[2],"k":"neg_exists","i":0},{"r":"br","c":"function(x0: Complex, x1: Complex) { polynomial_eval(q, x0) = polynomial_eval(q, x1) }(Complex.1, Complex.0)","f":[1],"g":true,"k":"neg_exists","i":0},{"r":"inst","c":"function(x0: Complex, x1: Complex) { polynomial_eval(q, x0) = polynomial_eval(q, x1) }(Complex.1, Complex.0)","f":[4]}]}
+{"goal":"exists(k0: Complex) { polynomial_eval(q, k0) = Complex.0 }","p":[]}
+{"goal":"polynomial_eval(p, x) + -z = Complex.0","p":[{"c":"function(x0: Complex) { polynomial_eval(p, x0) + -z = polynomial_eval(q, x0) }(x)"}]}
+{"goal":"polynomial_eval(p, x) = z","p":[]}
+{"goal":"cubic_polynomial_surjective","p":[{"c":"not exists(k0: Complex) { polynomial_eval(p, k0) = z }"},{"r":"br","c":"(forall(x0: Complex) { polynomial_eval(p, x0) != z })","f":[0],"k":"neg_exists","i":0},{"r":"inst","c":"function(x0: Complex) { polynomial_eval(p, x0) != z }(x)","f":[1]}]}
+{"goal":"cubic_monomial_square","p":[]}
+{"goal":"polynomial_eval(polynomial_mul[Complex](s, t), x) = polynomial_eval(s, x) * polynomial_eval(t, x)","p":[]}
+{"goal":"polynomial_eval(t, x) = x","p":[]}
+{"goal":"cubic_monomial_cube","p":[]}
+{"goal":"polynomial_eval(p, Complex.0) = Complex.0","p":[]}
+{"goal":"polynomial_eval(p, Complex.1) = Complex.1","p":[]}
+{"goal":"Complex.0 != Complex.1","p":[]}
+{"goal":"polynomial_eval(p, Complex.0) != polynomial_eval(p, Complex.1)","p":[]}
+{"goal":"exists(k0: Complex) { polynomial_eval(p, k0) = z }","p":[]}
+{"goal":"x * x = z","p":[]}
+{"goal":"cubic_sqrt_exists","p":[{"c":"not exists(k0: Complex) { k0 * k0 = z }"},{"r":"br","c":"(forall(x0: Complex) { x0 * x0 != z })","f":[0],"k":"neg_exists","i":0},{"r":"inst","c":"function(x0: Complex) { x0 * x0 != z }(x)","f":[1]}]}
+{"goal":"polynomial_eval(p, Complex.0) = Complex.0","p":[]}
+{"goal":"polynomial_eval(p, Complex.1) = Complex.1","p":[]}
+{"goal":"Complex.0 != Complex.1","p":[]}
+{"goal":"polynomial_eval(p, Complex.0) != polynomial_eval(p, Complex.1)","p":[]}
+{"goal":"exists(k0: Complex) { polynomial_eval(p, k0) = z }","p":[]}
+{"goal":"x.pow(Nat.3) = z","p":[]}
+{"goal":"cubic_cbrt_exists","p":[{"c":"not exists(k0: Complex) { k0.pow(Nat.3) = z }"},{"r":"br","c":"(forall(x0: Complex) { x0.pow(Nat.3) != z })","f":[0],"k":"neg_exists","i":0},{"r":"inst","c":"function(x0: Complex) { x0.pow(Nat.3) != z }(x)","f":[1]}]}
+{"goal":"polynomial_eval(p, x) = x * x + x","p":[]}
+{"goal":"polynomial_eval(p, Complex.0) = Complex.0","p":[{"c":"function(x0: Complex) { polynomial_eval(p, x0) = x0 * x0 + x0 }(Complex.0)"},{"c":"function(x0: Complex) { x0 + Complex.0 = x0 }(Complex.0 * Complex.0)"}]}
+{"goal":"polynomial_eval(p, Complex.1) = Complex.1 + Complex.1","p":[{"c":"function(x0: Complex) { polynomial_eval(p, x0) = x0 * x0 + x0 }(Complex.1)"}]}
+{"goal":"polynomial_eval(p, Complex.0) != polynomial_eval(p, Complex.1)","p":[]}
+{"goal":"exists(k0: Complex) { polynomial_eval(p, k0) = -Complex.1 }","p":[]}
+{"goal":"w * w + w = -Complex.1","p":[{"c":"function(x0: Complex) { polynomial_eval(p, x0) = x0 * x0 + x0 }(w)"}]}
+{"goal":"-Complex.1 + Complex.1 = Complex.0","p":[{"c":"function(x0: Complex) { x0 + -x0 = Complex.0 }(Complex.1)"},{"c":"function(x0: Complex, x1: Complex) { x0 + x1 = x1 + x0 }(-Complex.1, Complex.1)"}]}
+{"goal":"w * w + w + Complex.1 = Complex.0","p":[]}
+{"goal":"cubic_unity_exists","p":[{"r":"fact","c":"not cubic_unity_exists"},{"c":"not exists(k0: Complex) { k0 * k0 + k0 + Complex.1 = Complex.0 } or cubic_unity_exists"},{"r":"br","c":"(forall(x0: Complex) { x0 * x0 + x0 + Complex.1 != Complex.0 or cubic_unity_exists })","f":[1],"k":"neg_exists","i":0},{"r":"eq","c":"(forall(x0: Complex) { x0 * x0 + x0 + Complex.1 != Complex.0 })","f":[0,2]},{"r":"inst","c":"function(x0: Complex) { x0 * x0 + x0 + Complex.1 != Complex.0 }(w)","f":[3]}]}

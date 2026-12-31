@@ -75,3 +75,19 @@ theorem binomial_derivative_sum[R: CommRing](a: R, b: R, n: Nat) {
     partial(binomial_derivative_term[R](a, b, n), n.suc) =
         from_nat[R](n) * (a + b).pow(n - Nat.1)
 }
+
+/// The square of a commutative-ring element as a second power.
+theorem pow_two_mul_comm_ring[R: CommRing](x: R) {
+    x.pow(Nat.2) = x * x
+}
+
+/// The cube of a commutative-ring element as a third power.
+theorem pow_three_mul_comm_ring[R: CommRing](x: R) {
+    x.pow(Nat.3) = x * x * x
+}
+
+/// Power-form Cardano expansion in a commutative ring.
+theorem cube_add_cardano_comm_ring[R: CommRing](u: R, v: R) {
+    (u + v).pow(Nat.3) =
+    u.pow(Nat.3) + v.pow(Nat.3) + (((R.1 + R.1 + R.1) * u * v) * (u + v))
+}

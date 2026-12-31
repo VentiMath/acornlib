@@ -1,0 +1,167 @@
+from nat import Nat
+from real import Real, lt_add_one, lt_trans, add_zero_left
+from order import lt_imp_ne
+from complex import Complex, re_add, re_zero, re_one, mul_zero_left, mul_one_left,
+    polynomial_eval_monomial_one, polynomial_eval_monomial_two, fundamental_theorem_of_algebra,
+    add_neg_cancel
+from polynomial import Polynomial, polynomial_monomial, polynomial_constant, polynomial_mul,
+    polynomial_eval, polynomial_eval_constant, polynomial_eval_add, polynomial_eval_mul
+from algebra.add_group import right_cancel
+from comm_ring import pow_three_mul_comm_ring
+
+/// Two is nonzero in the complex field.
+theorem cubic_two_nonzero {
+    Complex.1 + Complex.1 != Complex.0
+} by {
+    lt_add_one(Real.0)
+    add_zero_left(Real.1)
+    Real.0 < Real.1
+    lt_add_one(Real.1)
+    lt_trans(Real.0, Real.1, Real.1 + Real.1)
+    Real.0 < Real.1 + Real.1
+    lt_imp_ne(Real.0, Real.1 + Real.1)
+    Real.0 != Real.1 + Real.1
+    re_one
+    re_zero
+    re_add(Complex.1, Complex.1)
+    (Complex.1 + Complex.1).re = Real.1 + Real.1
+}
+
+/// Three is nonzero in the complex field.
+theorem cubic_three_nonzero {
+    Complex.1 + Complex.1 + Complex.1 != Complex.0
+} by {
+    lt_add_one(Real.0)
+    add_zero_left(Real.1)
+    Real.0 < Real.1
+    lt_add_one(Real.1)
+    lt_trans(Real.0, Real.1, Real.1 + Real.1)
+    Real.0 < Real.1 + Real.1
+    lt_add_one(Real.1 + Real.1)
+    lt_trans(Real.0, Real.1 + Real.1, Real.1 + Real.1 + Real.1)
+    Real.0 < Real.1 + Real.1 + Real.1
+    lt_imp_ne(Real.0, Real.1 + Real.1 + Real.1)
+    Real.0 != Real.1 + Real.1 + Real.1
+    re_one
+    re_zero
+    re_add(Complex.1, Complex.1)
+    re_add(Complex.1 + Complex.1, Complex.1)
+    (Complex.1 + Complex.1 + Complex.1).re = Real.1 + Real.1 + Real.1
+}
+
+/// If a complex polynomial takes different values at zero and one,
+/// then it takes every complex value.
+theorem cubic_polynomial_surjective(p: Polynomial[Complex], z: Complex) {
+    polynomial_eval(p, Complex.0) != polynomial_eval(p, Complex.1) implies
+        exists(x: Complex) { polynomial_eval(p, x) = z }
+} by {
+    let q = p + polynomial_constant(-z)
+    forall(x: Complex) {
+        polynomial_eval_add(p, polynomial_constant(-z), x)
+        polynomial_eval_constant(-z, x)
+        polynomial_eval(polynomial_constant(-z), x) = -z
+        polynomial_eval(q, x) = polynomial_eval(p, x) + -z
+    }
+    right_cancel(-z, polynomial_eval(p, Complex.0), polynomial_eval(p, Complex.1))
+    polynomial_eval(q, Complex.0) != polynomial_eval(q, Complex.1)
+    exists(x: Complex, y: Complex) { polynomial_eval(q, x) != polynomial_eval(q, y) }
+    fundamental_theorem_of_algebra(q)
+    let x: Complex satisfy { polynomial_eval(q, x) = Complex.0 }
+    polynomial_eval(p, x) + -z = Complex.0
+    add_neg_cancel(z)
+    right_cancel(-z, polynomial_eval(p, x), z)
+    polynomial_eval(p, x) = z
+}
+
+/// The polynomial X² has value x * x at x.
+theorem cubic_monomial_square(x: Complex) {
+    polynomial_eval(polynomial_monomial(Nat.2, Complex.1), x) = x * x
+} by {
+    polynomial_eval_monomial_two(Complex.1, x)
+    mul_one_left(x)
+}
+
+/// The polynomial X² times X has value x³ at x.
+theorem cubic_monomial_cube(x: Complex) {
+    polynomial_eval(polynomial_mul(polynomial_monomial(Nat.2, Complex.1),
+        polynomial_monomial(Nat.1, Complex.1)), x) = x.pow(Nat.3)
+} by {
+    let s = polynomial_monomial(Nat.2, Complex.1)
+    let t = polynomial_monomial(Nat.1, Complex.1)
+    polynomial_eval_mul(s, t, x)
+    polynomial_eval(polynomial_mul(s, t), x) = polynomial_eval(s, x) * polynomial_eval(t, x)
+    cubic_monomial_square(x)
+    polynomial_eval_monomial_one(Complex.1, x)
+    mul_one_left(x)
+    polynomial_eval(t, x) = x
+    pow_three_mul_comm_ring(x)
+}
+
+/// Every complex number has a square root.
+theorem cubic_sqrt_exists(z: Complex) {
+    exists(x: Complex) { x * x = z }
+} by {
+    let p = polynomial_monomial(Nat.2, Complex.1)
+    cubic_monomial_square(Complex.0)
+    mul_zero_left(Complex.0)
+    polynomial_eval(p, Complex.0) = Complex.0
+    cubic_monomial_square(Complex.1)
+    mul_one_left(Complex.1)
+    polynomial_eval(p, Complex.1) = Complex.1
+    Complex.0 != Complex.1
+    polynomial_eval(p, Complex.0) != polynomial_eval(p, Complex.1)
+    cubic_polynomial_surjective(p, z)
+    let x: Complex satisfy { polynomial_eval(p, x) = z }
+    cubic_monomial_square(x)
+    x * x = z
+}
+
+/// Every complex number has a cube root.
+theorem cubic_cbrt_exists(z: Complex) {
+    exists(x: Complex) { x.pow(Nat.3) = z }
+} by {
+    let p = polynomial_mul(polynomial_monomial(Nat.2, Complex.1),
+        polynomial_monomial(Nat.1, Complex.1))
+    cubic_monomial_cube(Complex.0)
+    pow_three_mul_comm_ring(Complex.0)
+    mul_zero_left(Complex.0)
+    polynomial_eval(p, Complex.0) = Complex.0
+    cubic_monomial_cube(Complex.1)
+    pow_three_mul_comm_ring(Complex.1)
+    mul_one_left(Complex.1)
+    polynomial_eval(p, Complex.1) = Complex.1
+    Complex.0 != Complex.1
+    polynomial_eval(p, Complex.0) != polynomial_eval(p, Complex.1)
+    cubic_polynomial_surjective(p, z)
+    let x: Complex satisfy { polynomial_eval(p, x) = z }
+    cubic_monomial_cube(x)
+    x.pow(Nat.3) = z
+}
+
+/// The polynomial X² + X + 1 has a complex root. Such a root cannot
+/// equal one since three is nonzero.
+theorem cubic_unity_exists {
+    exists(w: Complex) { w * w + w + Complex.1 = Complex.0 }
+} by {
+    let s = polynomial_monomial(Nat.2, Complex.1)
+    let t = polynomial_monomial(Nat.1, Complex.1)
+    let p = s + t
+    forall(x: Complex) {
+        polynomial_eval_add(s, t, x)
+        cubic_monomial_square(x)
+        polynomial_eval_monomial_one(Complex.1, x)
+        mul_one_left(x)
+        polynomial_eval(p, x) = x * x + x
+    }
+    mul_zero_left(Complex.0)
+    polynomial_eval(p, Complex.0) = Complex.0
+    mul_one_left(Complex.1)
+    polynomial_eval(p, Complex.1) = Complex.1 + Complex.1
+    cubic_two_nonzero
+    polynomial_eval(p, Complex.0) != polynomial_eval(p, Complex.1)
+    cubic_polynomial_surjective(p, -Complex.1)
+    let w: Complex satisfy { polynomial_eval(p, w) = -Complex.1 }
+    w * w + w = -Complex.1
+    -Complex.1 + Complex.1 = Complex.0
+    w * w + w + Complex.1 = Complex.0
+}

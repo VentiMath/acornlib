@@ -1,0 +1,51 @@
+from algebra.field.field import Field
+from algebra.field.field_deep import field_mul_eq_zero_iff, field_mul_eq_mul_iff
+from algebra.ring.ring import mul_zero_right
+from algebra.add_group import AddGroup, inverse_add, inverse_inverse
+from algebra.add_group_deep import add_group_sub_eq_zero_iff
+
+/// Translating the variable by h translates a root by −h.
+theorem cubic_shift_zero[A: AddGroup](x: A, h: A, s: A) {
+    (x + h + -s = A.0) = (x = s - h)
+} by {
+    inverse_add[A](s, -h)
+    inverse_inverse[A](h)
+    -(s - h) = h + -s
+    x + h + -s = x - (s - h)
+    add_group_sub_eq_zero_iff[A](x, s - h)
+    (x - (s - h) = A.0) = (x = s - h)
+}
+
+/// A nonzero leading coefficient does not contribute any roots.
+theorem cubic_product_zero[F: Field](a: F, r: F, s: F, t: F) {
+    a != F.0 implies
+    (a * (r * s * t) = F.0) = (r = F.0 or s = F.0 or t = F.0)
+} by {
+    field_mul_eq_mul_iff[F](a, r * s * t, F.0)
+    (a * (r * s * t) = a * F.0) = (r * s * t = F.0)
+    mul_zero_right[F](a)
+    a * F.0 = F.0
+    field_mul_eq_zero_iff[F](r * s, t)
+    field_mul_eq_zero_iff[F](r, s)
+    (a * (r * s * t) = F.0) = (r * s * t = F.0)
+    (r * s * t = F.0) = (r * s = F.0 or t = F.0)
+    (r * s = F.0) = (r = F.0 or s = F.0)
+}
+
+/// After translating a split cubic, its three linear factors
+/// characterize every solution, even when two or more roots coincide.
+theorem cubic_linear_factors[F: Field](a: F, x: F, h: F, s: F, t: F, z: F) {
+    a != F.0 implies
+    (a * (((x + h) + -s) * ((x + h) + -t) * ((x + h) + -z)) = F.0) =
+        (x = s - h or x = t - h or x = z - h)
+} by {
+    cubic_product_zero[F](a, x + h + -s, x + h + -t, x + h + -z)
+    cubic_shift_zero[F](x, h, s)
+    cubic_shift_zero[F](x, h, t)
+    cubic_shift_zero[F](x, h, z)
+    (x + h + -s = F.0) = (x = s - h)
+    (x + h + -t = F.0) = (x = t - h)
+    (x + h + -z = F.0) = (x = z - h)
+    (a * ((x + h + -s) * (x + h + -t) * (x + h + -z)) = F.0) =
+        (x + h + -s = F.0 or x + h + -t = F.0 or x + h + -z = F.0)
+}

@@ -1,0 +1,15 @@
+{"goal":"-(s - h) = h + -s","p":[{"c":"function[T0: AddGroup](x0: T0, x1: T0) { x0 + -x1 = x0 - x1 }[A](s, h)"}]}
+{"goal":"x + h + -s = x - (s - h)","p":[{"c":"function[T0: AddGroup](x0: T0, x1: T0) { x0 + -x1 = x0 - x1 }[A](x, s - h)"},{"r":"inst","c":"function[T0: AddGroup](x0: T0, x1: T0) { x0 + -x1 = x0 - x1 }[A](s, h)","f":[0]},{"c":"function[T0: lib(algebra.add_semigroup).AddSemigroup](x0: T0, x1: T0, x2: T0) { x0 + x1 + x2 = x0 + (x1 + x2) }[A](x, h, -s)"}]}
+{"goal":"x - (s - h) = A.0 = (x = s - h)","p":[]}
+{"goal":"cubic_shift_zero","p":[]}
+{"goal":"a * (r * s * t) = a * F.0 = (r * s * t = F.0)","p":[]}
+{"goal":"a * F.0 = F.0","p":[]}
+{"goal":"a * (r * s * t) = F.0 = (r * s * t = F.0)","p":[]}
+{"goal":"r * s * t = F.0 = (r * s = F.0 or t = F.0)","p":[]}
+{"goal":"r * s = F.0 = (r = F.0 or s = F.0)","p":[]}
+{"goal":"cubic_product_zero","p":[]}
+{"goal":"x + h + -s = F.0 = (x = s - h)","p":[]}
+{"goal":"x + h + -t = F.0 = (x = t - h)","p":[]}
+{"goal":"x + h + -z = F.0 = (x = z - h)","p":[]}
+{"goal":"a * ((x + h + -s) * (x + h + -t) * (x + h + -z)) = F.0 = (x + h + -s = F.0 or x + h + -t = F.0 or x + h + -z = F.0)","p":[]}
+{"goal":"cubic_linear_factors","p":[]}

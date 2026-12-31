@@ -1,0 +1,57 @@
+{"goal":"a * a.inverse = F.1","p":[]}
+{"goal":"F.1 * b = b","p":[{"c":"function[T0: lib(algebra.monoid.monoid).Monoid](x0: T0) { T0.1 * x0 = x0 }[F](b)"}]}
+{"goal":"a * (a.inverse * b) = a * a.inverse * b","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[F](a, a.inverse, b)"}]}
+{"goal":"cubic_scale","p":[]}
+{"goal":"-(a + -b) = -a + b","p":[{"c":"function[T0: lib(algebra.add_comm_semigroup).AddCommSemigroup](x0: T0, x1: T0) { x0 + x1 = x1 + x0 }[F](b, -a)"}]}
+{"goal":"a + (-a + b) = a + -a + b","p":[{"c":"function[T0: lib(algebra.add_semigroup).AddSemigroup](x0: T0, x1: T0, x2: T0) { x0 + x1 + x2 = x0 + (x1 + x2) }[F](a, -a, b)"}]}
+{"goal":"cubic_recover","p":[{"c":"function[T0: lib(algebra.add_group).AddGroup](x0: T0) { x0 + -x0 = T0.0 }[F](a)"},{"c":"function[T0: lib(algebra.add_monoid).AddMonoid](x0: T0) { T0.0 + x0 = x0 }[F](--b)"}]}
+{"goal":"cubic_quadratic","p":[{"c":"function[T0: Field](x0: T0, x1: T0) { (T0.1 + T0.1 + T0.1).inverse * (x0.inverse * x1) = cubic_h[T0](x0, x1) }[F](a, b)"}]}
+{"goal":"t != F.0","p":[]}
+{"goal":"cubic_p(a, b, c) = t.inverse * (v + -(a.inverse * c))","p":[{"c":"function[T0: Field](x0: T0, x1: T0, x2: T0) { (T0.1 + T0.1 + T0.1).inverse * ((T0.1 + T0.1 + T0.1) * cubic_h[T0](x0, x1) * cubic_h[T0](x0, x1) + -(x0.inverse * x2)) = cubic_p[T0](x0, x1, x2) }[F](a, b, c)"}]}
+{"goal":"t * cubic_p(a, b, c) = v + -(a.inverse * c)","p":[]}
+{"goal":"cubic_linear","p":[]}
+{"goal":"q = (F.1 + F.1).inverse * (v + -(a.inverse * d))","p":[{"c":"function[T0: Field](x0: T0, x1: T0, x2: T0, x3: T0) { (T0.1 + T0.1).inverse * (cubic_h[T0](x0, x1).pow(Nat.3) + -((T0.1 + T0.1 + T0.1) * cubic_p[T0](x0, x1, x2) * cubic_h[T0](x0, x1)) + -(x0.inverse * x3)) = cubic_q[T0](x0, x1, x2, x3) }[F](a, b, c, d)"}]}
+{"goal":"(F.1 + F.1) * q = v + -(a.inverse * d)","p":[]}
+{"goal":"(F.1 + F.1) * q = q + q","p":[{"c":"function[T0: lib(algebra.monoid.monoid).Monoid](x0: T0) { T0.1 * x0 = x0 }[F](cubic_q(a, b, c, d))"},{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x2 * x1 = (x0 + x2) * x1 }[F](F.1, q, F.1)"}]}
+{"goal":"cubic_constant","p":[]}
+{"goal":"t * x * h = t * h * x","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[F](x, h)"},{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[F](t, h, x)"},{"r":"inst","c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[F](t, x, h)","f":[1]}]}
+{"goal":"t * x * h * (x + h) = t * h * x * x + t * h * x * h","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x0 * x2 = x0 * (x1 + x2) }[F](t * h * x, x, h)"}]}
+{"goal":"t * h * x * x = t * h * x.pow(Nat.2)","p":[{"c":"function[T0: lib(comm_ring).CommRing](x0: T0) { x0.pow(Nat.2) = x0 * x0 }[F](x)"},{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[F](t * h, x, x)"}]}
+{"goal":"t * h * x * h = t * h * (x * h)","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[F](t * h, x, h)"}]}
+{"goal":"x * h = h * x","p":[{"c":"function[T0: lib(algebra.comm_semigroup).CommSemigroup](x0: T0, x1: T0) { x0 * x1 = x1 * x0 }[F](h, x)"}]}
+{"goal":"t * h * (h * x) = t * h * h * x","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[F](t * h, h, x)"}]}
+{"goal":"cubic_mixed","p":[]}
+{"goal":"(x + h).pow(Nat.3) = x.pow(Nat.3) + h.pow(Nat.3) + t * x * h * (x + h)","p":[]}
+{"goal":"t * x * h * (x + h) = b + c","p":[]}
+{"goal":"h.pow(Nat.3) + c = c + h.pow(Nat.3)","p":[{"c":"function[T0: lib(algebra.add_comm_semigroup).AddCommSemigroup](x0: T0, x1: T0) { x0 + x1 = x1 + x0 }[F](c, h.pow(Nat.3))"}]}
+{"goal":"cubic_expand","p":[]}
+{"goal":"r * (x + h) = r * x + r * h","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x0 * x2 = x0 * (x1 + x2) }[F](r, x, h)"}]}
+{"goal":"-(r * (x + h)) = -(r * x) + -(r * h)","p":[{"c":"function[T0: lib(algebra.add_comm_semigroup).AddCommSemigroup](x0: T0, x1: T0) { x0 + x1 = x1 + x0 }[F](-(r * x), -(r * h))"}]}
+{"goal":"(v + -r) * x = v * x + -(r * x)","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x2 * x1 = (x0 + x2) * x1 }[F](v, x, -r)"}]}
+{"goal":"v * x + w + -(r * (x + h)) = (v + -r) * x + (w + -(r * h))","p":[]}
+{"goal":"u + (v * x + w) + -(r * (x + h)) = u + (v * x + w + -(r * (x + h)))","p":[{"c":"function[T0: lib(algebra.add_semigroup).AddSemigroup](x0: T0, x1: T0, x2: T0) { x0 + x1 + x2 = x0 + (x1 + x2) }[F](u, v * x + w, -(r * (x + h)))"}]}
+{"goal":"u + ((v + -r) * x + (w + -(r * h))) = u + (v + -r) * x + (w + -(r * h))","p":[{"c":"function[T0: lib(algebra.add_semigroup).AddSemigroup](x0: T0, x1: T0, x2: T0) { x0 + x1 + x2 = x0 + (x1 + x2) }[F](u, (v + -r) * x, w + -(r * h))"}]}
+{"goal":"cubic_collect","p":[{"c":"function[T0: lib(algebra.add_semigroup).AddSemigroup](x0: T0, x1: T0, x2: T0) { x0 + x1 + x2 = x0 + (x1 + x2) }[F](u + (v + -r) * x, w + -(r * h), -s)"}]}
+{"goal":"(x + h).pow(Nat.3) = u + (v * x + w)","p":[]}
+{"goal":"(x + h).pow(Nat.3) + -(r * (x + h)) + -(q + q) = u + (v + -r) * x + (w + -(r * h) + -(q + q))","p":[]}
+{"goal":"F.1 + F.1 + F.1 != F.0","p":[{"c":"F.1 + F.1 + F.1 = F.0"},{"c":"F.0 != F.1 + F.1 and F.0 != F.1 + F.1 + F.1"},{"r":"br","c":"F.1 + F.1 + F.1 != F.0","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"F.1 + F.1 != F.0","p":[{"c":"F.1 + F.1 = F.0"},{"c":"F.0 != F.1 + F.1 and F.0 != F.1 + F.1 + F.1"},{"r":"br","c":"F.1 + F.1 != F.0","f":[1],"k":"pos_and_left","i":0}]}
+{"goal":"t * h = a.inverse * b","p":[]}
+{"goal":"(F.1 + F.1 + F.1) * cubic_h(a, b) * cubic_h(a, b) + -((F.1 + F.1 + F.1) * cubic_p(a, b, c)) = a.inverse * c","p":[]}
+{"goal":"v + -r = a.inverse * c","p":[]}
+{"goal":"cubic_h(a, b).pow(Nat.3) + -((F.1 + F.1 + F.1) * cubic_p(a, b, c) * cubic_h(a, b)) + -(cubic_q(a, b, c, d) + cubic_q(a, b, c, d)) = a.inverse * d","p":[]}
+{"goal":"w + -(r * h) + -(q + q) = a.inverse * d","p":[]}
+{"goal":"cubic_monic","p":[]}
+{"goal":"F.1 + F.1 != F.0","p":[{"c":"F.1 + F.1 = F.0"},{"c":"F.0 != a and F.0 != F.1 + F.1 and F.0 != F.1 + F.1 + F.1"},{"r":"br","c":"F.0 != a and F.0 != F.1 + F.1","f":[1],"k":"pos_and_left","i":0},{"r":"br","c":"F.1 + F.1 != F.0","f":[2],"k":"pos_and_right","i":0}]}
+{"goal":"F.1 + F.1 + F.1 != F.0","p":[{"c":"F.1 + F.1 + F.1 = F.0"},{"c":"F.0 != a and F.0 != F.1 + F.1 and F.0 != F.1 + F.1 + F.1"},{"r":"br","c":"F.1 + F.1 + F.1 != F.0","f":[1],"k":"pos_and_right","i":0}]}
+{"goal":"(x + cubic_h(a, b)).pow(Nat.3) + -((F.1 + F.1 + F.1) * cubic_p(a, b, c) * (x + cubic_h(a, b))) + -(cubic_q(a, b, c, d) + cubic_q(a, b, c, d)) = x.pow(Nat.3) + a.inverse * b * x.pow(Nat.2) + a.inverse * c * x + a.inverse * d","p":[]}
+{"goal":"a * (a.inverse * b) = b","p":[{"c":"F.0 != a and F.0 != F.1 + F.1 and F.0 != F.1 + F.1 + F.1"},{"r":"br","c":"F.0 != a and F.0 != F.1 + F.1","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"F.0 != a","f":[1],"k":"pos_and_left","i":0}]}
+{"goal":"a * v = a * (a.inverse * b) * x.pow(Nat.2)","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[F](a, a.inverse * b, x.pow(Nat.2))"}]}
+{"goal":"a * v = b * x.pow(Nat.2)","p":[]}
+{"goal":"a * (a.inverse * c) = c","p":[{"c":"F.0 != a and F.0 != F.1 + F.1 and F.0 != F.1 + F.1 + F.1"},{"r":"br","c":"F.0 != a and F.0 != F.1 + F.1","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"F.0 != a","f":[1],"k":"pos_and_left","i":0}]}
+{"goal":"a * w = c * x","p":[{"c":"function[T0: lib(algebra.semigroup).Semigroup](x0: T0, x1: T0, x2: T0) { x0 * x1 * x2 = x0 * (x1 * x2) }[F](a, a.inverse * c, x)"}]}
+{"goal":"a * z = d","p":[{"c":"F.0 != a and F.0 != F.1 + F.1 and F.0 != F.1 + F.1 + F.1"},{"r":"br","c":"F.0 != a and F.0 != F.1 + F.1","f":[0],"k":"pos_and_left","i":0},{"r":"br","c":"F.0 != a","f":[1],"k":"pos_and_left","i":0}]}
+{"goal":"a * (u + v + w + z) = a * (u + v + w) + a * z","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x0 * x2 = x0 * (x1 + x2) }[F](a, u + v + w, z)"}]}
+{"goal":"a * (u + v + w) = a * (u + v) + a * w","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x0 * x2 = x0 * (x1 + x2) }[F](a, u + v, w)"}]}
+{"goal":"a * (u + v) = a * u + a * v","p":[{"c":"function[T0: lib(semiring).Semiring](x0: T0, x1: T0, x2: T0) { x0 * x1 + x0 * x2 = x0 * (x1 + x2) }[F](a, u, v)"}]}
+{"goal":"cubic_shift","p":[]}
